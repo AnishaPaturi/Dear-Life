@@ -1,0 +1,6 @@
+# Annual journey update
+- Root and /manifesting are public illustrated covers. Let's Bloom checks the persisted Supabase session, then opens /journey or /login. Successful login and immediate-session signup open /journey. Existing email confirmation redirect remains /manifesting.
+- Your Journey shows 2027–2036 initially (or further as time passes); More years adds five. Select a spine to open an animated book, then the selected year's 30-chapter contents. Reduced-motion users skip the animation.
+- Each chapter URL includes its year. 2027 uses existing account-scoped IndexedDB keys to retain prior entries; later years use separate keys. No cloud journal sync or daily/monthly archive has been implemented yet.
+- Test: open root signed out, tap Bloom, sign in, select 2027, check 15+15 contents and chapter links. Enter a note, select 2028, verify blank note, enter a different note, return to 2027 and verify original. Close/reopen browser or installed PWA, tap Bloom and verify session restoration. Sign out and repeat. Test reduced motion and phone/desktop layout.
+- Keep existing .env.local. Run npm install then npm run dev. Build/typecheck and live browser tests are pending because Supabase dependency is not cached in this environment.
