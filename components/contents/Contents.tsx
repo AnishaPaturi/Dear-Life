@@ -1,4 +1,5 @@
 "use client";
+import {ReadingWidget} from "@/components/Reading";
 import { useState, useRef } from 'react';
 import Link from 'next/link';
 import {useJournalYear,journalPath} from '@/lib/journal-year';
@@ -14,5 +15,5 @@ export default function Contents(){
  <ol start={p*perPage+1}>{CHAPTERS.slice(p*perPage,(p+1)*perPage).map(c=><li key={c.slug}><Link href={journalPath(year,c.slug)}><span>{String(c.n).padStart(2,'0')}</span><span>{c.title}</span><i aria-hidden="true"/></Link></li>)}</ol>
  <footer>{p===0?'Small steps every day…':'…big changes ahead ♡'}</footer>
  </section>)}
- </div></main>;
+ </div><ReadingWidget/></main>;
 }

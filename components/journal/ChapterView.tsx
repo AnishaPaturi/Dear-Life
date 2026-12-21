@@ -22,13 +22,14 @@ import { Bookshelf } from "@/components/trackers/Bookshelf";
 const Mod = ({ title, sub, children, id }: { title: string; sub: string; children: React.ReactNode; id?: string }) => (
   <section className="module" id={id}><div className="planner-card"><span className="pill-header">{title}</span><p className="cherry-subtitle" style={{ margin: "6px 0 14px" }}>{sub}</p>{children}</div></section>
 );
+import {Reflections} from "@/components/Reading";
 export function ChapterView({ chapter }: { chapter: Chapter }) {
   const year=useJournalYear();
   const prev = CHAPTERS[chapter.n - 2], next = CHAPTERS[chapter.n];
   return (
     <div className="sheet">
       <p className="cherry-subtitle" style={{ margin: 0 }}>{year} · chapter {String(chapter.n).padStart(2, "0")}</p>
-      <h1 className="cherry-title">{chapter.title}</h1>
+      <h1 className="cherry-title">{chapter.title}</h1>{chapter.slug==="notes"&&<Reflections general/>}
       {chapter.slug === "health" && <MonthlyFitness key={year}/> }
       {chapter.slug === "sleep" && <SleepTracker key={year}/>}
       {chapter.slug === "singing" && <BodyTracker key={year}/>}
