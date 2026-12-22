@@ -1,10 +1,13 @@
 node_modules/
+.next/
+out/
 build/
 dist/
 coverage/
 .DS_Store
 *.log
+*.tsbuildinfo
 .env*
 !.env.example
-.env
 .aistudio/
+.vercel/
