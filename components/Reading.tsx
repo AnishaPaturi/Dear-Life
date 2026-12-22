@@ -460,6 +460,7 @@ export function Reflections({ general = false }: { general?: boolean }) {
   const notes = state.records.filter((x) =>
     [
       "note",
+      "illustratedReview",
       "review",
       "highlight",
       "annotation",
@@ -474,10 +475,23 @@ export function Reflections({ general = false }: { general?: boolean }) {
       {notes.map((x) => (
         <article key={x.account + x.kind + x.rid}>
           <b>
-            {nice(x.kind)} · {x.data.title}
+            {x.kind === "illustratedReview"
+              ? "❦ Illustrated review"
+              : nice(x.kind)}
+            {x.data.title && " · " + x.data.title}
           </b>{" "}
           <When value={x.occurred} />
-          <p>
+          <p
+            style={
+              x.kind === "illustratedReview"
+                ? {
+                    whiteSpace: "pre-wrap",
+                    borderInlineStart: "3px solid #b08467",
+                    paddingInlineStart: "1em",
+                  }
+                : undefined
+            }
+          >
             {x.data.text || x.data.label}{" "}
             {x.kind === "voice" && x.data.seconds + " seconds"}
           </p>

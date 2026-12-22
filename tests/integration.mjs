@@ -236,7 +236,7 @@ try {
     await call("settings", {
       ...cfg,
       history: 0,
-      permissions: [...s.permissions, "notes"],
+      permissions: [...s.permissions, "notes", "reviews"],
     }),
     {},
   );
@@ -247,6 +247,31 @@ try {
     payload: { bookId, text: "Explicit consent" },
   };
   assert.equal((await send(note))[0].state, "processed");
+  const illustrated = {
+    ...note,
+    eventId: id(),
+    recordId: id(),
+    type: "illustratedReview.upserted",
+  };
+  assert.equal((await send(illustrated))[0].state, "processed");
+  const removal = {
+    ...illustrated,
+    eventId: id(),
+    type: "illustratedReview.deleted",
+    revision: 2,
+    payload: {},
+  };
+  assert.equal(
+    (await send({ ...removal, payload: illustrated.payload }))[0].status,
+    400,
+  );
+  assert.equal((await send(removal))[0].state, "processed");
+  assert.equal((await send(removal))[0].state, "duplicate");
+  assert.equal(
+    (await send({ ...illustrated, eventId: id() }))[0].state,
+    "stale",
+  );
+  assert.equal((await snapshot()).records.length, 1);
   await call("hide", { account, recordId: note.recordId, kind: "note" });
   await send({ ...note, eventId: id(), revision: 2 });
   assert.equal((await snapshot()).records.length, 0);

@@ -58,12 +58,15 @@ All non-deletion payloads require bookId except goal, streak, milestone and chal
 | milestone.achieved | milestone | streaks | label 1–240 |
 | challenge.upserted | challenge | challenges | label 1–240 |
 | rating.upserted | rating | ratings | rating number 0–5 |
+| illustratedReview.upserted | illustratedReview | reviews | text 1–4000 from the visible My Review section after per-review opt-in |
 | review.upserted | review | reviews | text 1–4000 |
 | highlight.upserted | highlight | highlights | text 1–4000 |
 | annotation.upserted | annotation | annotations | text 1–4000 |
 | note.upserted | note | notes | text 1–4000 |
 | reflection.upserted | reflection | journal | text 1–4000 |
 | voice.metadata.upserted | voice | voice | label 1–240, seconds nonnegative int |
+
+Journal removals use illustratedReview.deleted, review.deleted, highlight.deleted, annotation.deleted, note.deleted, reflection.deleted and voice.deleted. Each uses the original grant and record ID, an empty payload and a higher revision. Older edits cannot restore deleted text. A newer restore can reappear unless locally hidden. Hiding is one-way and leaves Booklynn unchanged. Deploy this function before enabling Booklynn V51.
 
 Use recordId = bookId for book, completion, status, favourite, readingProgress, audioProgress and rating. Use one completion revision stream across formats. For other kinds use persistent source IDs. All deletions including book.removed require payload {}. Removing a library reference does not erase sessions.
 
@@ -78,7 +81,7 @@ Send Authorization Bearer with the current Supabase access token. Edge validates
 - code {} → {code:string,expires:timestamp}. Display once, never persist in browser storage.
 - settings {zone:IANA name,history:0|1|7|30|90,permissions:string[],prefs:P} → {}. P = {planner:boolean,widget:boolean,journal:boolean,mappings:M[]}. M = {name:string 1–80,metric:reading|listening|total|pages|books|streak,period:day|week|month|year,target:integer 1–1000000,slot:string under 120}. Maximum 32. Minutes for time metrics. Empty slot is independent. Existing habit slot names are Annual habit tracker, Monthly habit tracker and Weekly habits. Goal slots use planner-fields.json check labels. An expanded permission set, history or zone change requests export.
 - snapshot {zone:IANA name,cursor?:{account:UUID,kind:string,rid:UUID}} → {zone,history,permissions,prefs:P or {} before setup,link:L|null,counts:map of state to count or null,log:[{eid,state,reason,updated,attempts}] or null,records:[{account,kind,rid,occurred,data}]}. Zone initializes on first read. L = {id,account,linked,revoked:null,attempted:timestamp|null,synced:timestamp|null,requested:UUID,pending:int|null,exported:int,finished:boolean}. Log newest 20, reason null on success. Data is the payload plus final boolean on sessions. Page forward with last row cursor while count is 200. Responses use PostgreSQL ISO timestamps with offset. Read models are owner-scoped and never cached by service worker.
-- sync {} → {} queues exporter request. hide {account:UUID,kind:review|highlight|annotation|note|reflection|voice,recordId:UUID} → {} removes imported content and hides future revisions. disconnect {delete:boolean} → {} revokes and invalidates codes, optionally deletes all retained imported records and link history for this owner, preserving settings and manual journal entries.
+- sync {} → {} queues exporter request. hide {account:UUID,kind:illustratedReview|review|highlight|annotation|note|reflection|voice,recordId:UUID} → {} removes imported content and hides future revisions. disconnect {delete:boolean} → {} revokes and invalidates codes, optionally deletes all retained imported records and link history for this owner, preserving settings and manual journal entries.
 - Open /journal/booklynn in the PWA. Manual pairing is authoritative. The existing iOS widget launch URI booklynn://widget?homeWidget=1 is a best-effort shortcut with a manual fallback. No pairing codes in URLs.
 
 ## Errors, ordering and recovery

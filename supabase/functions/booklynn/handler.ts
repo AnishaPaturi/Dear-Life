@@ -262,6 +262,7 @@ export function handler(s: Services) {
             uuid(b.recordId) &&
             typeof b.kind === "string" &&
             [
+              "illustratedReview",
               "review",
               "highlight",
               "annotation",
