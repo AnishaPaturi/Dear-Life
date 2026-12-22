@@ -9,6 +9,7 @@ import { useAuth } from '../store/AuthContext';
  */
 export function useCloudRecord<T>(recordKey: string, initialValue: T, year = 2027) {
   const { accountScope, user } = useAuth();
+  const userId = user?.id;
   const scopedKey = year === 2027 ? recordKey : `year:${year}:${recordKey}`;
   const [value, setValue] = useState<T>(initialValue);
   const [ready, setReady] = useState(false);
@@ -33,8 +34,8 @@ export function useCloudRecord<T>(recordKey: string, initialValue: T, year = 202
       setReady(true);
     });
 
-    const unsub = user
-      ? subscribeRemoteChanges(user.id, (changedKey, payload) => {
+    const unsub = userId
+      ? subscribeRemoteChanges(userId, (changedKey, payload) => {
           if (changedKey === scopedKey && active) {
             latestRef.current = payload as T;
             setValue(payload as T);
@@ -46,7 +47,7 @@ export function useCloudRecord<T>(recordKey: string, initialValue: T, year = 202
       active = false;
       unsub();
     };
-  }, [accountScope, scopedKey, user]);
+  }, [accountScope, scopedKey, userId]);
 
   const update = useCallback(
     (updater: T | ((prev: T) => T)) => {
@@ -56,7 +57,9 @@ export function useCloudRecord<T>(recordKey: string, initialValue: T, year = 202
           : updater;
       latestRef.current = next;
       setValue(next);
-      void queueRecordWrite(accountScope, scopedKey, next, 'upsert');
+      void queueRecordWrite(accountScope, scopedKey, next, 'upsert').catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Unable to save changes locally.');
+      });
     },
     [accountScope, scopedKey],
   );
