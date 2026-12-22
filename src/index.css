@@ -455,3 +455,51 @@ input[type="range"].dl-slider::-moz-range-thumb {
   box-shadow: 0 1px 4px rgba(43, 27, 30, 0.22);
   cursor: pointer;
 }
+
+/* Keep intrinsic-width charts and calendar grids inside their own scroll areas.
+   The app shell must never grow wider than the device viewport. */
+#root, .dl-shell, .dl-shell main, .dl-shell main > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.dl-shell { width: 100%; }
+.dl-shell main .grid > *, .dl-shell main .sheet-card {
+  min-width: 0;
+}
+.dl-shell main .overflow-x-auto {
+  min-width: 0;
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+}
+@media (max-width: 1023px) {
+  .dl-shell > div.flex-1 { width: 100%; }
+  .dl-shell main {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+    overflow-wrap: anywhere;
+  }
+  .dl-shell header.pt-safe {
+    padding-top: calc(.625rem + env(safe-area-inset-top, 0px));
+    padding-left: max(.75rem, env(safe-area-inset-left));
+    padding-right: max(.75rem, env(safe-area-inset-right));
+    gap: .375rem;
+    flex-wrap: wrap;
+  }
+  .dl-shell nav.pb-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .dl-shell main input:not([type="checkbox"]):not([type="radio"]),
+  .dl-shell main select, .dl-shell main textarea,
+  .dl-shell [role="dialog"] input:not([type="checkbox"]):not([type="radio"]),
+  .dl-shell [role="dialog"] select, .dl-shell [role="dialog"] textarea {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .dl-shell main img, .dl-shell main canvas { max-width: 100%; }
+  .dl-shell [role="dialog"] .pb-safe {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+}
