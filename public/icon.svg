@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#A62435"/>
+  <rect x="34" y="34" width="444" height="444" rx="80" fill="none" stroke="#F8E5E7" stroke-opacity="0.24" stroke-width="6"/>
+  <!-- Open journal & blooming petal emblem -->
+  <path d="M138 176c0-18 14-32 32-32h68c12 0 18 8 18 18v202c-16-12-38-18-62-18h-24c-18 0-32-14-32-32V176z" fill="#FBF8F7"/>
+  <path d="M374 176c0-18-14-32-32-32h-68c-12 0-18 8-18 18v202c16-12 38-18 62-18h24c18 0 32-14 32-32V176z" fill="#F4E6E8"/>
+  <path d="M256 164c0-26 22-48 48-48-2 28-22 50-48 48z" fill="#F8E5E7"/>
+  <path d="M256 164c0-26-22-48-48-48 2 28 22 50 48 48z" fill="#F0C7CC"/>
+  <circle cx="256" cy="116" r="10" fill="#FBF8F7"/>
+  <path d="M256 162v204" stroke="#A62435" stroke-width="6" stroke-linecap="round"/>
+  <!-- Ribbon bookmark -->
+  <path d="M312 144v102l16-14 16 14V144z" fill="#CC6A77"/>
+</svg>

@@ -1,0 +1,258 @@
+import { PlannerState } from '../types/planner';
+
+const DB_NAME = 'dear-life-planner-db';
+const DB_VERSION = 2;
+const STATE_STORE = 'state';
+const RECORD_STORE = 'records';
+const QUEUE_STORE = 'sync_queue';
+
+export interface OutboxMutation {
+  /** Strictly account-scoped key: `${userId}::${recordKey}` */
+  id: string;
+  userId: string;
+  recordKey: string;
+  action: 'upsert' | 'delete';
+  payload: unknown;
+  clientUpdatedAt: string;
+  attempts: number;
+  lastError?: string;
+}
+
+export interface CachedRecord {
+  /** Strictly account-scoped key: `${userId}::${recordKey}` */
+  id: string;
+  userId: string;
+  recordKey: string;
+  payload: unknown;
+  clientUpdatedAt: string;
+  syncedAt: string | null;
+}
+
+function openDatabase(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB unavailable'));
+      return;
+    }
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STATE_STORE)) {
+        db.createObjectStore(STATE_STORE);
+      }
+      if (!db.objectStoreNames.contains(RECORD_STORE)) {
+        db.createObjectStore(RECORD_STORE, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(QUEUE_STORE)) {
+        db.createObjectStore(QUEUE_STORE, { keyPath: 'id' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error('Failed to open database'));
+  });
+}
+
+const stateKeyFor = (accountScope: string) => `account:${accountScope}:primary_state`;
+const fallbackKeyFor = (accountScope: string) => `dear_life_state_v2:${accountScope}`;
+
+export async function loadPlannerState(accountScope = 'local-preview'): Promise<PlannerState | null> {
+  try {
+    const db = await openDatabase();
+    const res = await new Promise<PlannerState | null>((resolve, reject) => {
+      const tx = db.transaction(STATE_STORE, 'readonly');
+      const req = tx.objectStore(STATE_STORE).get(stateKeyFor(accountScope));
+      req.onsuccess = () => resolve((req.result as PlannerState) ?? null);
+      req.onerror = () => reject(req.error);
+    });
+    if (res) return res;
+  } catch {
+    // Fallback below
+  }
+  try {
+    const raw = localStorage.getItem(fallbackKeyFor(accountScope));
+    return raw ? (JSON.parse(raw) as PlannerState) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function savePlannerState(state: PlannerState, accountScope = 'local-preview'): Promise<void> {
+  try {
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STATE_STORE, 'readwrite');
+      const req = tx.objectStore(STATE_STORE).put(state, stateKeyFor(accountScope));
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    // Fallback below
+  }
+  try {
+    localStorage.setItem(fallbackKeyFor(accountScope), JSON.stringify(state));
+  } catch {
+    // Storage quota hit (e.g. large offline image) — IndexedDB keeps the full state
+  }
+}
+
+export async function clearAccountLocalData(accountScope: string): Promise<void> {
+  try {
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([STATE_STORE, RECORD_STORE, QUEUE_STORE], 'readwrite');
+      tx.objectStore(STATE_STORE).delete(stateKeyFor(accountScope));
+
+      const records = tx.objectStore(RECORD_STORE);
+      const recCursor = records.openCursor();
+      recCursor.onsuccess = () => {
+        const c = recCursor.result;
+        if (c) {
+          if (String(c.key).startsWith(`${accountScope}::`)) c.delete();
+          c.continue();
+        }
+      };
+
+      const queue = tx.objectStore(QUEUE_STORE);
+      const qCursor = queue.openCursor();
+      qCursor.onsuccess = () => {
+        const c = qCursor.result;
+        if (c) {
+          if (String(c.key).startsWith(`${accountScope}::`)) c.delete();
+          c.continue();
+        }
+      };
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.removeItem(fallbackKeyFor(accountScope));
+  } catch {
+    // ignore
+  }
+}
+
+export async function clearPlannerDatabase(): Promise<void> {
+  await clearAccountLocalData('local-preview');
+}
+
+// ---------- Per-record account-scoped cache (matches public.journal_records) ----------
+
+export async function getCachedRecord<T = unknown>(userId: string, recordKey: string): Promise<CachedRecord | null> {
+  try {
+    const db = await openDatabase();
+    return await new Promise<CachedRecord | null>((resolve, reject) => {
+      const tx = db.transaction(RECORD_STORE, 'readonly');
+      const req = tx.objectStore(RECORD_STORE).get(`${userId}::${recordKey}`);
+      req.onsuccess = () => resolve((req.result as CachedRecord) ?? null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function putCachedRecord(record: CachedRecord): Promise<void> {
+  try {
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(RECORD_STORE, 'readwrite');
+      const req = tx.objectStore(RECORD_STORE).put(record);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    // ignore quota
+  }
+}
+
+export async function deleteCachedRecord(userId: string, recordKey: string): Promise<void> {
+  try {
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(RECORD_STORE, 'readwrite');
+      tx.objectStore(RECORD_STORE).delete(`${userId}::${recordKey}`);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // ignore
+  }
+}
+
+// ---------- Persistent deduplicated offline mutation outbox ----------
+
+export async function enqueueMutation(mutation: OutboxMutation): Promise<void> {
+  const db = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(QUEUE_STORE, 'readwrite');
+    // Putting by `${userId}::${recordKey}` deduplicates rapid edits safely
+    tx.objectStore(QUEUE_STORE).put(mutation);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function listQueuedMutations(userId: string): Promise<OutboxMutation[]> {
+  try {
+    const db = await openDatabase();
+    const all = await new Promise<OutboxMutation[]>((resolve, reject) => {
+      const tx = db.transaction(QUEUE_STORE, 'readonly');
+      const req = tx.objectStore(QUEUE_STORE).getAll();
+      req.onsuccess = () => resolve((req.result as OutboxMutation[]) ?? []);
+      req.onerror = () => reject(req.error);
+    });
+    return all
+      .filter((m) => m.userId === userId)
+      .sort((a, b) => a.clientUpdatedAt.localeCompare(b.clientUpdatedAt));
+  } catch {
+    return [];
+  }
+}
+
+export async function removeQueuedMutationIfMatching(
+  id: string,
+  clientUpdatedAt: string,
+): Promise<void> {
+  const db = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(QUEUE_STORE, 'readwrite');
+    const store = tx.objectStore(QUEUE_STORE);
+    const req = store.get(id);
+    req.onsuccess = () => {
+      const current = req.result as OutboxMutation | undefined;
+      if (current && current.clientUpdatedAt === clientUpdatedAt) {
+        store.delete(id);
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function markMutationFailed(
+  mutation: OutboxMutation,
+  errorMessage: string,
+): Promise<void> {
+  const db = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(QUEUE_STORE, 'readwrite');
+    const store = tx.objectStore(QUEUE_STORE);
+    const req = store.get(mutation.id);
+    req.onsuccess = () => {
+      const cur = req.result as OutboxMutation | undefined;
+      if (cur && cur.clientUpdatedAt === mutation.clientUpdatedAt) {
+        store.put({
+          ...cur,
+          attempts: cur.attempts + 1,
+          lastError: errorMessage,
+        });
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}

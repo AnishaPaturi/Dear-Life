@@ -1,0 +1,33 @@
+name: Dear, Life CI & iOS Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  ios-unsigned-build:
+    runs-on: macos-15
+    needs: web-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --legacy-peer-deps
+      - run: npm run build
+      - name: Sync Capacitor iOS (when @capacitor/cli is installed)
+        run: npx cap sync ios || echo "Run npm i @capacitor/core @capacitor/cli @capacitor/ios to enable full native sync"

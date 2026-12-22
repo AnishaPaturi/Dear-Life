@@ -1,0 +1,595 @@
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import {
+  BookHeart,
+  BookOpen,
+  CalendarDays,
+  Cloud,
+  CloudOff,
+  Compass,
+  Droplets,
+  Dumbbell,
+  Flower2,
+  Home,
+  Link2,
+  Loader2,
+  LogOut,
+  Menu,
+  Moon,
+  Plus,
+  Settings,
+  Sun,
+  Timer,
+  Utensils,
+  Wallet,
+  WifiOff,
+  X,
+} from 'lucide-react';
+import { AuthView } from './components/auth/AuthView';
+import { PWAInstallButton } from './components/pwa/PWAInstallButton';
+import { PWAUpdateBanner } from './components/pwa/PWAUpdateBanner';
+import { Modal } from './components/shared/Modal';
+import { AuthProvider, useAuth } from './store/AuthContext';
+import { PlannerProvider, usePlanner } from './store/PlannerContext';
+import { NutritionProvider } from './modules/nutrition/NutritionContext';
+import { NavView } from './types/planner';
+import { toLocalDateKey } from './utils/dates';
+import type { GrowthTab } from './components/views/GrowthView';
+import type { SettingsTab } from './components/views/SettingsView';
+
+const TodayDashboard = lazy(() =>
+  import('./components/views/TodayDashboard').then((m) => ({ default: m.TodayDashboard })),
+);
+const HabitsView = lazy(() =>
+  import('./components/views/HabitsView').then((m) => ({ default: m.HabitsView })),
+);
+const KittyBitesView = lazy(() =>
+  import('./components/views/KittyBitesView').then((m) => ({ default: m.KittyBitesView })),
+);
+const WellnessView = lazy(() =>
+  import('./components/views/WellnessView').then((m) => ({ default: m.WellnessView })),
+);
+const FitnessView = lazy(() =>
+  import('./components/views/FitnessView').then((m) => ({ default: m.FitnessView })),
+);
+const FocusView = lazy(() =>
+  import('./components/views/FocusView').then((m) => ({ default: m.FocusView })),
+);
+const JournalView = lazy(() =>
+  import('./components/views/JournalView').then((m) => ({ default: m.JournalView })),
+);
+const PlannerView = lazy(() =>
+  import('./components/views/PlannerView').then((m) => ({ default: m.PlannerView })),
+);
+const GrowthView = lazy(() =>
+  import('./components/views/GrowthView').then((m) => ({ default: m.GrowthView })),
+);
+const FinanceView = lazy(() =>
+  import('./components/views/FinanceView').then((m) => ({ default: m.FinanceView })),
+);
+const OriginalChaptersView = lazy(() =>
+  import('./components/views/OriginalChaptersView').then((m) => ({ default: m.OriginalChaptersView })),
+);
+const SettingsView = lazy(() =>
+  import('./components/views/SettingsView').then((m) => ({ default: m.SettingsView })),
+);
+
+const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'today', label: 'Today', icon: Home },
+  { id: 'habits', label: 'Habits', icon: Flower2 },
+  { id: 'nutrition', label: 'Kitty Bites', icon: Utensils },
+  { id: 'wellness', label: 'Wellness', icon: Droplets },
+  { id: 'fitness', label: 'Fitness', icon: Dumbbell },
+  { id: 'focus', label: 'Focus', icon: Timer },
+  { id: 'journal', label: 'Journal', icon: BookHeart },
+  { id: 'planner', label: 'Planner', icon: CalendarDays },
+  { id: 'growth', label: 'Growth', icon: Compass },
+  { id: 'finance', label: 'Finance', icon: Wallet },
+  { id: 'chapters', label: 'Chapters', icon: BookOpen },
+  { id: 'settings', label: 'Settings', icon: Settings },
+];
+
+const ViewSkeleton: React.FC = () => (
+  <div className="space-y-4 animate-pulse">
+    <div className="h-44 rounded-2xl bg-[#EFE6E7]" />
+    <div className="grid gap-4 md:grid-cols-3">
+      <div className="h-36 rounded-2xl bg-[#F3EAEB]" />
+      <div className="h-36 rounded-2xl bg-[#F3EAEB]" />
+      <div className="h-36 rounded-2xl bg-[#F3EAEB]" />
+    </div>
+  </div>
+);
+
+const BrandMark: React.FC = () => (
+  <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0" aria-hidden="true">
+    <rect width="36" height="36" rx="9" fill="#9E1B24" />
+    <path d="M9.5 12.5c0-1.4 1.1-2.5 2.5-2.5h4.5c.9 0 1.5.6 1.5 1.4v14.5c-1.2-.9-2.8-1.3-4.5-1.3H12c-1.4 0-2.5-1.1-2.5-2.5v-9.6z" fill="#FDFBF9" />
+    <path d="M26.5 12.5c0-1.4-1.1-2.5-2.5-2.5h-4.5c-.9 0-1.5.6-1.5 1.4v14.5c1.2-.9 2.8-1.3 4.5-1.3H24c1.4 0 2.5-1.1 2.5-2.5v-9.6z" fill="#F3D8D6" />
+    <path d="M18 11.4c0-2 1.7-3.6 3.7-3.6-.1 2.1-1.7 3.8-3.7 3.6z" fill="#FDFBF9" />
+    <path d="M18 11.4c0-2-1.7-3.6-3.7-3.6.1 2.1 1.7 3.8 3.7 3.6z" fill="#DFB8BA" />
+    <path d="M18 11.2v14.6" stroke="#9E1B24" strokeWidth="1.2" strokeLinecap="round" />
+  </svg>
+);
+
+const AppShell: React.FC = () => {
+  const { user, configured, signOut } = useAuth();
+  const {
+    state,
+    ready,
+    isOnline,
+    syncSnapshot,
+    syncNow,
+    updateSettings,
+    toasts,
+    dismissToast,
+    saveTask,
+    addWater,
+    saveHabit,
+  } = usePlanner();
+  const [view, setView] = useState<NavView>('today');
+  const [growthTab, setGrowthTab] = useState<GrowthTab>('bookshelf');
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [quickKind, setQuickKind] = useState<'task' | 'habit'>('task');
+  const [quickText, setQuickText] = useState('');
+
+  const isNight = state.settings.theme === 'night';
+
+  // Handle PWA launcher shortcut URLs (/?view=journal, etc.)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const v = params.get('view') as NavView | null;
+    if (v && NAV_ITEMS.some((item) => item.id === v)) {
+      setView(v);
+    }
+  }, []);
+
+  const navigate = (next: NavView, subTab?: string) => {
+    if (next === 'growth' && subTab) {
+      setGrowthTab(subTab as GrowthTab);
+    }
+    if (next === 'settings') {
+      setSettingsTab((subTab as SettingsTab) || 'general');
+    }
+    setView(next);
+    setMoreOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const toggleTheme = () => {
+    updateSettings({ theme: isNight ? 'day' : 'night' });
+  };
+
+  const handleQuickCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickText.trim()) return;
+    if (quickKind === 'task') {
+      saveTask({
+        title: quickText.trim(),
+        notes: '',
+        category: 'Personal',
+        priority: 'medium',
+        dueDate: toLocalDateKey(),
+        recurring: 'none',
+        subtasks: [],
+        completed: false,
+      });
+    } else {
+      saveHabit({
+        name: quickText.trim(),
+        category: 'Calm',
+        icon: 'sparkles',
+        color: '#9E1B24',
+        frequency: 'daily',
+        targetCount: 1,
+      });
+    }
+    setQuickText('');
+    setQuickOpen(false);
+  };
+
+  const currentNav = NAV_ITEMS.find((i) => i.id === view) ?? NAV_ITEMS[0];
+
+  const syncLabel = !configured
+    ? 'Local only'
+    : !isOnline
+      ? `Offline (${syncSnapshot.pendingCount})`
+      : syncSnapshot.status === 'syncing'
+        ? 'Syncing…'
+        : syncSnapshot.status === 'error'
+          ? 'Sync error'
+          : syncSnapshot.pendingCount > 0
+            ? `Pending (${syncSnapshot.pendingCount})`
+            : 'Synced';
+
+  return (
+    <div className="dl-shell flex min-h-[100dvh] bg-[#FDFBF9] text-[#3A1518]">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#EED8D9] lg:bg-white">
+        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-[#F3E4E5]">
+          <BrandMark />
+          <span className="font-display text-xl font-semibold tracking-tight whitespace-nowrap">
+            Dear, Life
+          </span>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const active = view === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => navigate(id)}
+                className={`flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                  active
+                    ? isNight
+                      ? 'bg-[#48212A] text-[#E6C47F]'
+                      : 'bg-[#F9ECEB] text-[#9E1B24]'
+                    : isNight
+                      ? 'text-[#CDB59A] hover:bg-[#3A191D] hover:text-[#F6E9D8]'
+                      : 'text-[#6C4B4F] hover:bg-[#FDF4F5] hover:text-[#3A1518]'
+                }`}
+                aria-current={active ? 'page' : undefined}
+              >
+                <Icon className="h-[18px] w-[18px] shrink-0" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="space-y-2.5 border-t border-[#F3E4E5] p-4">
+          <PWAInstallButton compact />
+          <button
+            type="button"
+            onClick={() => setQuickOpen(true)}
+            className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#9E1B24] text-sm font-medium text-white transition-colors hover:bg-[#7A1219]"
+          >
+            <Plus className="h-4 w-4" />
+            Quick add
+          </button>
+          {configured && user && (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium opacity-75 hover:opacity-100"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </button>
+          )}
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-[240px]">
+        {/* Mobile Top Bar (compact 52px + safe area) */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#EED8D9] bg-white/95 px-4 py-2.5 backdrop-blur-md pt-safe lg:hidden">
+          <button
+            type="button"
+            onClick={() => navigate('today')}
+            className="flex items-center gap-2 whitespace-nowrap"
+          >
+            <BrandMark />
+            <span className="font-display text-lg font-semibold">Dear, Life</span>
+          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DFB8BA]/60"
+              aria-label={isNight ? 'Switch to Day theme' : 'Switch to Night theme'}
+            >
+              {isNight ? <Sun className="h-4 w-4 text-[#E6C47F]" /> : <Moon className="h-4 w-4 text-[#7A1219]" />}
+            </button>
+            <PWAInstallButton compact />
+            <button
+              type="button"
+              onClick={() => setQuickOpen(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#9E1B24] text-white"
+              aria-label="Quick add"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* Desktop Subtle Top Bar */}
+        <header className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#EED8D9] lg:bg-[#FDFBF9]/92 lg:px-8 lg:backdrop-blur-md">
+          <h2 className="font-display text-lg font-semibold whitespace-nowrap">
+            {currentNav.label}
+          </h2>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (configured ? void syncNow() : navigate('settings'))}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFB8BA]/70 px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap hover:border-[#9E1B24]"
+              title={syncSnapshot.lastError ?? (syncSnapshot.lastSyncedAt ? `Last synced ${new Date(syncSnapshot.lastSyncedAt).toLocaleTimeString()}` : 'Click to inspect sync settings')}
+            >
+              {syncSnapshot.status === 'syncing' ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#9E1B24]" />
+              ) : !isOnline || syncSnapshot.status === 'error' ? (
+                <CloudOff className="h-3.5 w-3.5 text-[#C8323B]" />
+              ) : (
+                <Cloud className="h-3.5 w-3.5 text-[#5B7334]" />
+              )}
+              <span>{syncLabel}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('settings', 'connected_apps')}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DFB8BA]/70 hover:border-[#9E1B24]"
+              aria-label="Connected Apps"
+              title="Connected Apps"
+            >
+              <Link2 className="h-4 w-4 text-[#7A1219]" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DFB8BA]/70 hover:border-[#9E1B24]"
+              aria-label={isNight ? 'Switch to Day theme' : 'Switch to Night theme'}
+              title={isNight ? 'Candlelit Night theme active' : 'Warm Paper Day theme active'}
+            >
+              {isNight ? <Sun className="h-4 w-4 text-[#E6C47F]" /> : <Moon className="h-4 w-4 text-[#7A1219]" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => addWater(state.settings.servingSizeMl)}
+              className="text-xs font-medium opacity-80 hover:opacity-100 whitespace-nowrap tabular-nums"
+            >
+              + {state.settings.servingSizeMl} ml water
+            </button>
+            <button
+              type="button"
+              onClick={() => setQuickOpen(true)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#9E1B24] px-4 py-2 text-xs font-medium text-white hover:bg-[#7A1219] whitespace-nowrap"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Quick add
+            </button>
+          </div>
+        </header>
+
+        {/* Viewport */}
+        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
+          {!ready ? (
+            <ViewSkeleton />
+          ) : (
+            <Suspense fallback={<ViewSkeleton />}>
+              <div key={view} className="anim-fade-up">
+                {view === 'today' && <TodayDashboard onNavigate={navigate} />}
+                {view === 'habits' && <HabitsView />}
+                {view === 'nutrition' && <KittyBitesView />}
+                {view === 'wellness' && <WellnessView />}
+                {view === 'fitness' && <FitnessView />}
+                {view === 'focus' && <FocusView />}
+                {view === 'journal' && <JournalView />}
+                {view === 'planner' && <PlannerView />}
+                {view === 'growth' && (
+                  <GrowthView
+                    initialTab={growthTab}
+                    onOpenConnectedApps={() => navigate('settings', 'connected_apps')}
+                  />
+                )}
+                {view === 'finance' && <FinanceView />}
+                {view === 'chapters' && <OriginalChaptersView />}
+                {view === 'settings' && (
+                  <SettingsView
+                    initialTab={settingsTab}
+                    onOpenLibrary={() => navigate('growth', 'bookshelf')}
+                  />
+                )}
+              </div>
+            </Suspense>
+          )}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Tab Bar (5 tabs, safe-area aware) */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden"
+        aria-label="Mobile navigation"
+      >
+        {(
+          [
+            { id: 'today', label: 'Today', icon: Home },
+            { id: 'planner', label: 'Planner', icon: CalendarDays },
+            { id: 'habits', label: 'Habits', icon: Flower2 },
+            { id: 'journal', label: 'Journal', icon: BookHeart },
+          ] as const
+        ).map(({ id, label, icon: Icon }) => {
+          const active = view === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => navigate(id)}
+              className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
+                active ? 'text-[#9E1B24]' : 'text-[#8C6A6D]'
+              }`}
+              aria-current={active ? 'page' : undefined}
+            >
+              <Icon className="h-[20px] w-[20px]" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
+            ['wellness', 'fitness', 'focus', 'growth', 'finance', 'chapters', 'settings'].includes(view) ? 'text-[#9E1B24]' : 'text-[#8C6A6D]'
+          }`}
+          aria-label="More views"
+        >
+          <Menu className="h-[20px] w-[20px]" />
+          <span>More</span>
+        </button>
+      </nav>
+
+      {/* Mobile More Drawer */}
+      <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="Explore Dear, Life">
+        <div className="grid grid-cols-2 gap-2.5">
+          {([
+            { id: 'wellness', label: 'Wellness', desc: 'Water, sleep & mood', icon: Droplets },
+            { id: 'fitness', label: 'Fitness', desc: 'Workouts, steps & plan', icon: Dumbbell },
+            { id: 'focus', label: 'Focus Grove', desc: 'Timer & growing tree', icon: Timer },
+            { id: 'growth', label: 'Growth', desc: 'Books, goals & vision', icon: Compass },
+            { id: 'finance', label: 'Finance', desc: 'Budgets & spending', icon: Wallet },
+            { id: 'chapters', label: 'Chapters', desc: 'Classic trackers', icon: BookOpen },
+            { id: 'settings', label: 'Settings', desc: 'Account, sync & app', icon: Settings },
+          ] as const).map(({ id, label, desc, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => navigate(id)}
+              className={`flex flex-col items-start gap-1 rounded-xl border p-4 text-left ${
+                view === id
+                  ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]'
+                  : 'border-[#EED8D9] bg-white text-[#3A1518]'
+              }`}
+            >
+              <Icon className="h-5 w-5" />
+              <span className="mt-1 text-sm font-semibold">{label}</span>
+              <span className="text-[11px] text-[#8C6A6D]">{desc}</span>
+            </button>
+          ))}
+        </div>
+      </Modal>
+
+      {/* Quick Add Modal */}
+      <Modal open={quickOpen} onClose={() => setQuickOpen(false)} title="Quick add">
+        <form onSubmit={handleQuickCreate} className="space-y-4">
+          <div className="flex gap-1 rounded-lg bg-[#F9ECEB] p-1">
+            {(['task', 'habit'] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setQuickKind(k)}
+                className={`flex-1 rounded-md py-1.5 text-xs font-medium capitalize ${
+                  quickKind === k ? 'bg-white text-[#3A1518] shadow-xs' : 'text-[#8C6A6D]'
+                }`}
+              >
+                {k}
+              </button>
+            ))}
+          </div>
+          <input
+            type="text"
+            value={quickText}
+            onChange={(e) => setQuickText(e.target.value)}
+            placeholder={quickKind === 'task' ? 'What needs doing today?' : 'What small habit do you want to grow?'}
+            className="w-full rounded-lg border border-[#DFB8BA] px-3 py-2.5 text-sm text-[#3A1518]"
+            autoFocus
+            required
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                addWater(state.settings.servingSizeMl);
+                setQuickOpen(false);
+              }}
+              className="text-xs font-medium text-[#9E1B24] hover:underline"
+            >
+              Or log +{state.settings.servingSizeMl} ml water
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-[#9E1B24] px-5 py-2 text-sm font-medium text-white hover:bg-[#7A1219]"
+            >
+              Add {quickKind}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Offline Banner */}
+      {!isOnline && (
+        <div className="fixed bottom-16 left-4 right-4 z-40 mx-auto flex max-w-sm items-center gap-2 rounded-xl bg-[#3A1518] px-3.5 py-2 text-xs font-medium text-white shadow-lg lg:bottom-5 lg:left-64 lg:right-auto">
+          <WifiOff className="h-3.5 w-3.5 shrink-0 text-[#F3D8D6]" />
+          <span>Offline — saved locally ({syncSnapshot.pendingCount} pending)</span>
+        </div>
+      )}
+
+      {/* Toast Notifications with Undo */}
+      <div className="fixed bottom-20 right-4 z-50 flex flex-col gap-2 lg:bottom-5">
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            className={`anim-fade-up flex items-center gap-3 rounded-xl border px-4 py-2.5 text-xs font-medium shadow-lg ${
+              t.tone === 'accent'
+                ? 'border-[#9E1B24] bg-[#9E1B24] text-white'
+                : 'border-[#DFB8BA] bg-white text-[#3A1518]'
+            }`}
+          >
+            <span>{t.message}</span>
+            {t.undoAction && (
+              <button
+                type="button"
+                onClick={() => {
+                  t.undoAction?.();
+                  dismissToast(t.id);
+                }}
+                className="font-semibold underline"
+              >
+                Undo
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => dismissToast(t.id)}
+              className="opacity-70 hover:opacity-100"
+              aria-label="Dismiss message"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <PWAUpdateBanner />
+    </div>
+  );
+};
+
+const AuthGate: React.FC = () => {
+  const { configured, ready, session, isPasswordRecovery } = useAuth();
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#FDFBF9] text-[#3A1518]">
+        <div className="flex items-center gap-3">
+          <Loader2 className="h-5 w-5 animate-spin text-[#9E1B24]" />
+          <span className="font-display text-lg">Opening Dear, Life…</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (isPasswordRecovery) {
+    return <AuthView initialMode="reset" />;
+  }
+
+  if (configured && !session) {
+    return <AuthView initialMode="signin" />;
+  }
+
+  return (
+    <PlannerProvider key={session?.user.id ?? 'local-preview'}>
+      <NutritionProvider>
+        <AppShell />
+      </NutritionProvider>
+    </PlannerProvider>
+  );
+};
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AuthGate />
+    </AuthProvider>
+  );
+}

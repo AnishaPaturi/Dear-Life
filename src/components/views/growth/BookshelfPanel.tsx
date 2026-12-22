@@ -1,0 +1,539 @@
+import React, { useEffect, useState } from 'react';
+import { BookOpen, ExternalLink, Link2, Loader2, Plus, Search, Trash2, Upload } from 'lucide-react';
+import { BookSearchResult, searchOpenLibraryBooks } from '../../../lib/books/searchBooks';
+import { BOOKLYNN_FORMAT_LABELS, buildBooklynnDeepLink } from '../../../lib/integrations/booklynnHandler';
+import { isSafeImageUrl, uploadPrivateMedia } from '../../../lib/supabase';
+import { useAuth } from '../../../store/AuthContext';
+import { usePlanner } from '../../../store/PlannerContext';
+import { Book, BookStatus } from '../../../types/planner';
+import { compressImageFile } from '../../../utils/image';
+import { Modal } from '../../shared/Modal';
+
+import { BookCoverArt } from '../../shared/BookCoverArt';
+
+const SPINE_COLORS = ['#A62435', '#4E7A61', '#8B5A3C', '#3F4B7A', '#C27B48', '#6E5A7E', '#4A89AA', '#721825'];
+
+interface BookshelfPanelProps {
+  onOpenConnectedApps?: () => void;
+}
+
+export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedApps }) => {
+  const { user, configured } = useAuth();
+  const { state, saveBook, deleteBook, updateSettings, pushToast } = usePlanner();
+  const [filter, setFilter] = useState<'all' | BookStatus>('all');
+  const [editing, setEditing] = useState<Partial<Book> | null>(null);
+  const [bookQuery, setBookQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<BookSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!editing || editing.id) {
+      setSearchResults([]);
+      setSearchError(null);
+      return;
+    }
+    const q = bookQuery.trim();
+    if (q.length < 2) {
+      setSearchResults([]);
+      setSearchError(null);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setSearching(true);
+      setSearchError(null);
+      const res = await searchOpenLibraryBooks(q, controller.signal);
+      if (!controller.signal.aborted) {
+        setSearchResults(res.results);
+        setSearchError(res.error ?? null);
+        setSearching(false);
+      }
+    }, 360);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [bookQuery, editing]);
+
+  const applySearchResult = (item: BookSearchResult) => {
+    setEditing((p) => ({
+      ...p,
+      title: item.title,
+      author: item.author,
+      totalPages: item.totalPages,
+      isbn: item.isbn,
+      coverUrl: item.coverUrl,
+      source: 'manual',
+    }));
+    setBookQuery('');
+    setSearchResults([]);
+    pushToast({ message: `Selected "${item.title}"`, tone: 'success' });
+  };
+
+  const openBooklynnLink = (externalBookId?: string, overrideUrl?: string) => {
+    const url = buildBooklynnDeepLink(externalBookId, overrideUrl);
+    if (!url) return;
+    pushToast({
+      message: 'Opening in Booklynn. If the app is not installed on this device, nothing will launch.',
+    });
+    window.location.href = url;
+  };
+
+  const completedBooks = state.books.filter((b) => b.status === 'completed');
+  const readingNow = state.books.filter((b) => b.status === 'reading');
+  const totalPagesRead = state.books.reduce((s, b) => s + b.pagesRead, 0);
+  const filtered = filter === 'all' ? state.books : state.books.filter((b) => b.status === filter);
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, 480, 0.78);
+      if (configured && user && navigator.onLine) {
+        try {
+          const blob = await (await fetch(dataUrl)).blob();
+          const uploaded = await uploadPrivateMedia(user.id, blob, 'book-cover');
+          if (uploaded?.signedUrl) {
+            setEditing((p) => ({ ...p, coverUrl: uploaded.signedUrl }));
+            return;
+          }
+        } catch {
+          // Storage bucket migration may not be run yet; fall back safely to compressed data URL
+        }
+      }
+      setEditing((p) => ({ ...p, coverUrl: dataUrl }));
+    } catch {
+      // ignore unsupported file
+    }
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing?.title?.trim()) return;
+    saveBook({
+      id: editing.id,
+      title: editing.title.trim(),
+      author: editing.author?.trim() || 'Unknown author',
+      coverUrl: editing.coverUrl,
+      spineColor: editing.spineColor || '#A62435',
+      status: editing.status || 'reading',
+      totalPages: Math.max(1, Number(editing.totalPages) || 200),
+      pagesRead: Math.max(0, Number(editing.pagesRead) || 0),
+      minutesRead: Math.max(0, Number(editing.minutesRead) || 0),
+      rating: editing.rating,
+      startedAt: editing.startedAt,
+      completedAt: editing.completedAt,
+      notes: editing.notes || '',
+      source: editing.source ?? 'manual',
+      providerId: editing.providerId,
+      externalBookId: editing.externalBookId,
+      isbn: editing.isbn,
+      format: editing.format,
+      deepLinkUrl: editing.deepLinkUrl,
+      progressPct: editing.progressPct,
+      audioProgressPct: editing.audioProgressPct,
+      audioDurationMinutes: editing.audioDurationMinutes,
+      lastSyncedAt: editing.lastSyncedAt,
+    });
+    setEditing(null);
+    setBookQuery('');
+    setSearchResults([]);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-[#2B1B1E]">Library</h2>
+          <p className="text-xs text-[#6C565A] tabular-nums">
+            {completedBooks.length} finished of {state.settings.readingGoalBooks} goal · {totalPagesRead.toLocaleString()} pages on these shelves
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenConnectedApps && (
+            <button
+              type="button"
+              onClick={() => {
+                updateSettings({ readingSource: 'booklynn' });
+                onOpenConnectedApps();
+              }}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#DFB8BA] bg-white px-3.5 py-2 text-xs font-medium text-[#2B1B1E] hover:bg-[#FDF4F5] whitespace-nowrap"
+            >
+              <Link2 className="h-3.5 w-3.5 text-[#4A89AA]" />
+              Connect Booklynn
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setBookQuery('');
+              setSearchResults([]);
+              setSearchError(null);
+              setEditing({
+                title: '',
+                author: '',
+                spineColor: SPINE_COLORS[state.books.length % SPINE_COLORS.length],
+                status: 'reading',
+                totalPages: 280,
+                pagesRead: 0,
+                minutesRead: 0,
+                notes: '',
+                source: 'manual',
+              });
+            }}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#A62435] px-4 py-2 text-xs font-medium text-white hover:bg-[#8B1C2B] whitespace-nowrap"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add book
+          </button>
+        </div>
+      </div>
+
+      {/* Two-Tier Walnut Wooden Bookshelf (Frames 00:14–00:15) */}
+      <div className="overflow-hidden rounded-[24px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
+        {/* Tier 1: Reading now — large front-facing illustrated covers */}
+        <div className="px-6 pt-5">
+          <p className="mb-3 text-xs font-medium text-[#DFC7B2]">Reading now</p>
+          <div className="flex min-h-[208px] items-end gap-5 overflow-x-auto pb-0">
+            {readingNow.length === 0 ? (
+              <p className="pb-8 text-sm text-[#CDB29A]">Start a book to place its cover on the top shelf.</p>
+            ) : (
+              readingNow.map((book, idx) => (
+                <button
+                  key={book.id}
+                  type="button"
+                  onClick={() => setEditing(book)}
+                  className="group h-48 w-36 shrink-0 overflow-hidden rounded-t-[7px] rounded-r-[4px] border border-white/15 shadow-[6px_8px_18px_rgba(0,0,0,0.48)] transition-transform duration-200 hover:-translate-y-2.5 focus-visible:-translate-y-2.5 sm:h-52 sm:w-40"
+                  title={`${book.title} by ${book.author}`}
+                >
+                  <BookCoverArt book={book} index={idx} size="lg" />
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+        {/* Walnut plank 1 */}
+        <div className="h-4 w-full border-t-2 border-[#8B5E42] bg-gradient-to-b from-[#6B422B] to-[#4A2B1B]" />
+        <div className="h-2 w-full bg-[#21110B]" />
+
+        {/* Tier 2: Finished — tall row of upright colorful spines */}
+        <div className="px-6 pt-5">
+          <p className="mb-3 text-xs font-medium text-[#DFC7B2] tabular-nums">Finished {completedBooks.length}</p>
+          <div className="flex min-h-[176px] items-end gap-2 overflow-x-auto pb-0">
+            {completedBooks.length === 0 ? (
+              <p className="pb-8 text-sm text-[#CDB29A]">Finished books will line this shelf as upright spines.</p>
+            ) : (
+              completedBooks.map((book, idx) => {
+                const height = 142 + ((idx * 17) % 30);
+                const width = 40 + ((idx * 7) % 12);
+                return (
+                  <button
+                    key={book.id}
+                    type="button"
+                    onClick={() => setEditing(book)}
+                    className="group relative flex shrink-0 flex-col items-center justify-between overflow-hidden rounded-t-[5px] border border-black/25 px-1 py-3 text-white shadow-[3px_6px_12px_rgba(0,0,0,0.42)] transition-transform duration-200 hover:-translate-y-2 focus-visible:-translate-y-2"
+                    style={{
+                      height: `${height}px`,
+                      width: `${width}px`,
+                      backgroundColor: book.spineColor,
+                    }}
+                    title={`${book.title} by ${book.author}`}
+                  >
+                    <span className="h-0.5 w-5 rounded-full bg-[#FCE09B]/60" />
+                    <span
+                      className="line-clamp-2 text-center text-[10px] font-medium leading-tight tracking-wide"
+                      style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+                    >
+                      {book.title}
+                    </span>
+                    <span className="h-1 w-5 rounded-full bg-[#FCE09B]/55" />
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+        {/* Walnut plank 2 */}
+        <div className="h-4 w-full border-t-2 border-[#8B5E42] bg-gradient-to-b from-[#6B422B] to-[#4A2B1B]" />
+        <div className="h-3 w-full bg-[#1C0E08]" />
+      </div>
+
+      {/* Filter tabs */}
+      <div className="flex flex-wrap gap-1 rounded-lg bg-[#F3EAEB] p-1 w-fit">
+        {([
+          ['all', 'All'],
+          ['reading', 'Reading'],
+          ['completed', 'Completed'],
+          ['to-read', 'To read'],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setFilter(key)}
+            className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+              filter === key ? 'bg-white text-[#2B1B1E] shadow-xs' : 'text-[#6C565A]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Books list */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((book) => {
+          const pct = Math.min(100, Math.round((book.pagesRead / Math.max(1, book.totalPages)) * 100));
+          return (
+            <button
+              key={book.id}
+              type="button"
+              onClick={() => setEditing(book)}
+              className="sheet-card flex flex-col p-4 text-left transition-colors hover:border-[#DFC6C9]"
+            >
+              <div className="flex items-start gap-3">
+                <div
+                  className="flex h-14 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md text-white"
+                  style={{ backgroundColor: book.spineColor }}
+                >
+                  {book.coverUrl && isSafeImageUrl(book.coverUrl) ? (
+                    <img src={book.coverUrl} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <BookOpen className="h-4 w-4 opacity-85" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-display text-sm font-semibold text-[#2B1B1E]">{book.title}</p>
+                  <p className="truncate text-xs text-[#6C565A]">{book.author}</p>
+                  <p className="mt-1 text-[11px] capitalize text-[#8C767A]">
+                    {book.status.replace('-', ' ')}
+                    {book.completedAt ? ` · Finished ${book.completedAt}` : ''}
+                    {book.source === 'booklynn' && (
+                      <span className="normal-case text-[#A62435]"> · Booklynn</span>
+                    )}
+                    {book.format && book.format !== 'unknown' && (
+                      <span className="normal-case"> · {BOOKLYNN_FORMAT_LABELS[book.format]}</span>
+                    )}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3">
+                <div className="mb-1 flex justify-between text-[11px] text-[#6C565A] tabular-nums">
+                  <span>
+                    {book.format === 'audiobook'
+                      ? `${book.audioDurationMinutes ?? 0} min listened`
+                      : `${book.pagesRead} / ${book.totalPages} pages`}
+                  </span>
+                  <span>
+                    {book.format === 'audiobook' ? `${Math.round(book.audioProgressPct ?? 0)}%` : `${pct}%`}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F2E9EA]">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{
+                      width: `${book.format === 'audiobook' ? Math.round(book.audioProgressPct ?? 0) : pct}%`,
+                      backgroundColor: book.spineColor,
+                    }}
+                  />
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Add/Edit Book Modal */}
+      <Modal
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing?.id ? 'Edit book' : 'Add book'}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          {!editing?.id && (
+            <div className="space-y-2 rounded-xl border border-[#EFE5E4] bg-[#FBF8F7] p-3">
+              <label className="block text-[11px] font-medium text-[#6C565A]">
+                Find a book automatically (optional) or enter details below
+              </label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#968184]" />
+                <input
+                  type="search"
+                  value={bookQuery}
+                  onChange={(e) => setBookQuery(e.target.value)}
+                  placeholder="Search by title, author, or ISBN..."
+                  className="w-full rounded-lg border border-[#E3D5D7] bg-white py-2 pl-8 pr-8 text-xs text-[#2B1B1E] focus:border-[#A62435] focus:outline-none"
+                />
+                {searching && (
+                  <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-[#A62435]" />
+                )}
+              </div>
+              {searchError && <p className="text-[11px] text-[#8B1C2B]">{searchError}</p>}
+              {searchResults.length > 0 && (
+                <ul className="max-h-52 divide-y divide-[#EFE5E4] overflow-y-auto rounded-lg border border-[#E8DDDE] bg-white">
+                  {searchResults.map((item) => (
+                    <li key={item.key}>
+                      <button
+                        type="button"
+                        onClick={() => applySearchResult(item)}
+                        className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-[#FDF4F5]"
+                      >
+                        <div className="h-10 w-7 shrink-0 overflow-hidden rounded bg-[#F3EAEB]">
+                          {item.coverUrl && isSafeImageUrl(item.coverUrl) ? (
+                            <img src={item.coverUrl} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-[#968184]">
+                              <BookOpen className="h-3 w-3" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-[#2B1B1E]">{item.title}</p>
+                          <p className="truncate text-[11px] text-[#6C565A] tabular-nums">
+                            {item.author}
+                            {item.year ? ` · ${item.year}` : ''}
+                            {` · ${item.totalPages}p`}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-[#6C565A]">Title</label>
+              <input
+                type="text"
+                value={editing?.title ?? ''}
+                onChange={(e) => setEditing((p) => ({ ...p, title: e.target.value }))}
+                required
+                className="w-full rounded-lg border border-[#E3D5D7] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-[#6C565A]">Author</label>
+              <input
+                type="text"
+                value={editing?.author ?? ''}
+                onChange={(e) => setEditing((p) => ({ ...p, author: e.target.value }))}
+                className="w-full rounded-lg border border-[#E3D5D7] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="mb-1 block text-xs text-[#6C565A]">Status</label>
+              <select
+                value={editing?.status ?? 'reading'}
+                onChange={(e) => setEditing((p) => ({ ...p, status: e.target.value as BookStatus }))}
+                className="w-full rounded-lg border border-[#E3D5D7] bg-white px-2.5 py-2 text-sm"
+              >
+                <option value="reading">Reading</option>
+                <option value="completed">Completed</option>
+                <option value="to-read">To read</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-[#6C565A]">Pages read</label>
+              <input
+                type="number"
+                min={0}
+                value={editing?.pagesRead ?? 0}
+                onChange={(e) => setEditing((p) => ({ ...p, pagesRead: Number(e.target.value) }))}
+                className="w-full rounded-lg border border-[#E3D5D7] px-3 py-2 text-sm tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-[#6C565A]">Total pages</label>
+              <input
+                type="number"
+                min={1}
+                value={editing?.totalPages ?? 250}
+                onChange={(e) => setEditing((p) => ({ ...p, totalPages: Number(e.target.value) }))}
+                className="w-full rounded-lg border border-[#E3D5D7] px-3 py-2 text-sm tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <label className="mb-1.5 block text-xs text-[#6C565A]">Spine color</label>
+              <div className="flex gap-1.5">
+                {SPINE_COLORS.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() => setEditing((p) => ({ ...p, spineColor: hex }))}
+                    className={`h-6 w-6 rounded-full border-2 ${editing?.spineColor === hex ? 'border-[#2B1B1E]' : 'border-transparent'}`}
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+              </div>
+            </div>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E3D5D7] px-3 py-2 text-xs font-medium text-[#2B1B1E] hover:bg-[#F5EFEE]">
+              <Upload className="h-3.5 w-3.5" />
+              Upload cover
+              <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
+            </label>
+          </div>
+
+          <textarea
+            value={editing?.notes ?? ''}
+            onChange={(e) => setEditing((p) => ({ ...p, notes: e.target.value }))}
+            rows={2}
+            placeholder="Favorite passage or reflection..."
+            className="w-full rounded-lg border border-[#E3D5D7] px-3 py-2 text-sm"
+          />
+
+          {editing?.source === 'booklynn' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EFE5E4] bg-[#FBF8F7] px-3.5 py-2.5 text-xs">
+              <div className="text-[#6C565A]">
+                <span className="font-medium text-[#2B1B1E]">Synced from Booklynn</span>
+                {editing.isbn && <span> · ISBN {editing.isbn}</span>}
+                {editing.format && <span> · {BOOKLYNN_FORMAT_LABELS[editing.format]}</span>}
+              </div>
+              <button
+                type="button"
+                onClick={() => openBooklynnLink(editing.externalBookId, editing.deepLinkUrl)}
+                className="inline-flex items-center gap-1 font-medium text-[#A62435] hover:underline"
+              >
+                Open in Booklynn <ExternalLink className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-2">
+            {editing?.id ? (
+              <button
+                type="button"
+                onClick={() => {
+                  deleteBook(editing.id!);
+                  setEditing(null);
+                }}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#A62435]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Remove
+              </button>
+            ) : (
+              <span />
+            )}
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-[#E3D5D7] px-4 py-2 text-sm text-[#6C565A]">
+                Cancel
+              </button>
+              <button type="submit" className="rounded-lg bg-[#A62435] px-4 py-2 text-sm font-medium text-white hover:bg-[#8B1C2B]">
+                Save book
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+};

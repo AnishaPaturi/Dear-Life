@@ -1,0 +1,87 @@
+// Native Widget Data Bridge (Capacitor <-> iOS WidgetKit App Group)
+// Never includes database credentials, auth secrets, or private journal content.
+
+export interface DearLifeWidgetSnapshot {
+  schemaVersion: 1;
+  generatedAt: string;
+  theme: 'day' | 'night';
+  privacy: {
+    hideNutrition: boolean;
+    hideFinance: boolean;
+    hideWellness: boolean;
+  };
+  nutrition: {
+    calories: number;
+    calorieGoal: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  };
+  hydration: {
+    amountMl: number;
+    goalMl: number;
+  };
+  fasting: {
+    isActive: boolean;
+    protocol: string;
+    startedAt: string | null;
+    targetHours: number;
+  };
+  habits: {
+    completedToday: number;
+    totalToday: number;
+    topStreak: number;
+  };
+  reading: {
+    currentBookTitle: string | null;
+    progressPct: number;
+    dailyMinutes: number;
+  };
+}
+
+export const WIDGET_DEEP_LINKS = {
+  nutrition: 'dearlife://nutrition',
+  hydration: 'dearlife://wellness?tab=hydration',
+  fasting: 'dearlife://nutrition?tab=fasting',
+  sleep: 'dearlife://wellness?tab=sleep',
+  habits: 'dearlife://habits',
+  finance: 'dearlife://finance',
+  reading: 'dearlife://chapters',
+  planner: 'dearlife://planner',
+} as const;
+
+export const APP_GROUP_ID = 'group.app.dearlife.unified';
+export const SNAPSHOT_STORAGE_KEY = 'dear_life_widget_snapshot_v1';
+
+export async function publishWidgetSnapshot(snapshot: DearLifeWidgetSnapshot): Promise<void> {
+  try {
+    localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(snapshot));
+    const cap = (window as unknown as {
+      Capacitor?: {
+        isNativePlatform?: () => boolean;
+        Plugins?: {
+          DearLifeWidgetBridge?: {
+            updateSnapshot: (opts: { appGroupId: string; payload: string }) => Promise<void>;
+          };
+        };
+      };
+    }).Capacitor;
+
+    if (cap?.isNativePlatform?.() && cap.Plugins?.DearLifeWidgetBridge) {
+      await cap.Plugins.DearLifeWidgetBridge.updateSnapshot({
+        appGroupId: APP_GROUP_ID,
+        payload: JSON.stringify(snapshot),
+      });
+    }
+  } catch {
+    // Non-fatal on web or when native plugin is not yet linked
+  }
+}
+
+export async function clearWidgetSnapshot(): Promise<void> {
+  try {
+    localStorage.removeItem(SNAPSHOT_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}

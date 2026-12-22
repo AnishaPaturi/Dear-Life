@@ -1,0 +1,6 @@
+{
+  "name": "Dear, Life",
+  "description": "A cozy, interactive digital life planner and installable PWA featuring a living time-aware landscape, habit garden, hydration glass, sleep dial, focus tree, journal, calendar, bookshelf, goals, vision board, and life balance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

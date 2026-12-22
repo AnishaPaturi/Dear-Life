@@ -1,16 +1,20 @@
-# Dear Life, — My Little Life Journal
-Project root = this folder (contains `package.json`).
-```bash
-npm install
-npm run dev            # http://localhost:3000
-npm run build && npm start
-```
-No external services are needed: data lives in IndexedDB; fonts are bundled. Deploy to Vercel/Railway (`npm run build`, `npm start`).
-- Landing art: `public/art/landing.jpg`; label/object hotspots (artwork-space coordinates): `lib/landing-art.ts`
-- Contents art: `public/art/contents.jpg`; rows: `lib/chapters.ts`
-- Tokens & components: `app/globals.css`; trackers: `components/trackers/*`
-- Cover personalization: click the faint ✎ tab on the left edge.
-See `DEVELOPMENT_TRACKER.md` for status and blockers.
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-## Authentication screen preview
-The root redirects to `/login`. `/signup` and `/forgot-password` are available. These are UI previews with form validation only; no credentials are stored or transmitted. Use the explicit preview link to open `/manifesting`. Journal routes remain public and local data is not account-isolated until Supabase Auth and per-user storage are implemented. Do not deploy as a private multi-user journal yet. The service worker now caches artwork only to avoid caching authentication or private route responses; full offline navigation is pending.
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/2adbafa1-0da4-439d-b5a6-26dd622d9772
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

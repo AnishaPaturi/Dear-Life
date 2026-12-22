@@ -1,0 +1,916 @@
+# Dear, Life — Complete Application Redesign and PWA Implementation
+
+Act as a senior full-stack engineer, UI/UX designer, interaction designer, animation specialist and PWA developer. Your responsibility is to transform my existing Dear, Life application into a fully functional, aesthetically beautiful, interactive digital life planner inspired by Softhour Planner.
+
+**Existing application:** https://dear-life-five.vercel.app/
+
+**GitHub repository:** https://github.com/AnishaPaturi/Dear-Life
+
+**Reference application:** https://softhourplanner.app/
+
+Use the attached Softhour Planner screen recording as the primary visual and functional reference. Study the entire recording carefully, including every screen, widget, animation, navigation element, interaction, transition, layout and functionality.
+
+Do not simply provide recommendations, mockups, documentation or an implementation roadmap. Directly implement the complete application in the existing codebase.
+
+# 1. Non-Negotiable Requirements
+
+- Retain the application name **Dear, Life**.
+- Retain the existing red colour theme and its exact colour palette.
+- Retain the existing branding, logo and visual identity.
+- Retain the existing frontend framework, programming languages and technologies.
+- Retain the existing backend framework and technologies.
+- Retain the existing database and hosting infrastructure.
+- Retain the existing authentication system.
+- Preserve existing user accounts and user data.
+- Work within the existing repository.
+- Do not migrate to another technology stack.
+- Do not create an unrelated application from scratch.
+- Do not introduce unnecessary paid services.
+- Do not expose API keys, credentials or environment variables.
+- Do not remove existing useful functionality.
+- Do not replace working backend integrations with mock data.
+- Recreate Softhour's functional experience using original code, illustrations and assets.
+- Do not introduce unrelated features before implementing the reference functionality.
+
+The objective is to combine Softhour Planner's features, widgets, interactions and user experience with Dear, Life's existing red theme, branding and technical infrastructure.
+
+# 2. Complete UI/UX Transformation
+
+Redesign the entire application using Softhour Planner as the primary reference for:
+
+- Screen layouts.
+- Information hierarchy.
+- Dashboard organization.
+- Widget placement.
+- Navigation.
+- Card designs.
+- Spacing and alignment.
+- Typography hierarchy.
+- Interactive illustrations.
+- Button interactions.
+- Calendar layouts.
+- Animations.
+- Progress visualizations.
+- Modal windows.
+- Editing experiences.
+- Empty states.
+- Loading states.
+- Mobile responsiveness.
+
+Maintain Dear, Life's existing red colour palette throughout the application. Extract the actual colour values from the current codebase rather than inventing a replacement palette.
+
+Use complementary shades derived from the existing red theme wherever additional visual variation is necessary.
+
+The application must feel warm, cozy, personal, elegant, calming and interactive rather than resembling a corporate analytics dashboard.
+
+Avoid excessive gradients, generic AI-generated dashboard designs, unnecessary glassmorphism, oversized headings and repetitive cards.
+
+# 3. Living Interactive Dashboard
+
+Implement a beautiful illustrated dashboard inspired by the living environment demonstrated in Softhour.
+
+Include an original interactive landscape containing appropriate elements such as:
+
+- Sky.
+- Sun.
+- Moon.
+- Stars.
+- Clouds.
+- Trees.
+- Flowers.
+- Grass.
+- Water.
+- Small cottage.
+- Garden elements.
+- Decorative environmental objects.
+
+The environment must dynamically respond to the user's local time.
+
+Support:
+
+- Morning.
+- Daytime.
+- Evening.
+- Night.
+- Smooth transitions between environmental states.
+- Moving clouds.
+- Subtle water movement.
+- Twinkling stars.
+- Gentle plant animations.
+- Sunrise and sunset transitions.
+
+Adapt the illustrations to Dear, Life's red visual identity without making every environmental object red.
+
+Use lightweight SVG, CSS, Canvas or other rendering techniques compatible with the existing frontend.
+
+The environment must be genuinely interactive and connected to relevant user activity rather than being a static decorative background.
+
+# 4. Interactive Habit Tracker and Habit Garden
+
+Recreate the habit tracking experience demonstrated in Softhour.
+
+Implement:
+
+- Create, edit, archive and delete habits.
+- Daily and recurring habits.
+- Custom habit names.
+- Custom icons.
+- Custom colours within the design system.
+- Habit categories.
+- Daily completion controls.
+- Completion targets.
+- Habit progress indicators.
+- Habit history.
+- Weekly and monthly tracking.
+- Streaks.
+- Completion statistics.
+- Habit reminders where supported.
+- Undo completion.
+- Date-based tracking.
+
+Implement an interactive habit garden where habit completion produces meaningful visual changes such as flowers blooming or plants growing.
+
+Each visual element must reflect actual saved habit data.
+
+Animations must respond immediately to completion and reversal of habits.
+
+The garden state must persist across application restarts and supported devices.
+
+# 5. Interactive Water Tracker
+
+Implement a hydration widget inspired by Softhour's illustrated water glass.
+
+Include:
+
+- An illustrated glass or container.
+- Animated water filling.
+- Smooth water-level transitions.
+- Add and remove water controls.
+- Custom serving sizes.
+- Custom daily hydration goals.
+- Millilitre and litre support.
+- Daily consumption totals.
+- Percentage completion.
+- Daily history.
+- Weekly trends.
+- Undo accidental entries.
+- Daily reset based on the user's local date.
+
+The water animation must accurately reflect the actual amount consumed.
+
+Do not use a generic progress bar as a replacement for the illustrated interaction.
+
+# 6. Interactive Sleep Tracker
+
+Implement the illustrated sleep tracking experience demonstrated in Softhour.
+
+Include:
+
+- Interactive circular sleep dial.
+- Draggable bedtime and wake-up controls.
+- Moon and star illustrations.
+- Automatic sleep-duration calculation.
+- Correct handling of sleep periods crossing midnight.
+- Custom sleep targets.
+- Sleep quality logging.
+- Daily sleep records.
+- Weekly sleep history.
+- Sleep trends.
+- Editing and deleting previous entries.
+
+The circular interface must be functional using both touch and mouse interactions.
+
+All sleep records must be persisted using the existing backend.
+
+# 7. Reading Tracker and Illustrated Bookshelf
+
+Implement a lightweight illustrated bookshelf inspired by the reference.
+
+Include:
+
+- Add books.
+- Edit book details.
+- Book title and author.
+- Book cover where available.
+- Reading status.
+- Currently reading.
+- Completed books.
+- Books to read.
+- Reading progress.
+- Pages read.
+- Reading duration.
+- Reading goals.
+- Reading history.
+- Completion dates.
+
+Display books visually on an illustrated bookshelf.
+
+Allow users to interact with individual books and open their reading details.
+
+Bookshelf changes must reflect actual reading records.
+
+Use lightweight 2D illustrations rather than introducing unnecessary rendering engines.
+
+# 8. Focus Timer and Interactive Growing Tree
+
+Implement the illustrated focus experience demonstrated in Softhour.
+
+Include:
+
+- Focus timer.
+- Pomodoro timer.
+- Custom focus duration.
+- Short breaks.
+- Long breaks.
+- Start, pause, resume, cancel and complete controls.
+- Session history.
+- Focus categories.
+- Daily focus targets.
+- Weekly focus statistics.
+
+Create an original illustrated tree that visually grows or blooms as the focus session progresses.
+
+Tree progression must be linked to actual elapsed session time.
+
+The timer must remain accurate when the user navigates away, switches browser tabs, minimizes the PWA or locks the device.
+
+Use persisted timestamps and elapsed-time calculations rather than relying exclusively on JavaScript interval counters.
+
+Where the operating system restricts background execution, reconcile elapsed time when the application resumes.
+
+Do not falsely claim uninterrupted background execution on iOS.
+
+# 9. Mood, Energy and Emotional Check-In
+
+Implement an interactive daily emotional check-in.
+
+Include:
+
+- Illustrated mood expressions.
+- Multiple mood levels.
+- Interactive mood selection.
+- Energy-level slider.
+- Optional notes.
+- Daily emotional check-ins.
+- Mood history.
+- Energy history.
+- Weekly and monthly trends.
+- Editing previous entries.
+
+Mood selection should produce a subtle visual response.
+
+Use actual saved entries to generate historical visualizations.
+
+Maintain a calm and supportive experience without presenting medical diagnoses or judgmental messages.
+
+# 10. Gratitude and Journaling
+
+Implement a complete journaling experience inspired by the reference.
+
+Include:
+
+- Daily journal.
+- Gratitude entries.
+- Morning reflections.
+- Evening reflections.
+- Daily prompts.
+- Free-form writing.
+- Journal titles.
+- Date-based entries.
+- Tags and categories.
+- Search.
+- Calendar-based navigation.
+- Edit and delete entries.
+- Automatic draft saving.
+- Journal history.
+- Private user-specific storage.
+
+Use an elegant diary-inspired interface consistent with the existing red theme.
+
+Ensure long journal entries remain comfortable to write and read on mobile devices.
+
+Never lose an unsaved journal entry because of accidental navigation, network interruptions or application refreshes.
+
+# 11. Calendar and Weekly Planner
+
+Recreate the calendar and planning experience demonstrated in Softhour.
+
+Implement:
+
+- Daily calendar.
+- Weekly calendar.
+- Monthly calendar.
+- Weekly planning interface.
+- Date navigation.
+- Today shortcut.
+- Event creation.
+- Event editing.
+- Event deletion.
+- Recurring events.
+- All-day events.
+- Time-based events.
+- Event categories.
+- Event colours.
+- Time blocking.
+- Drag-and-drop scheduling.
+- Resizable time blocks.
+- Touch-friendly scheduling.
+- Alternative accessible editing controls.
+- Upcoming events.
+- Daily agenda.
+
+Calendar interactions must work on mobile, tablet and desktop.
+
+Handle time zones, recurring events, date boundaries and overlapping events correctly.
+
+Connect calendar data with tasks, habits and relevant planner features where appropriate.
+
+# 12. Task Management
+
+Implement a complete task management experience integrated with the calendar and dashboard.
+
+Include:
+
+- Daily tasks.
+- Upcoming tasks.
+- Overdue tasks.
+- Completed tasks.
+- Recurring tasks.
+- Subtasks.
+- Priorities.
+- Categories.
+- Due dates.
+- Optional scheduled times.
+- Notes.
+- Reordering.
+- Completion and undo.
+- Editing.
+- Archiving and deleting.
+- Daily progress.
+- Weekly progress.
+
+Task completion must immediately update related dashboard widgets and statistics.
+
+Provide quick task creation without requiring excessive navigation.
+
+# 13. Goals and Milestones
+
+Implement the goal management experience demonstrated in Softhour.
+
+Include:
+
+- Create personal goals.
+- Goal categories.
+- Short-term and long-term goals.
+- Target dates.
+- Milestones.
+- Subgoals.
+- Progress tracking.
+- Percentage completion.
+- Goal notes.
+- Goal history.
+- Completed goals.
+- Editing and archiving.
+
+Support both manually updated goals and goals whose progress is derived from linked habits or tasks.
+
+Display goals through beautiful visual progress components rather than relying exclusively on numerical statistics.
+
+# 14. Vision Board
+
+Implement a customizable visual vision board.
+
+Include:
+
+- Add images.
+- Add text.
+- Add quotes.
+- Add aspirations.
+- Link vision board elements to goals.
+- Reposition elements.
+- Resize elements.
+- Reorder elements.
+- Edit and remove elements.
+- Save layouts.
+- Responsive display.
+
+Use the existing storage infrastructure for user-uploaded assets.
+
+Optimize images before storage and display.
+
+Ensure vision boards persist across sessions and supported devices.
+
+# 15. Life Balance
+
+Implement an illustrated life balance dashboard inspired by the reference.
+
+Include customizable life categories such as:
+
+- Health.
+- Education.
+- Career.
+- Relationships.
+- Personal growth.
+- Finance.
+- Recreation.
+- Well-being.
+
+Allow users to assess their satisfaction and progress within each category.
+
+Implement:
+
+- Circular progress rings.
+- Life balance visualizations.
+- Category-specific goals.
+- Periodic reflections.
+- Historical comparisons.
+- Editable categories.
+
+Clearly distinguish self-reported satisfaction from automatically calculated activity statistics.
+
+# 16. Consistency, Streaks and Achievements
+
+Implement the consistency and achievement experience shown in Softhour.
+
+Include:
+
+- Daily consistency tracking.
+- Weekly consistency tracking.
+- Monthly activity visualization.
+- Habit streaks.
+- Task completion history.
+- Focus achievements.
+- Reading achievements.
+- Goal milestones.
+- Illustrated badges.
+- Achievement collection.
+- Achievement details.
+- Subtle celebration animations.
+
+Achievements must unlock based on genuine recorded activity.
+
+Do not award achievements repeatedly because of refreshes or synchronization.
+
+Avoid punitive messages or discouraging users when they miss a day.
+
+# 17. In-App Interactive Widgets
+
+Recreate every identifiable in-app widget from the Softhour recording.
+
+At minimum, support widgets for:
+
+- Living landscape.
+- Today's overview.
+- Daily habits.
+- Habit garden.
+- Water tracking.
+- Sleep tracking.
+- Reading bookshelf.
+- Focus timer.
+- Growing focus tree.
+- Mood.
+- Energy.
+- Gratitude.
+- Journaling.
+- Daily tasks.
+- Upcoming events.
+- Weekly planner.
+- Goals.
+- Vision board.
+- Life balance.
+- Consistency.
+- Achievements.
+
+Every widget must have:
+
+- Actual functional controls.
+- Real persisted data.
+- Immediate visual feedback.
+- Appropriate loading states.
+- Appropriate empty states.
+- Error handling.
+- Touch support.
+- Responsive sizing.
+- Consistent styling.
+- Accessible interaction alternatives.
+
+Where appropriate, allow users to rearrange, show or hide dashboard widgets and save their preferred dashboard layout.
+
+These are interactive widgets inside the PWA. Do not confuse them with native iOS or Android home-screen widgets, which require separate native capabilities.
+
+# 18. Animations and Micro-Interactions
+
+Study every visible interaction in the supplied Softhour recording.
+
+Recreate the experience using original implementation and assets.
+
+Include appropriate animations for:
+
+- Page transitions.
+- Opening and closing panels.
+- Habit completion.
+- Flowers blooming.
+- Plants growing.
+- Water filling.
+- Sleep dial movement.
+- Bookshelf interactions.
+- Focus tree growth.
+- Mood selection.
+- Energy slider movement.
+- Goal completion.
+- Achievement unlocking.
+- Drag-and-drop operations.
+- Calendar interactions.
+- Widget rearrangement.
+- Environmental transitions.
+
+Animations must be smooth, subtle and purposeful.
+
+Avoid animations that delay basic actions or interfere with navigation.
+
+Respect the user's reduced-motion accessibility preference.
+
+Optimize rendering to avoid unnecessary battery consumption and performance degradation.
+
+# 19. Complete Progressive Web App Implementation
+
+Dear, Life must be a fully functional, installable Progressive Web App.
+
+Implement or repair the existing PWA infrastructure using technologies compatible with the current frontend.
+
+## Web App Manifest
+
+Configure:
+
+- Application name: Dear, Life.
+- Appropriate short name.
+- Existing red theme colour.
+- Existing background colour.
+- Standalone display mode.
+- Correct start URL.
+- Correct application scope.
+- Existing branding and application icons.
+- Standard and maskable icons.
+- Appropriate icon resolutions.
+- Supported application shortcuts.
+
+Ensure manifest URLs and icon paths work correctly in production.
+
+## iOS Support
+
+Ensure Dear, Life can be installed through Safari using Add to Home Screen.
+
+Implement:
+
+- Apple touch icons.
+- Appropriate standalone application metadata.
+- Safe-area handling.
+- Correct status bar appearance.
+- Responsive viewport configuration.
+- Dynamic viewport height handling.
+- Keyboard-aware layouts.
+- Touch-friendly controls.
+- Standalone navigation.
+- Correct handling of iPhone notches and home indicators.
+- Session persistence after closing and reopening.
+- Correct internal navigation.
+- Correct external link handling.
+
+The installed PWA should open directly into Dear, Life rather than unnecessarily redirecting to an external browser.
+
+Provide appropriate installation instructions for iOS, where a standard browser installation prompt may not be available.
+
+## Android and Desktop Support
+
+Support:
+
+- Android PWA installation.
+- Chrome installation.
+- Edge installation.
+- Desktop standalone application mode.
+- Appropriate install prompts where supported.
+- Responsive window resizing.
+- Application shortcuts where supported.
+
+Do not require an App Store or Google Play Store submission.
+
+## Service Worker
+
+Implement a reliable production service worker.
+
+Support:
+
+- Application shell caching.
+- Static asset caching.
+- Versioned caches.
+- Safe cache invalidation.
+- Offline fallback.
+- Appropriate navigation handling.
+- Reliable application updates.
+- Recovery from stale cached assets.
+
+Do not indiscriminately cache authenticated API responses or private user data.
+
+Avoid service-worker behavior that causes blank screens, stale deployments, authentication loops or broken API requests.
+
+## Offline Functionality
+
+Provide meaningful offline functionality for:
+
+- Habits.
+- Tasks.
+- Journaling.
+- Water tracking.
+- Sleep tracking.
+- Mood tracking.
+- Reading progress.
+- Focus sessions.
+- Goals.
+- Calendar entries where feasible.
+
+Use IndexedDB or the existing suitable local persistence mechanism.
+
+Implement:
+
+- Local persistence.
+- Offline mutation queues.
+- Pending synchronization indicators.
+- Automatic synchronization when connectivity returns.
+- Retry mechanisms.
+- Duplicate prevention.
+- Conflict resolution.
+- User-specific local data isolation.
+- Protection against data loss.
+
+Never silently discard offline changes.
+
+If a feature requires an internet connection, clearly communicate that limitation.
+
+## Notifications
+
+Implement supported PWA notifications for:
+
+- Habit reminders.
+- Task reminders.
+- Upcoming events.
+- Hydration reminders.
+- Focus sessions.
+- Daily reflections.
+
+Request notification permissions only after a relevant user action.
+
+Use the existing backend for notification scheduling where feasible.
+
+Respect platform limitations, particularly iOS restrictions on background execution and notification delivery.
+
+Provide graceful in-app alternatives when browser or operating-system support is unavailable.
+
+## Application Updates
+
+Implement a reliable update mechanism.
+
+When a new version is available:
+
+- Notify the user appropriately.
+- Preserve unsaved changes.
+- Avoid interrupting active focus sessions.
+- Allow the user to update safely.
+- Remove obsolete caches.
+- Load the latest application version correctly.
+
+# 20. Responsive Design
+
+The application must work beautifully across:
+
+- Small iPhones.
+- Large iPhones.
+- Android phones.
+- Tablets.
+- Laptops.
+- Desktop monitors.
+- Installed standalone PWA windows.
+
+Do not simply shrink the desktop layout to fit mobile screens.
+
+Create appropriate responsive arrangements for widgets, calendars, navigation, illustrations and editing interfaces.
+
+Ensure:
+
+- No horizontal overflow.
+- No clipped widgets.
+- No overlapping components.
+- No inaccessible controls.
+- No hidden content behind navigation bars.
+- No broken keyboard interactions.
+- Comfortable touch targets.
+- Proper safe-area spacing.
+- Readable typography.
+- Appropriate scrolling behavior.
+
+# 21. Backend and Database Integration
+
+Inspect the existing backend and database before making modifications.
+
+Reuse existing services, APIs, authentication, schemas and infrastructure wherever possible.
+
+Extend existing database structures only when necessary to support the new functionality.
+
+Any database changes must use safe, non-destructive migrations.
+
+Implement:
+
+- Persistent user-specific records.
+- Secure authorization.
+- Cross-device synchronization.
+- Input validation.
+- Error handling.
+- Duplicate prevention.
+- Correct date and time handling.
+- Reliable CRUD operations.
+- Appropriate database indexes.
+- Transactional consistency where necessary.
+- Efficient API requests.
+- Secure file handling.
+
+Ensure users can access only their own private data.
+
+All widgets and statistics must derive from actual persisted records.
+
+Do not create independent, disconnected local datasets for different screens.
+
+For example:
+
+- Completing a habit updates the habit tracker, garden, dashboard and consistency statistics.
+- Logging water updates the hydration widget and historical records.
+- Completing a focus session updates the focus tree, session history and achievements.
+- Completing a task updates the task list, calendar where applicable and dashboard progress.
+- Updating a goal updates all associated goal visualizations.
+
+Maintain a consistent source of truth across the application.
+
+# 22. Performance and Security
+
+Optimize the complete application for fast loading and smooth interaction.
+
+Implement:
+
+- Lazy loading.
+- Appropriate code splitting.
+- Efficient component rendering.
+- Optimized illustrations.
+- Image compression.
+- Efficient data fetching.
+- Request deduplication.
+- Appropriate caching.
+- Loading skeletons.
+- Optimistic updates with rollback where appropriate.
+- Efficient animations.
+- Cleanup of unused resources.
+
+Avoid introducing unnecessarily large dependencies.
+
+Ensure private journal entries, personal records and authentication credentials remain secure.
+
+Never expose backend secrets in the frontend.
+
+Prevent unauthorized data access and validate all relevant backend operations.
+
+# 23. Accessibility and Interaction Quality
+
+Ensure:
+
+- Keyboard navigation.
+- Screen-reader labels.
+- Accessible form controls.
+- Sufficient colour contrast.
+- Visible focus indicators.
+- Reduced-motion support.
+- Accessible alternatives to dragging.
+- Accessible alternatives to illustrated controls.
+- Appropriate error messages.
+- Clear feedback after saving.
+- Confirmation for destructive actions.
+- Undo functionality where appropriate.
+
+The aesthetic design must never compromise usability.
+
+# 24. Reference Feature Parity
+
+Study the attached Softhour recording from beginning to end.
+
+Create an internal inventory of every identifiable:
+
+- Screen.
+- Feature.
+- Widget.
+- Button.
+- Navigation element.
+- Interaction.
+- Animation.
+- Modal.
+- Calendar behavior.
+- Editing operation.
+- Progress visualization.
+- Layout.
+
+Implement all identifiable functionality, including features demonstrated in the recording that are not explicitly listed in this prompt.
+
+Do not stop after implementing only the dashboard.
+
+Do not claim that an unseen or inaccessible feature has been replicated. Where a behavior cannot be determined from the recording, implement a sensible, consistent behavior and document the assumption.
+
+Use the recording as the functional and interaction reference, but retain Dear, Life's existing red colour theme and create original artwork and implementation.
+
+# 25. Testing and Verification
+
+After implementation, thoroughly test the entire application.
+
+Verify:
+
+- Authentication.
+- Existing user data preservation.
+- Every screen.
+- Every widget.
+- Every button.
+- Every form.
+- Every animation.
+- Every navigation route.
+- Every CRUD operation.
+- Database persistence.
+- Cross-device synchronization.
+- Offline operation.
+- Offline synchronization.
+- Calendar calculations.
+- Timer accuracy.
+- Daily resets.
+- Time-zone handling.
+- Achievement logic.
+- Responsive layouts.
+- PWA installation.
+- Service worker behavior.
+- Application updates.
+- Notification support.
+- Security.
+- Accessibility.
+- Production build.
+
+Run the existing project's linting, type checking, automated tests and production build commands.
+
+Add meaningful tests for newly implemented functionality.
+
+Fix errors, broken imports, invalid routes, non-functional controls and regressions discovered during testing.
+
+Do not mark functionality as verified unless it has actually been tested. Clearly identify any device-specific tests that require a physical iPhone or Android device.
+
+# 26. Execution Instructions
+
+Do not respond with another development plan.
+
+Do not divide the work into phases that require my approval.
+
+Do not ask me to repeatedly say "next."
+
+Do not stop after generating mockups.
+
+Do not provide only code snippets.
+
+Do not replace the existing application with a static demonstration.
+
+Do not use placeholder functionality.
+
+Do not create fake backend integrations.
+
+Do not introduce a new technology stack.
+
+Inspect the existing repository, understand its architecture and directly implement the complete transformation.
+
+Make reasonable technical decisions independently while respecting every non-negotiable requirement.
+
+If an external credential or permission is genuinely unavailable, continue implementing everything that does not depend on it and clearly identify the remaining blocker.
+
+Do not perform destructive production database operations.
+
+Do not claim that repository modifications, deployments or tests were completed if your environment does not provide the necessary access.
+
+Continue until the complete application is implemented to the extent supported by your environment.
+
+At the end, provide a concise completion report containing:
+
+- Features implemented.
+- Existing features preserved.
+- Files modified.
+- Database changes.
+- PWA capabilities implemented.
+- Tests actually executed.
+- Test results.
+- Production build results.
+- Remaining blockers, if any.
+- Exact instructions to run and deploy the updated application.
+
+# Final Objective
+
+Deliver a complete, production-ready, installable Dear, Life PWA that provides the comprehensive functionality, illustrated widgets, interactive experiences, layouts and animations inspired by Softhour Planner while retaining Dear, Life's original red theme, branding, frontend technologies, backend technologies, database and infrastructure.
+
+The finished application must be beautiful, responsive, interactive, persistent, secure and genuinely functional.
+
+Start inspecting the existing codebase and implementing the complete application immediately.
