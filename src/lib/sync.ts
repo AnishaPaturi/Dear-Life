@@ -1,6 +1,5 @@
 import {
-  deleteCachedRecord,
-  enqueueMutation,
+  persistRecordMutation,
   getCachedRecord,
   listQueuedMutations,
   markMutationFailed,
@@ -81,20 +80,7 @@ export async function queueRecordWrite(
   const clientUpdatedAt = new Date(lastStamp = Math.max(Date.now(), lastStamp + 1)).toISOString();
   const id = `${userId}::${recordKey}`;
 
-  if (action === 'delete') {
-    await deleteCachedRecord(userId, recordKey);
-  } else {
-    await putCachedRecord({
-      id,
-      userId,
-      recordKey,
-      payload,
-      clientUpdatedAt,
-      syncedAt: null,
-    });
-  }
-
-  await enqueueMutation({
+  await persistRecordMutation({
     id,
     userId,
     recordKey,
