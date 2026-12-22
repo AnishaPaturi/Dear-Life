@@ -1,9 +1,9 @@
 
-name: Dear, Life CI & iOS Build
+name: Dear, Life CI
 
 on:
   push:
-    branches: [main, dear-life-v2]
+    branches: [main, dear-life-v2, integration-final]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -13,23 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+          cache: npm
+
+      - run: npm ci
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-
-  ios-unsigned-build:
-    runs-on: macos-15
-    needs: web-ci
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install --legacy-peer-deps
-      - run: npm run build
-      - name: Sync Capacitor iOS
-        run: npx cap sync ios
