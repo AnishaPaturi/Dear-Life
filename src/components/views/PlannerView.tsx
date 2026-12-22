@@ -50,7 +50,7 @@ export const PlannerView: React.FC = () => {
     state.integrationState?.connections?.booklynn?.calendarLayerEnabled ?? false;
 
   const today = toLocalDateKey();
-  const [view, setView] = useState<'day' | 'week' | 'month' | 'tasks'>('week');
+  const [view, setView] = useState<'day' | 'week' | 'month' | 'tasks'>(() => window.matchMedia('(max-width: 767px)').matches ? 'day' : 'week');
   const [anchorDate, setAnchorDate] = useState(today);
   const [editingEvent, setEditingEvent] = useState<Partial<CalendarEvent> | null>(null);
   const [editingTask, setEditingTask] = useState<Partial<Task> | null>(null);
