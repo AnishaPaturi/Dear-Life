@@ -1,10 +1,12 @@
+
 name: Dear, Life CI & iOS Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, dear-life-v2]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   web-ci:
@@ -29,5 +31,5 @@ jobs:
           node-version: 22
       - run: npm install --legacy-peer-deps
       - run: npm run build
-      - name: Sync Capacitor iOS (when @capacitor/cli is installed)
-        run: npx cap sync ios || echo "Run npm i @capacitor/core @capacitor/cli @capacitor/ios to enable full native sync"
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
