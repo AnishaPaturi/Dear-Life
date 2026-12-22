@@ -36,6 +36,13 @@ let lastStamp = 0;
 let backoffTimer: number | null = null;
 let currentAttempt = 0;
 
+function syncErrorMessage(error: unknown, fallback: string): string {
+  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
+    return error.message || fallback;
+  }
+  return fallback;
+}
+
 function emit(patch: Partial<SyncSnapshot>) {
   currentSnapshot = { ...currentSnapshot, ...patch };
   listeners.forEach((fn) => fn(currentSnapshot));
@@ -191,7 +198,7 @@ export async function flushOutbox(userId: string): Promise<boolean> {
         await removeQueuedMutationIfMatching(mut.id, mut.clientUpdatedAt);
       } catch (err) {
         allOk = false;
-        const msg = err instanceof Error ? err.message : 'Network error during sync';
+        const msg = syncErrorMessage(err, 'Network error during sync');
         await markMutationFailed(mut, msg);
         emit({ status: 'error', lastError: msg });
       }
@@ -207,7 +214,7 @@ export async function flushOutbox(userId: string): Promise<boolean> {
 
     currentAttempt++;
     emit({
-      status: remaining.length > 0 ? 'error' : 'synced',
+      status: remaining.length > 0 ? (allOk ? 'pending' : 'error') : 'synced',
       pendingCount: remaining.length,
     });
     if (remaining.length > 0) scheduleRetry(userId);
@@ -263,7 +270,7 @@ export async function pullRecord<T = unknown>(
 
     return { payload: (local?.payload as T) ?? null, fromCloud: false, error: null };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Unable to reach Supabase';
+    const msg = syncErrorMessage(err, 'Unable to reach Supabase');
     return { payload: (local?.payload as T) ?? null, fromCloud: false, error: msg };
   }
 }
