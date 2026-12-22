@@ -91,7 +91,7 @@ export async function queueRecordWrite(
   });
 
   const queued = await listQueuedMutations(userId);
-  if (!supabase || !isSupabaseConfigured) {
+  if (!supabase || !isSupabaseConfigured || userId === 'local-preview') {
     emit({ status: 'local-only', pendingCount: queued.length });
     return;
   }
@@ -108,7 +108,7 @@ export async function queueRecordWrite(
  * NEVER marks a record as synced unless Supabase confirms success.
  */
 export async function flushOutbox(userId: string): Promise<boolean> {
-  if (!supabase || !isSupabaseConfigured || !userId) {
+  if (!supabase || !isSupabaseConfigured || !userId || userId === 'local-preview') {
     emit({ status: 'local-only' });
     return false;
   }
@@ -205,7 +205,10 @@ export async function flushOutbox(userId: string): Promise<boolean> {
     });
     if (remaining.length > 0) scheduleRetry(userId);
     return false;
-  })().finally(() => {
+  })().catch((err: unknown) => {
+    emit({ status: 'error', lastError: syncErrorMessage(err, 'Unable to read or update the local synchronization queue') });
+    return false;
+  }).finally(() => {
     flushes.delete(userId);
   });
 
