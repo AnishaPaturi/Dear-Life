@@ -8,8 +8,11 @@ const url = env("SUPABASE_URL"),
   key = env("SUPABASE_SERVICE_ROLE_KEY");
 Deno.serve(
   handler({
-    origins: env("DL_ORIGINS").split(","),
-    secrets: JSON.parse(env("BOOKLYNN_KEYS")),
+    origins: (
+      Deno.env.get("DL_ORIGINS") ?? "https://dear-life-five.vercel.app"
+    ).split(","),
+    // User endpoints still verify Supabase Auth. No sender is trusted until configured.
+    secrets: JSON.parse(Deno.env.get("BOOKLYNN_KEYS") ?? "{}"),
     async user(Authorization) {
       const r = await fetch(url + "/auth/v1/user", {
         headers: { apikey: key, Authorization },
