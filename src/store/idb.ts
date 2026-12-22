@@ -256,3 +256,31 @@ export async function markMutationFailed(
     tx.onerror = () => reject(tx.error);
   });
 }
+
+/** Persist the local record and its outbox mutation in one durable transaction. */
+export async function persistRecordMutation(mutation: OutboxMutation): Promise<void> {
+  const db = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([RECORD_STORE, QUEUE_STORE], 'readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error ?? new Error('Local save transaction aborted'));
+      tx.onerror = () => reject(tx.error ?? new Error('Local save transaction failed'));
+      const records = tx.objectStore(RECORD_STORE);
+      const queue = tx.objectStore(QUEUE_STORE);
+      const existing = queue.get(mutation.id);
+      existing.onsuccess = () => {
+        const previous = existing.result as OutboxMutation | undefined;
+        if (previous && previous.clientUpdatedAt > mutation.clientUpdatedAt) return;
+        if (mutation.action === 'delete') records.delete(mutation.id);
+        else records.put({
+          id: mutation.id, userId: mutation.userId, recordKey: mutation.recordKey,
+          payload: mutation.payload, clientUpdatedAt: mutation.clientUpdatedAt, syncedAt: null,
+        } satisfies CachedRecord);
+        queue.put(mutation);
+      };
+    });
+  } finally {
+    db.close();
+  }
+}
