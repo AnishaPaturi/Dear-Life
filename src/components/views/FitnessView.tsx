@@ -445,7 +445,11 @@ export const FitnessView: React.FC = () => {
       .map((ex) => ({
         ...ex,
         name: ex.name.trim(),
-        sets: ex.sets.length ? ex.sets : [{ id: uid('set'), reps: 10, weight: 0 }],
+        sets: ex.sets.map(set => ({
+          ...set,
+          reps: Number.isFinite(set.reps) ? Math.max(0, Math.round(set.reps)) : 0,
+          weight: Number.isFinite(set.weight) ? Math.max(0, set.weight) : 0,
+        })),
       }));
     const distanceNum = draft.distance.trim() ? Number(draft.distance) : undefined;
     const caloriesNum = draft.calories.trim() ? Number(draft.calories) : undefined;
