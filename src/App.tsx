@@ -1,4 +1,4 @@
-import { inspectSyncConflicts } from './lib/sync';
+import { inspectSyncConflicts, keepReviewedLocal } from './lib/sync';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BookHeart,
@@ -479,6 +479,17 @@ const AppShell: React.FC = () => {
             <section key={c.recordKey} className="min-w-0 space-y-2 rounded-xl border p-3">
               <h3 className="break-all font-semibold">{c.recordKey}</h3>
               <p>{c.reason}</p>
+              {c.cloudExists && c.action === 'upsert' && <button type="button" disabled={conflictBusy} className="rounded-lg border px-3 py-2" onClick={async () => {
+                if (!user || !window.confirm('Keep the reviewed local version instead of the conflicting cloud version?')) return;
+                setConflictBusy(true);
+                setConflictError('');
+                try {
+                  const ok = await keepReviewedLocal(user.id, c);
+                  if (!ok) throw new Error('Synchronization still pending. Refresh comparison before retrying.');
+                  await reviewConflicts();
+                } catch (error) { setConflictError(error instanceof Error ? error.message : 'Recovery failed'); }
+                finally { setConflictBusy(false); }
+              }}>Keep local version</button>}
               {c.conflictingPaths.length > 0 && <p className="break-all">Conflicting fields: {c.conflictingPaths.join(', ')}</p>}
               <div className="grid min-w-0 gap-2 md:grid-cols-2">
                 <div className="min-w-0"><h4 className="font-semibold">Local version</h4><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded border p-2 text-xs">{c.action === 'delete' ? 'Pending deletion' : JSON.stringify(c.local, null, 2)}</pre></div>
