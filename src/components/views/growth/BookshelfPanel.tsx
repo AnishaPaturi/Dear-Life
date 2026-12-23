@@ -158,7 +158,20 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
   };
 
   const completedBooks = books.filter((b) => b.status === 'completed');
-  const readingNow = books.filter((b) => b.status === 'reading');
+  const displayKey = 'dear-life:bookshelf-display:' + (user?.id ?? 'local');
+  const [display, setDisplay] = useState<{ key: string; spines: Record<string, boolean> }>({ key: '', spines: {} });
+  useEffect(() => {
+    let spines: Record<string, boolean> = {};
+    try { spines = JSON.parse(localStorage.getItem(displayKey) || '{}') || {}; } catch { /* storage unavailable */ }
+    setDisplay({ key: displayKey, spines });
+  }, [displayKey]);
+  const isSpine = (book: Book) => display.key === displayKey && Object.hasOwn(display.spines, book.id)
+    ? display.spines[book.id] === true : book.status === 'completed';
+  const toggleDisplay = (book: Book) => {
+    const spines = { ...(display.key === displayKey ? display.spines : {}), [book.id]: !isSpine(book) };
+    setDisplay({ key: displayKey, spines });
+    try { localStorage.setItem(displayKey, JSON.stringify(spines)); } catch { /* still works in memory */ }
+  };
   const totalPagesRead = books.reduce((s, b) => s + b.pagesRead, 0);
   const filtered = filter === 'all' ? books : books.filter((b) => b.status === filter);
 
@@ -269,71 +282,31 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
 
       {syncError && <p role="alert" className="text-xs text-[#A62435]">{syncError}</p>}
       {snapshot?.link && <p className="text-xs">Booklynn connected · {remoteBooks.length} synced books · {Math.round(remoteBooks.reduce((n, b) => n + b.minutesRead, 0))} min read · {Math.round(remoteBooks.reduce((n, b) => n + (b.audioDurationMinutes ?? 0), 0))} min listened</p>}
-      {/* Two-Tier Walnut Wooden Bookshelf (Frames 00:14–00:15) */}
+      {/* Hybrid shelf: every book can independently face forward or show its spine. */}
       <div className="overflow-hidden rounded-[24px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
-        {/* Tier 1: Reading now — large front-facing illustrated covers */}
-        <div className="px-6 pt-5">
-          <p className="mb-3 text-xs font-medium text-[#DFC7B2]">Reading now</p>
-          <div className="flex min-h-[208px] items-end gap-5 overflow-x-auto pb-0">
-            {readingNow.length === 0 ? (
-              <p className="pb-8 text-sm text-[#CDB29A]">Start a book to place its cover on the top shelf.</p>
-            ) : (
-              readingNow.map((book, idx) => (
-                <button
-                  key={book.id}
-                  type="button"
-                  onClick={() => openBook(book)}
-                  className="group h-48 w-36 shrink-0 overflow-hidden rounded-t-[7px] rounded-r-[4px] border border-white/15 shadow-[6px_8px_18px_rgba(0,0,0,0.48)] transition-transform duration-200 hover:-translate-y-2.5 focus-visible:-translate-y-2.5 sm:h-52 sm:w-40"
-                  title={`${book.title} by ${book.author}`}
-                >
-                  <BookCoverArt book={book} index={idx} size="lg" />
+        <div className="px-4 pt-5 sm:px-6">
+          <p className="mb-3 text-xs text-[#DFC7B2]">My bookshelf · Tap a book to switch cover or spine</p>
+          <div className="flex min-h-[208px] items-end gap-2 overflow-x-auto">
+            {books.length === 0 && <p className="pb-8 text-sm text-[#CDB29A]">Add or sync books to fill your shelf.</p>}
+            {books.map((book, idx) => {
+              const spine = isSpine(book);
+              return (
+                <button key={book.id} type="button" onClick={() => toggleDisplay(book)}
+                  aria-label={book.title + (spine ? ': show cover' : ': show spine')}
+                  aria-pressed={spine}
+                  title={book.title + ' by ' + book.author}
+                  className="relative flex h-48 shrink-0 flex-col items-center justify-between overflow-hidden rounded-t-[5px] border border-white/15 text-white shadow-md transition-[width] duration-300 motion-reduce:transition-none sm:h-52"
+                  style={{ width: spine ? 40 : 132, backgroundColor: book.spineColor }}>
+                  {spine ? <>
+                    <span className="mt-3 h-1 w-6 rounded-full bg-[#FCE09B]/60" />
+                    <span className="max-h-[150px] overflow-hidden text-center text-[11px] font-medium" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{book.title}</span>
+                    <span className="mb-3 h-1 w-6 rounded-full bg-[#FCE09B]/60" />
+                  </> : <BookCoverArt book={book} index={idx} size="lg" />}
                 </button>
-              ))
-            )}
+              );
+            })}
           </div>
         </div>
-        {/* Walnut plank 1 */}
-        <div className="h-4 w-full border-t-2 border-[#8B5E42] bg-gradient-to-b from-[#6B422B] to-[#4A2B1B]" />
-        <div className="h-2 w-full bg-[#21110B]" />
-
-        {/* Tier 2: Finished — tall row of upright colorful spines */}
-        <div className="px-6 pt-5">
-          <p className="mb-3 text-xs font-medium text-[#DFC7B2] tabular-nums">Finished {completedBooks.length}</p>
-          <div className="flex min-h-[176px] items-end gap-2 overflow-x-auto pb-0">
-            {completedBooks.length === 0 ? (
-              <p className="pb-8 text-sm text-[#CDB29A]">Finished books will line this shelf as upright spines.</p>
-            ) : (
-              completedBooks.map((book, idx) => {
-                const height = 142 + ((idx * 17) % 30);
-                const width = 40 + ((idx * 7) % 12);
-                return (
-                  <button
-                    key={book.id}
-                    type="button"
-                    onClick={() => openBook(book)}
-                    className="group relative flex shrink-0 flex-col items-center justify-between overflow-hidden rounded-t-[5px] border border-black/25 px-1 py-3 text-white shadow-[3px_6px_12px_rgba(0,0,0,0.42)] transition-transform duration-200 hover:-translate-y-2 focus-visible:-translate-y-2"
-                    style={{
-                      height: `${height}px`,
-                      width: `${width}px`,
-                      backgroundColor: book.spineColor,
-                    }}
-                    title={`${book.title} by ${book.author}`}
-                  >
-                    <span className="h-0.5 w-5 rounded-full bg-[#FCE09B]/60" />
-                    <span
-                      className="line-clamp-2 text-center text-[10px] font-medium leading-tight tracking-wide"
-                      style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-                    >
-                      {book.title}
-                    </span>
-                    <span className="h-1 w-5 rounded-full bg-[#FCE09B]/55" />
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </div>
-        {/* Walnut plank 2 */}
         <div className="h-4 w-full border-t-2 border-[#8B5E42] bg-gradient-to-b from-[#6B422B] to-[#4A2B1B]" />
         <div className="h-3 w-full bg-[#1C0E08]" />
       </div>
