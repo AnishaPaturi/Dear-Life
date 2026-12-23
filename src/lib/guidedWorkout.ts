@@ -17,7 +17,7 @@ export function availableExercises(equipment: FitnessPreferences['equipment']): 
 }
 
 export type GuidedSet = { id: string; exerciseId: string; targetReps: number; status: 'pending' | 'completed' | 'skipped'; actualReps?: number; weight?: number };
-export type GuidedSession = { version: 1; workoutId: string; sets: GuidedSet[] };
+export type GuidedSession = { version: 1; workoutId: string; sets: GuidedSet[]; restSeconds?: number; restUntil?: number };
 
 export function createGuidedSession(workoutId: string, sets: { exerciseId: string; targetReps: number }[]): GuidedSession | null {
   if (!workoutId || !sets.length || sets.length > 100 || sets.some(s => !EXERCISE_LIBRARY.some(e => e.id === s.exerciseId) || !Number.isInteger(s.targetReps) || s.targetReps < 1 || s.targetReps > 100)) return null;
@@ -57,7 +57,9 @@ export function restoreGuidedSession(raw: string | null, workoutId: string): Gui
         sets.push({...base, status:s.status});
       }
     }
-    return {version:1, workoutId, sets};
+    if (value.restSeconds !== undefined && (!Number.isInteger(value.restSeconds) || value.restSeconds < 0 || value.restSeconds > 300)) return null;
+    if (value.restUntil !== undefined && (!Number.isSafeInteger(value.restUntil) || value.restUntil < 0)) return null;
+    return {version:1, workoutId, sets, ...(value.restSeconds === undefined ? {} : {restSeconds:value.restSeconds}), ...(value.restUntil === undefined ? {} : {restUntil:value.restUntil})};
   } catch { return null; }
 }
 
