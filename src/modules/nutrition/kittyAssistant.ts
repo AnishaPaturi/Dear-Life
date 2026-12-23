@@ -5,11 +5,18 @@ import { searchFoodCatalogue } from './foodCatalogue';
 type Estimate = Pick<FoodItem, 'name' | 'calories' | 'proteinG' | 'carbsG' | 'fatG'>;
 
 export function readEstimate(input: unknown): Estimate | undefined {
-  if (!input || typeof input !== 'object') return;
+  if (!input || typeof input !== 'object' || ('identified' in input && input.identified !== true)) return;
   const {name, calories, proteinG, carbsG, fatG} = input as Estimate;
   if (typeof name !== 'string' || !name.trim() || name.length > 160 ||
       ![calories, proteinG, carbsG, fatG].every(v => Number.isFinite(v) && v >= 0)) return;
   return { name: name.trim(), calories: Math.round(calories), proteinG, carbsG, fatG };
+}
+
+export function portionEstimate(meal: Estimate, fraction: number): Estimate | undefined {
+  if (!Number.isFinite(fraction) || fraction <= 0 || fraction > 1) return;
+  const grams = (value: number) => Math.round(value * fraction * 10) / 10;
+  return { name: meal.name, calories: Math.round(meal.calories * fraction),
+    proteinG: grams(meal.proteinG), carbsG: grams(meal.carbsG), fatG: grams(meal.fatG) };
 }
 
 export interface KittyAssistantResponse {
@@ -80,6 +87,14 @@ export async function askKittyAssistant(
           mimeType: options?.mimeType,
         },
       });
+      if (error && action === 'analyze_image') {
+        const status = error.context?.status;
+        const text = status === 401 ? 'Sign in again to analyze photos.'
+          : status === 504 ? 'Analysis timed out. Retry this photo or type the meal.'
+          : status === 400 ? 'Choose a smaller JPEG, PNG or WebP photo.'
+          : 'Photo analysis failed. Retry this photo or type the meal.';
+        return {text, sourceType:'database'};
+      }
       if (!error && typeof data?.text === 'string' && data.text.trim()) {
         return {
           text: data.text,

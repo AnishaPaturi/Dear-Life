@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
     const systemInstruction =
       'You are Kitty, the warm, supportive nutrition assistant inside Dear, Life. ' +
       'Always mark nutritional estimates as AI-estimated, never laboratory-verified. ' +
-      'Give a concise plain-language estimate of calories, protein, fat and carbs for the described meal or photo. State portion assumptions.';
+      'Give a concise plain-language estimate of calories, protein, fat and carbs for the described meal or photo. State portion assumptions. Return totals for the full meal. If a photo does not show food or portions cannot be estimated, set identified to false and ask for clarification.';
 
     const meal = body.action === 'parse_meal' || body.action === 'analyze_image';
     const schema = {
@@ -96,23 +96,33 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const geminiRes = await fetch(
+    const generate = (timeoutMs: number) => fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(timeoutMs),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts }],
           generationConfig: {
             ...(meal ? {responseMimeType: 'application/json', responseSchema: schema} : {}),
             temperature: 0.3,
-            maxOutputTokens: 1024,
+            maxOutputTokens: 2048,
           },
         }),
       },
     );
+
+    // Only retry a transient photo failure once. Never repeat a diary write.
+    const image = body.action === 'analyze_image';
+    let geminiRes: Response;
+    try {
+      geminiRes = await generate(image ? 18000 : 25000);
+    } catch (error) {
+      if (!image || !(error instanceof Error) || error.name !== 'TimeoutError') throw error;
+      geminiRes = await generate(32000);
+    }
 
     if (!geminiRes.ok) {
       console.warn("Gemini request failed", geminiRes.status);
@@ -125,7 +135,17 @@ Deno.serve(async (req: Request) => {
     const data = await geminiRes.json();
     const raw = data?.candidates?.[0]?.content?.parts?.find((part: {text?: string}) => part.text)?.text;
     if (!raw) return Response.json({error:'No estimate returned'}, {status:502, headers:corsHeaders});
-    const parsed = meal ? JSON.parse(raw) : null;
+    let parsed;
+    if (meal) {
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        return Response.json({error:'Incomplete estimate. Try again.'}, {status:502, headers:corsHeaders});
+      }
+      if (!parsed || typeof parsed.text !== 'string' || !parsed.text.trim()) {
+        return Response.json({error:'Missing meal description'}, {status:502, headers:corsHeaders});
+      }
+    }
     const text = meal ? parsed.text : raw;
     const estimate = parsed?.identified === true ? parsed : undefined;
 
@@ -138,9 +158,10 @@ Deno.serve(async (req: Request) => {
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
-  } catch {
-    return new Response(JSON.stringify({ error: 'Nutrition service unavailable' }), {
-      status: 500,
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === 'TimeoutError';
+    return new Response(JSON.stringify({ error: timedOut ? 'Analysis timed out' : 'Nutrition service unavailable' }), {
+      status: timedOut ? 504 : 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

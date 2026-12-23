@@ -2,7 +2,7 @@ import { nutritionKey } from '../src/modules/nutrition/storage';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FOOD_CATALOGUE, searchFoodCatalogue } from '../src/modules/nutrition/foodCatalogue';
-import { parseMealLocally, readEstimate } from '../src/modules/nutrition/kittyAssistant';
+import { portionEstimate, parseMealLocally, readEstimate } from '../src/modules/nutrition/kittyAssistant';
 import { getFastingElapsedMs, scaleFoodItem, summarizeDailyNutrition } from '../src/modules/nutrition/nutritionEngine';
 import type { FastingSession, FoodLog } from '../src/types/nutrition';
 
@@ -113,4 +113,17 @@ test('AI estimates require a name and finite nonnegative values and exclude extr
   for (const bad of [{name:''},{calories:-1},{fatG:null},{carbsG:Infinity},{proteinG:'2'}]) {
     assert.equal(readEstimate({...meal, ...bad}), undefined);
   }
+});
+
+test('unidentified image responses never become diary estimates', () => {
+  const values = {name:'Unknown', calories:0, proteinG:0, carbsG:0, fatG:0};
+  assert.equal(readEstimate({...values, identified:false}), undefined);
+  assert.equal(readEstimate({...values, identified:'true'}), undefined);
+  assert.deepEqual(readEstimate({...values, identified:true}), values);
+});
+
+test('estimated meal portions scale energy and all macros once and reject invalid shares', () => {
+  const pizza = { name:'Pizza', calories:1750, proteinG:60, carbsG:200, fatG:75 };
+  assert.deepEqual(portionEstimate(pizza, 0.25), {name:'Pizza', calories:438, proteinG:15, carbsG:50, fatG:18.8});
+  for (const share of [NaN, Infinity, -1, 0, 1.1]) assert.equal(portionEstimate(pizza, share), undefined);
 });

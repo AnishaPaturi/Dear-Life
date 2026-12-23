@@ -1,3 +1,6 @@
+import { validGTIN, fetchProduct } from '../../modules/nutrition/products';
+import { decodeProduct } from '../../modules/nutrition/scan';
+import type { FoodItem } from '../../types/nutrition';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bot,
@@ -19,7 +22,7 @@ import {
 } from 'lucide-react';
 import { useNutrition } from '../../modules/nutrition/NutritionContext';
 import { searchFoodCatalogue } from '../../modules/nutrition/foodCatalogue';
-import { askKittyAssistant, type KittyAssistantResponse } from '../../modules/nutrition/kittyAssistant';
+import { portionEstimate, askKittyAssistant, type KittyAssistantResponse } from '../../modules/nutrition/kittyAssistant';
 import { summarizeDailyNutrition, getFastingElapsedMs } from '../../modules/nutrition/nutritionEngine';
 import { getPlatformCapabilities } from '../../platform/capabilities';
 import { compressImageFile } from '../../utils/image';
@@ -63,26 +66,68 @@ export const KittyBitesView: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiResponse, setAiResponse] = useState<KittyAssistantResponse | null>(null);
+  const [share, setShare] = useState('100');
+  const serving = aiResponse?.estimate && portionEstimate(aiResponse.estimate, Number(share) / 100);
+  const voice = React.useRef<{abort?: () => void} | null>(null);
+  const [listening, setListening] = useState(false);
+  useEffect(() => () => {
+    const current = voice.current;
+    voice.current = null;
+    current?.abort?.();
+  }, [tab]);
+  useEffect(() => { setListening(false); }, [tab]);
   const [photo, setPhoto] = useState<File | null>(null);
   const [scanMessage, setScanMessage] = useState('');
-  const scan = async (file: File) => {
-    const Detector = (window as unknown as { BarcodeDetector?: new () => {
-      detect: (image: ImageBitmap) => Promise<{rawValue: string}[]>
-    } }).BarcodeDetector;
-    if (!Detector) {
-      setScanMessage('Barcode scanning is unavailable here. Type the number into search.');
+  const [product, setProduct] = useState<FoodItem | null>(null);
+  const lookup = React.useRef<AbortController | null>(null);
+  useEffect(() => () => lookup.current?.abort(), []);
+  const changeSearch = (query: string) => {
+    lookup.current?.abort();
+    setProduct(null);
+    setScanMessage('');
+    setSearchQuery(query);
+  };
+  const lookupCode = async (code: string, scanned = false) => {
+    changeSearch(code);
+    const prefix = scanned ? 'Scanned ' + code + '. ' : '';
+    if (customFoods.some(f => f.barcode === code)) {
+      setScanMessage(prefix + 'Found in your custom foods.');
       return;
     }
+    if (!validGTIN(code)) {
+      setScanMessage(prefix + 'Check the barcode digits.');
+      return;
+    }
+    const controller = new AbortController();
+    lookup.current = controller;
+    const timer = setTimeout(() => {
+      if (!controller.signal.aborted) {
+        controller.abort();
+        setScanMessage('Lookup timed out. Retry or add a custom food.');
+      }
+    }, 12000);
+    setScanMessage(prefix + 'Looking up product…');
     try {
-      const image = await createImageBitmap(file);
-      try {
-        const codes = await new Detector().detect(image);
-        const code = codes.find(c => /^\d{6,14}$/.test(c.rawValue))?.rawValue;
-        if (!code) throw new Error();
-        setSearchQuery(code);
-        setScanMessage('Scanned ' + code + '. Check the match before logging.');
-      } finally { image.close(); }
-    } catch { setScanMessage('No readable product barcode. Try another photo or type the number.'); }
+      const result = await fetchProduct(code, controller.signal);
+      if (controller.signal.aborted) return;
+      setProduct(result);
+      setScanMessage(prefix + (result ? 'Check the label and serving size before logging.' :
+        'No complete nutrition label found. Enter the label in Custom foods.'));
+    } catch {
+      if (!controller.signal.aborted) setScanMessage('Cannot reach Open Food Facts. Retry or use Custom foods.');
+    } finally { clearTimeout(timer); }
+  };
+  const scan = async (file: File) => {
+    changeSearch('');
+    const controller = new AbortController();
+    lookup.current = controller;
+    setScanMessage('Reading barcode…');
+    try {
+      const code = await decodeProduct(file);
+      if (!controller.signal.aborted) await lookupCode(code, true);
+    } catch {
+      if (!controller.signal.aborted) setScanMessage('No readable barcode. Try another photo or type the number.');
+    }
   };
   const [aiLoading, setAiLoading] = useState(false);
   const [newGroceryName, setNewGroceryName] = useState('');
@@ -96,8 +141,8 @@ export const KittyBitesView: React.FC = () => {
   }, [activeFasting]);
 
   const catalogueResults = useMemo(
-    () => searchFoodCatalogue(searchQuery, customFoods),
-    [searchQuery, customFoods],
+    () => product && product.barcode === searchQuery ? [product] : searchFoodCatalogue(searchQuery, customFoods),
+    [searchQuery, customFoods, product],
   );
 
   const dateLogs = useMemo(
@@ -111,9 +156,11 @@ export const KittyBitesView: React.FC = () => {
 
   const handleAskKitty = async () => {
     if (!aiPrompt.trim() && !photo) return;
+    setAiResponse(null);
+    setShare('100');
     setAiLoading(true);
     try {
-      const image = photo ? await compressImageFile(photo) : null;
+      const image = photo ? await compressImageFile(photo, 768, 0.76) : null;
       const res = image
         ? await askKittyAssistant('analyze_image', aiPrompt.trim() || 'Identify this meal and estimate nutrition per portion.', {
             mimeType: image.slice(5, image.indexOf(';')), imageBase64: image.split(',')[1],
@@ -128,6 +175,13 @@ export const KittyBitesView: React.FC = () => {
   };
 
   const handleVoiceInput = () => {
+    if (voice.current) {
+      const current = voice.current;
+      voice.current = null;
+      current.abort?.();
+      setListening(false);
+      return;
+    }
     setTab('kitty');
     if (!capabilities.speechRecognition) {
       setAiResponse({
@@ -146,13 +200,28 @@ export const KittyBitesView: React.FC = () => {
       onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
       onerror: () => void;
       start: () => void;
+      abort?: () => void;
+      onend: () => void;
     };
-    rec.lang = 'en-US';
+    voice.current = rec;
+    setListening(true);
+    setAiResponse(null);
+    rec.lang = navigator.language || 'en-US';
+    rec.onend = () => {
+      if (voice.current !== rec) return;
+      voice.current = null;
+      setListening(false);
+    };
     rec.onresult = (e) => {
+      if (voice.current !== rec) return;
       const transcript = e.results[0]?.[0]?.transcript ?? '';
-      if (transcript) setAiPrompt(transcript);
+      if (transcript) { setAiResponse(null); setAiPrompt(transcript); }
     };
-    rec.onerror = () => setAiResponse({ text: 'Voice input failed. Check microphone access or type your meal.', sourceType: 'database' });
+    rec.onerror = () => {
+      if (voice.current !== rec) return;
+      rec.onend();
+      setAiResponse({ text: 'Voice input failed. Check microphone access or type your meal.', sourceType: 'database' });
+    };
     try { rec.start(); } catch { rec.onerror(); }
   };
 
@@ -246,7 +315,7 @@ export const KittyBitesView: React.FC = () => {
                 ))}
               </select>
             </div>
-            <CustomFoods onSaved={setSearchQuery} />
+            <CustomFoods onSaved={changeSearch} />
             <label className="mt-3 flex items-center gap-2 text-sm">Servings
               <input className="w-20 rounded-xl border p-2" type="number" min="0.01" max="100" step="any"
                 value={portion} onChange={e => setPortion(e.target.value)} />
@@ -257,17 +326,23 @@ export const KittyBitesView: React.FC = () => {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => changeSearch(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && /^\d+$/.test(searchQuery.trim())) void lookupCode(searchQuery.trim()); }}
                 placeholder="Search foods, Telugu/regional names, or barcode..."
                 className="w-full rounded-xl border border-[#E6D6D7] bg-[#F8F2EE] py-2 pl-9 pr-3 text-sm text-[#2C181A] placeholder:text-[#6E5658]"
               />
             </div>
+            <p className="mt-2 text-xs">Scanning or looking up a product sends only its barcode to Open Food Facts. Photos stay on this device.</p>
+            {/^\d+$/.test(searchQuery.trim()) && <button className="mt-2 rounded-lg bg-[#9E1B24] px-3 py-2 text-sm text-white"
+              onClick={() => void lookupCode(searchQuery.trim())}>Look up barcode</button>}
             <label className="mt-2 block text-sm">Scan product barcode
               <input type="file" accept="image/*" capture="environment" className="block w-full text-xs"
                 onChange={e => { const file = e.target.files?.[0]; if (file) void scan(file); e.target.value = ''; }}/>
             </label>
             <p role="status" className="text-xs">{scanMessage}</p>
-            {!catalogueResults.length && <p role="status">No match. Add a custom food below.</p>}
+            {product && <a className="text-xs underline" target="_blank" rel="noreferrer"
+              href={'https://world.openfoodfacts.org/product/' + product.barcode}>Open Food Facts · ODbL</a>}
+            {!scanMessage && !catalogueResults.length && <p role="status">No local match. Try a barcode lookup or add a custom food.</p>}
             <div className="mt-4 max-h-96 space-y-2 overflow-y-auto pr-1">
               {catalogueResults.map((item) => (
                 <div
@@ -364,12 +439,12 @@ export const KittyBitesView: React.FC = () => {
               onChange={e => { setPhoto(e.target.files?.[0] ?? null); setAiResponse(null); e.target.value = ''; }}/>
           </label>
           {photo && <p className="break-all text-sm">{photo.name} · Analyze Meal sends this photo to Gemini for review.
-            <button className="ml-2 underline" onClick={() => setPhoto(null)}>Remove photo</button></p>}
+            <button className="ml-2 underline" disabled={aiLoading} onClick={() => { setPhoto(null); setAiResponse(null); }}>Remove photo</button></p>}
           <div className="mt-4 flex flex-wrap gap-2">
             <input
               type="text"
-              disabled={aiLoading}
-              value={aiPrompt}
+              disabled={aiLoading || listening}
+              maxLength={2000} value={aiPrompt}
               onChange={(e) => { setAiPrompt(e.target.value); setAiResponse(null); }}
               placeholder='e.g. "150 g brown rice and 1 plain dosa"'
               className="min-w-[240px] flex-1 rounded-xl border border-[#E6D6D7] bg-[#F8F2EE] px-4 py-2.5 text-sm text-[#2C181A]"
@@ -380,11 +455,11 @@ export const KittyBitesView: React.FC = () => {
               title="Voice food logging"
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6D6D7] bg-[#F8F2EE] px-3 py-2.5 text-sm text-[#2C181A] hover:bg-[#EFE6E7]"
             >
-              <Mic className="h-4 w-4" /> Voice
+              <Mic className="h-4 w-4" /> {listening ? 'Stop listening' : 'Voice'}
             </button>
             <button
               onClick={handleAskKitty}
-              disabled={aiLoading || (!photo && !aiPrompt.trim())}
+              disabled={listening || aiLoading || (!photo && !aiPrompt.trim())}
               className="inline-flex items-center gap-2 rounded-xl bg-[#9E1B24] px-5 py-2.5 text-sm font-medium text-[#FDFBF9] hover:bg-[#7A1219] disabled:opacity-60"
             >
               <Camera className="h-4 w-4" />
@@ -399,11 +474,17 @@ export const KittyBitesView: React.FC = () => {
               )}
               {aiResponse.estimate && (
                 <div className="mt-3 space-y-2 text-sm">
-                  <p>{aiResponse.estimate.name} · {aiResponse.estimate.calories} kcal · Protein {aiResponse.estimate.proteinG} g · Carbs {aiResponse.estimate.carbsG} g · Fat {aiResponse.estimate.fatG} g</p>
-                  <button className="rounded-xl bg-[#9E1B24] px-4 py-2 text-white" onClick={() => {
-                    const { name, ...values } = aiResponse.estimate!;
+                  <label className="flex flex-wrap items-center gap-2">Portion eaten (% of estimate)
+                    <input type="number" min="0.01" max="100" step="any" className="w-24 rounded-lg border bg-white p-2"
+                      value={share} onChange={e => setShare(e.target.value)} />
+                  </label>
+                  {serving ? <p aria-live="polite">{serving.name} · {serving.calories} kcal · Protein {serving.proteinG} g · Carbs {serving.carbsG} g · Fat {serving.fatG} g</p>
+                    : <p role="alert">Enter a percentage above 0 and up to 100.</p>}
+                  <button disabled={aiLoading || !serving} className="rounded-xl bg-[#9E1B24] px-4 py-2 text-white" onClick={() => {
+                    if (!serving) return;
+                    const { name, ...values } = serving;
                     addCustomFoodLog({ ...values, foodName: name, loggedDate: selectedDate, mealSlot: selectedSlot,
-                      quantity: 1, unit: 'estimated meal', sourceType: 'ai_estimated',
+                      quantity: Number(share) / 100, unit: 'estimated meal', sourceType: 'ai_estimated',
                       fiberG: null, sugarG: null, sodiumMg: null });
                     setAiResponse({ text: name + ' logged for ' + selectedDate, sourceType: 'ai_estimated' });
                     setPhoto(null);
