@@ -130,7 +130,7 @@ interface PlannerContextValue {
   deleteLifeCategory: (id: string) => void;
   saveLifeSnapshot: () => void;
   // Fitness
-  saveWorkout: (workout: Omit<WorkoutSession, 'id' | 'createdAt'> & { id?: string }) => void;
+  saveWorkout: (workout: Omit<WorkoutSession, 'id' | 'createdAt'> & { id?: string }, completionId?: string) => void;
   deleteWorkout: (workoutId: string) => void;
   addSteps: (delta: number, dateKey?: string) => void;
   setSteps: (steps: number, dateKey?: string) => void;
@@ -1320,10 +1320,11 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   // FITNESS
   const saveWorkout = useCallback(
-    (workout: Omit<WorkoutSession, 'id' | 'createdAt'> & { id?: string }) => {
+    (workout: Omit<WorkoutSession, 'id' | 'createdAt'> & { id?: string }, completionId?: string) => {
       mutate(
         (prev) => {
           const list = prev.workouts ?? [];
+          if (completionId && list.some(w => w.id === completionId)) return prev;
           if (workout.id) {
             return {
               ...prev,
@@ -1332,7 +1333,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
           }
           const created: WorkoutSession = {
             ...workout,
-            id: uid('wo'),
+            id: completionId ?? uid('wo'),
             createdAt: new Date().toISOString(),
           };
           return { ...prev, workouts: [created, ...list] };
