@@ -20,7 +20,6 @@ import {
   type BooklynnSnapshot,
   requestRemoteSync,
   startAccountLinking,
-  updateRemotePermissions,
 } from '../../lib/integrations/client';
 import {
   BOOKLYNN_PERMISSIONS,
@@ -248,12 +247,7 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({ onOpenLibr
       return;
     }
     updateIntegrationPermissions('booklynn', { [key]: nextValue });
-    if (booklynnConn.status === 'connected' && canTryRemote) {
-      const res = await updateRemotePermissions(booklynnConn.id, { [key]: nextValue });
-      if (!res.ok) {
-        pushToast({ message: res.message });
-      }
-    }
+
   };
 
   const handleCopyCode = async () => {
