@@ -393,7 +393,9 @@ export const FitnessView: React.FC = () => {
     return Math.max(goalSettings.dailyActiveMinutesGoal, ...dayTotals, 30);
   }, [last7, workouts, goalSettings.dailyActiveMinutesGoal]);
 
+  const reviewingLiveWorkout = useRef(false);
   const openNewWorkout = (preset?: { type: WorkoutType; title?: string; minutes?: number; date?: string }) => {
+    reviewingLiveWorkout.current = false;
     const type = preset?.type ?? 'strength';
     const meta = WORKOUT_META[type];
     setDraft({
@@ -420,6 +422,7 @@ export const FitnessView: React.FC = () => {
   };
 
   const openEditWorkout = (w: WorkoutSession) => {
+    reviewingLiveWorkout.current = false;
     setDraft({
       id: w.id,
       title: w.title,
@@ -466,6 +469,10 @@ export const FitnessView: React.FC = () => {
       notes: draft.notes.trim(),
       exercises: cleanedExercises,
     });
+    if (reviewingLiveWorkout.current) {
+      reviewingLiveWorkout.current = false;
+      setActiveWorkout(null);
+    }
     setModalOpen(false);
   };
 
@@ -581,6 +588,7 @@ export const FitnessView: React.FC = () => {
               const elapsed = activeWorkout.elapsedMs + (activeWorkout.startedAt === null ? 0 : Math.max(0, Date.now() - activeWorkout.startedAt));
               setActiveWorkout({ startedAt: null, elapsedMs: elapsed });
               openNewWorkout({ type: 'strength', minutes: Math.max(1, Math.round(elapsed / 60000)) });
+              reviewingLiveWorkout.current = true;
             }}>Review and log</button>
             <button type="button" className="rounded-lg border px-3 py-2" onClick={() => { if (window.confirm('Discard this active workout timer?')) setActiveWorkout(null); }}>Discard</button>
           </div>
