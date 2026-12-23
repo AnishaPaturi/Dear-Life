@@ -16,6 +16,8 @@ export interface OutboxMutation {
   clientUpdatedAt: string;
   attempts: number;
   lastError?: string;
+  /** Last known synchronized payload, retained across offline edits. Undefined means unknown. */
+  basePayload?: unknown;
 }
 
 export interface CachedRecord {
@@ -272,12 +274,17 @@ export async function persistRecordMutation(mutation: OutboxMutation): Promise<v
       existing.onsuccess = () => {
         const previous = existing.result as OutboxMutation | undefined;
         if (previous && previous.clientUpdatedAt > mutation.clientUpdatedAt) return;
-        if (mutation.action === 'delete') records.delete(mutation.id);
-        else records.put({
-          id: mutation.id, userId: mutation.userId, recordKey: mutation.recordKey,
-          payload: mutation.payload, clientUpdatedAt: mutation.clientUpdatedAt, syncedAt: null,
-        } satisfies CachedRecord);
-        queue.put(mutation);
+        const cached = records.get(mutation.id);
+        cached.onsuccess = () => {
+          const record = cached.result as CachedRecord | undefined;
+          const basePayload = previous ? previous.basePayload : record?.syncedAt ? record.payload : undefined;
+          if (mutation.action === 'delete') records.delete(mutation.id);
+          else records.put({
+            id: mutation.id, userId: mutation.userId, recordKey: mutation.recordKey,
+            payload: mutation.payload, clientUpdatedAt: mutation.clientUpdatedAt, syncedAt: null,
+          } satisfies CachedRecord);
+          queue.put({ ...mutation, basePayload });
+        };
       };
     });
   } finally {
