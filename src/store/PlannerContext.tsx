@@ -1358,7 +1358,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
         pushToast({
           message: `Removed "${removed.title}"`,
           undoAction: () =>
-            mutate((prev) => ({ ...prev, workouts: [removed, ...(prev.workouts ?? [])] })),
+            mutate((prev) => ({ ...prev, workouts: (prev.workouts ?? []).some(w => w.id === removed.id) ? prev.workouts : [removed, ...(prev.workouts ?? [])] })),
         });
       }
     },
@@ -1367,10 +1367,12 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const addSteps = useCallback(
     (delta: number, dateKey = toLocalDateKey()) => {
+      if (!Number.isFinite(delta)) return;
       mutate(
         (prev) => {
           const cur = prev.stepLogs?.[dateKey] ?? 0;
-          const next = Math.max(0, cur + delta);
+          const next = Math.max(0, Math.round((Number.isFinite(cur) ? cur : 0) + delta));
+          if (!Number.isFinite(next)) return prev;
           return {
             ...prev,
             stepLogs: { ...(prev.stepLogs ?? {}), [dateKey]: next },
@@ -1384,6 +1386,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const setSteps = useCallback(
     (steps: number, dateKey = toLocalDateKey()) => {
+      if (!Number.isFinite(steps)) return;
       const safe = Math.max(0, Math.round(steps));
       mutate(
         (prev) => ({
@@ -1401,9 +1404,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       mutate(
         (prev) => ({
           ...prev,
-          fitnessPlan: (prev.fitnessPlan ?? []).map((d) =>
-            d.dayIndex === day.dayIndex ? day : d,
-          ),
+          fitnessPlan: [...(prev.fitnessPlan ?? []).filter(d => d.dayIndex !== day.dayIndex), day].sort((a, b) => a.dayIndex - b.dayIndex),
         }),
         { entity: 'fitness', action: 'save', summary: `Plan: ${day.label}` },
       );
