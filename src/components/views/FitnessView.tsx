@@ -1,3 +1,4 @@
+import { availableExercises, createGuidedSession, loadGuidedSession, persistGuidedSession, nextGuidedSet, recordGuidedSet, EXERCISE_LIBRARY, type GuidedSession } from '../../lib/guidedWorkout';
 import { suggestWeeklyPlan } from '../../lib/fitnessPlan';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -565,6 +566,25 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       document.removeEventListener('visibilitychange', tick);
     };
   }, [activeWorkout?.startedAt]);
+  const [guided, setGuided] = useState<GuidedSession | null>(() => {
+    try { return activeWorkout ? loadGuidedSession(localStorage, accountScope, activeWorkout.id) : null; } catch { return null; }
+  });
+  const [guidedError, setGuidedError] = useState('');
+  const [chosenExercises, setChosenExercises] = useState<string[]>([]);
+  const [actualReps, setActualReps] = useState('8');
+  const [actualWeight, setActualWeight] = useState('0');
+  const currentGuided = guided?.workoutId === activeWorkout?.id ? guided : null;
+  const currentSet = currentGuided ? nextGuidedSet(currentGuided) : undefined;
+  const saveGuided = (next: GuidedSession) => {
+    try { persistGuidedSession(localStorage, accountScope, next); setGuided(next); setGuidedError(''); }
+    catch { setGuidedError('Could not save exercise progress. Retry before continuing.'); }
+  };
+  useEffect(() => {
+    if (!activeWorkout && guided) {
+      try { persistGuidedSession(localStorage, accountScope, null); setGuided(null); }
+      catch { setGuidedError('Could not clear saved exercise progress.'); }
+    }
+  }, [activeWorkout, guided, accountScope]);
   const activeElapsed = activeWorkout ? workoutElapsed(activeWorkout, clock) : 0;
 
   const selectedDayWorkouts = workouts.filter((w) => w.date === selectedChartDay);
@@ -634,6 +654,10 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
               const elapsed = workoutElapsed(activeWorkout, Date.now());
               setActiveWorkout({ ...activeWorkout, startedAt: null, elapsedMs: elapsed });
               openNewWorkout({ type: 'strength', minutes: Math.max(1, Math.round(elapsed / 60000)) });
+              if (currentGuided) {
+                const completed = currentGuided.sets.filter(s => s.status === 'completed');
+                setDraft(prev => ({...prev, exercises: [...new Set(completed.map(s=>s.exerciseId))].map(id=>({id:uid('ex'), name: EXERCISE_LIBRARY.find(e=>e.id===id)?.name ?? id, sets: completed.filter(s=>s.exerciseId===id).map(s=>({id:s.id,reps:s.actualReps!,weight:s.weight!}))}))}));
+              }
               reviewingLiveWorkout.current = true;
             }}>Review and log</button>
             <button type="button" className="rounded-lg border px-3 py-2" onClick={() => { if (window.confirm('Discard this active workout timer?')) setActiveWorkout(null); }}>Discard</button>
@@ -685,6 +709,23 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
           <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>setSuggestedPlan([])}>Dismiss preview</button>
         </>}
         {(!savedPreferences.activities.length || !savedPreferences.trainingDays.length || (savedPreferences.experience === 'beginner' && savedPreferences.activities.every(t=>t==='hiit'))) && <p className="text-xs">Choose available days and suitable activities in preferences first.</p>}
+      </section>}
+
+      {activeWorkout && <section className="sheet-card space-y-3 p-4">
+        <h2 className="font-display text-base font-semibold">Guided strength workout</h2>
+        {guidedError && <p role="alert" className="text-sm">{guidedError}</p>}
+        {!currentGuided ? <>
+          <p className="text-xs">Select exercises you can comfortably perform with equipment you have. Start with one set each.</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{availableExercises(savedPreferences?.equipment ?? 'none').map(ex=><label key={ex.id} className="flex gap-2 rounded-lg border p-2 text-sm"><input type="checkbox" checked={chosenExercises.includes(ex.id)} onChange={e=>setChosenExercises(old=>e.target.checked?[...old,ex.id]:old.filter(id=>id!==ex.id))}/>{ex.name}</label>)}</div>
+          <button type="button" disabled={!chosenExercises.length || modalOpen} className="rounded-lg border px-3 py-2 disabled:opacity-50" onClick={()=>{const allowed=availableExercises(savedPreferences?.equipment ?? 'none'); const next=createGuidedSession(activeWorkout.id,chosenExercises.filter(id=>allowed.some(e=>e.id===id)).map(exerciseId=>({exerciseId,targetReps:8}))); if(next) saveGuided(next);}}>Start guided sets</button>
+        </> : <>
+          <p className="text-sm">{currentGuided.sets.filter(s=>s.status==='completed').length} completed · {currentGuided.sets.filter(s=>s.status==='skipped').length} skipped · {currentGuided.sets.length} total</p>
+          {currentSet ? <form className="space-y-2" onSubmit={e=>{e.preventDefault(); const next=recordGuidedSet(currentGuided,currentSet.id,{status:'completed',actualReps:Number(actualReps),weight:Number(actualWeight)}); if(next!==currentGuided) saveGuided(next);}}>
+            <p className="font-medium">{EXERCISE_LIBRARY.find(e=>e.id===currentSet.exerciseId)?.name} · Target {currentSet.targetReps} reps</p>
+            <div className="grid grid-cols-2 gap-2"><label className="text-sm">Actual reps<input required type="number" min={1} step={1} value={actualReps} onChange={e=>setActualReps(e.target.value)} className={preferenceInputClass}/></label><label className="text-sm">Weight ({goalSettings.weightUnit})<input required type="number" min={0} step="any" value={actualWeight} onChange={e=>setActualWeight(e.target.value)} className={preferenceInputClass}/></label></div>
+            <div className="flex flex-wrap gap-2"><button type="submit" disabled={modalOpen} className="rounded-lg bg-[#A62435] px-3 py-2 text-white">Complete set</button><button type="button" disabled={modalOpen} className="rounded-lg border px-3 py-2" onClick={()=>saveGuided(recordGuidedSet(currentGuided,currentSet.id,{status:'skipped'}))}>Skip set</button></div>
+          </form> : <p className="text-sm">All sets reviewed. Use Review and log to save completed exercises.</p>}
+        </>}
       </section>}
 
       {/* OVERVIEW */}
