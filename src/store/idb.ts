@@ -291,3 +291,25 @@ export async function persistRecordMutation(mutation: OutboxMutation): Promise<v
     db.close();
   }
 }
+
+/** Explicitly rebase a reviewed pending mutation without losing newer edits. */
+export async function rebaseReviewedMutation(id: string, stamp: string, cloudPayload: unknown): Promise<boolean> {
+  const db = await openDatabase();
+  try {
+    return await new Promise<boolean>((resolve, reject) => {
+      const tx = db.transaction(QUEUE_STORE, 'readwrite');
+      const store = tx.objectStore(QUEUE_STORE);
+      let changed = false;
+      const req = store.get(id);
+      req.onsuccess = () => {
+        const current = req.result as OutboxMutation | undefined;
+        if (!current || current.clientUpdatedAt !== stamp || !current.lastError?.startsWith('Sync conflict:')) return;
+        store.put({ ...current, basePayload: cloudPayload, attempts: 0, lastError: undefined });
+        changed = true;
+      };
+      tx.oncomplete = () => resolve(changed);
+      tx.onabort = () => reject(tx.error ?? new Error('Recovery aborted'));
+      tx.onerror = () => reject(tx.error ?? new Error('Recovery failed'));
+    });
+  } finally { db.close(); }
+}
