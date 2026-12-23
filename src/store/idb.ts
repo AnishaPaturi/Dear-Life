@@ -51,7 +51,13 @@ function openDatabase(): Promise<IDBDatabase> {
         db.createObjectStore(QUEUE_STORE, { keyPath: 'id' });
       }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      // Allow another tab or a newer app version to upgrade the schema.
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
+    request.onblocked = () => reject(new Error('Database upgrade blocked. Close other Dear, Life tabs and reopen the app.'));
     request.onerror = () => reject(request.error ?? new Error('Failed to open database'));
   });
 }
