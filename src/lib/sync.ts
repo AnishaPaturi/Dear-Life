@@ -6,7 +6,7 @@ import {
   listQueuedMutations,
   markMutationFailed,
   OutboxMutation,
-  putCachedRecord,
+  cacheCloudIfIdle,
   acknowledgeUploadedMutation,
 } from '../store/idb';
 import { PlannerState } from '../types/planner';
@@ -220,10 +220,9 @@ export async function pullRecord<T = unknown>(
     return { payload: (local?.payload as T) ?? null, fromCloud: false, error: null };
   }
 
-  const queued = await listQueuedMutations(userId);
-  const hasPendingForKey = queued.some((m) => m.recordKey === recordKey);
-
   try {
+    const queued = await listQueuedMutations(userId);
+    const hasPendingForKey = queued.some((m) => m.recordKey === recordKey);
     const { data, error } = await supabase
       .from('journal_records')
       .select('payload')
@@ -240,7 +239,7 @@ export async function pullRecord<T = unknown>(
 
     if (data && data.payload !== undefined) {
       const nowIso = new Date().toISOString();
-      await putCachedRecord({
+      const saved = await cacheCloudIfIdle({
         id: `${userId}::${recordKey}`,
         userId,
         recordKey,
@@ -248,6 +247,7 @@ export async function pullRecord<T = unknown>(
         clientUpdatedAt: nowIso,
         syncedAt: nowIso,
       });
+      if (!saved) return { payload: ((await getCachedRecord<T>(userId, recordKey))?.payload as T) ?? null, fromCloud: false, error: null };
       return { payload: data.payload as T, fromCloud: true, error: null };
     }
 
