@@ -1,4 +1,4 @@
-import { pullRecord, queueRecordWrite, subscribeRemoteChanges } from '../../lib/sync';
+import { flushOutbox, pullRecord, queueRecordWrite, subscribeRemoteChanges } from '../../lib/sync';
 import { listQueuedMutations } from '../../store/idb';
 import { nutritionKey } from './storage';
 import { useAuth } from '../../store/AuthContext';
@@ -127,8 +127,11 @@ function ScopedNutrition({ storageKey, children }: { storageKey: string; childre
     let active = true;
     let request = 0;
     const refresh = async () => {
+      if (!active || !navigator.onLine || document.visibilityState === 'hidden') return;
       const id = ++request;
       const before = revision.current;
+      if (!(await flushOutbox(accountScope))) return;
+      if (!active || id !== request || revision.current !== before) return;
       const result = await pullRecord<NutritionState>(accountScope, remoteKey);
       const pending = await listQueuedMutations(accountScope);
       if (!active || id !== request || revision.current !== before || pending.some(m => m.recordKey === remoteKey)) return;
@@ -147,11 +150,15 @@ function ScopedNutrition({ storageKey, children }: { storageKey: string; childre
     });
     window.addEventListener('online', refresh);
     window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const interval = window.setInterval(refresh, 30000);
     return () => {
       active = false;
       unsubscribe();
       window.removeEventListener('online', refresh);
       window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(interval);
     };
   }, [accountScope, configured, initial.blocked]);
 
