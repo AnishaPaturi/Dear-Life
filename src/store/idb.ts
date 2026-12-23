@@ -1,10 +1,11 @@
 import { PlannerState } from '../types/planner';
 
 const DB_NAME = 'dear-life-planner-db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STATE_STORE = 'state';
 const RECORD_STORE = 'records';
 const QUEUE_STORE = 'sync_queue';
+const RECOVERY_STORE = 'sync_recovery';
 
 export interface OutboxMutation {
   /** Strictly account-scoped key: `${userId}::${recordKey}` */
@@ -45,6 +46,7 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(RECORD_STORE)) {
         db.createObjectStore(RECORD_STORE, { keyPath: 'id' });
       }
+      if (!db.objectStoreNames.contains(RECOVERY_STORE)) db.createObjectStore(RECOVERY_STORE, { keyPath: 'id' });
       if (!db.objectStoreNames.contains(QUEUE_STORE)) {
         db.createObjectStore(QUEUE_STORE, { keyPath: 'id' });
       }
@@ -101,7 +103,7 @@ export async function clearAccountLocalData(accountScope: string): Promise<void>
   try {
     const db = await openDatabase();
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction([STATE_STORE, RECORD_STORE, QUEUE_STORE], 'readwrite');
+      const tx = db.transaction([STATE_STORE, RECORD_STORE, QUEUE_STORE, RECOVERY_STORE], 'readwrite');
       tx.objectStore(STATE_STORE).delete(stateKeyFor(accountScope));
 
       const records = tx.objectStore(RECORD_STORE);
@@ -114,6 +116,14 @@ export async function clearAccountLocalData(accountScope: string): Promise<void>
         }
       };
 
+      const archiveCursor = tx.objectStore(RECOVERY_STORE).openCursor();
+      archiveCursor.onsuccess = () => {
+        const c = archiveCursor.result;
+        if (c) {
+          if (c.value.userId === accountScope) c.delete();
+          c.continue();
+        }
+      };
       const queue = tx.objectStore(QUEUE_STORE);
       const qCursor = queue.openCursor();
       qCursor.onsuccess = () => {
@@ -305,6 +315,33 @@ export async function rebaseReviewedMutation(id: string, stamp: string, cloudPay
         const current = req.result as OutboxMutation | undefined;
         if (!current || current.clientUpdatedAt !== stamp || !current.lastError?.startsWith('Sync conflict:')) return;
         store.put({ ...current, basePayload: cloudPayload, attempts: 0, lastError: undefined });
+        changed = true;
+      };
+      tx.oncomplete = () => resolve(changed);
+      tx.onabort = () => reject(tx.error ?? new Error('Recovery aborted'));
+      tx.onerror = () => reject(tx.error ?? new Error('Recovery failed'));
+    });
+  } finally { db.close(); }
+}
+
+/** Atomically archive a reviewed edit before accepting an existing cloud record. */
+export async function archiveAndAcceptCloud(id: string, stamp: string, payload: unknown): Promise<boolean> {
+  const db = await openDatabase();
+  try {
+    return await new Promise<boolean>((resolve, reject) => {
+      const tx = db.transaction([QUEUE_STORE, RECORD_STORE, RECOVERY_STORE], 'readwrite');
+      const queue = tx.objectStore(QUEUE_STORE);
+      let changed = false;
+      const req = queue.get(id);
+      req.onsuccess = () => {
+        const current = req.result as OutboxMutation | undefined;
+        if (!current || current.clientUpdatedAt !== stamp || !current.lastError?.startsWith('Sync conflict:')) return;
+        tx.objectStore(RECOVERY_STORE).put({ ...current, id: JSON.stringify([id, stamp]), archivedAt: new Date().toISOString() });
+        tx.objectStore(RECORD_STORE).put({
+          id, userId: current.userId, recordKey: current.recordKey, payload,
+          clientUpdatedAt: stamp, syncedAt: new Date().toISOString(),
+        } satisfies CachedRecord);
+        queue.delete(id);
         changed = true;
       };
       tx.oncomplete = () => resolve(changed);
