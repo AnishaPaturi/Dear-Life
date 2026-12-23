@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import {
   disconnectRemoteProvider,
+  fetchBooklynnSnapshot,
+  type BooklynnSnapshot,
   requestRemoteSync,
   startAccountLinking,
   updateRemotePermissions,
@@ -122,14 +124,41 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({ onOpenLibr
 
   const intState = state.integrationState;
   const booklynnDef = INTEGRATION_PROVIDERS.find((p) => p.id === 'booklynn')!;
-  const booklynnConn: IntegrationConnection =
-    intState?.connections?.booklynn ?? createInitialConnection('booklynn');
+  const [remote, setRemote] = useState<BooklynnSnapshot | null>(null);
+  const [remoteError, setRemoteError] = useState<string | null>(null);
+  const localConn = intState?.connections?.booklynn ?? createInitialConnection('booklynn');
+  const booklynnConn: IntegrationConnection = remote ? {
+    ...localConn,
+    status: remote.link ? 'connected' : 'not_connected',
+    id: remote.link?.id ?? localConn.id,
+    externalAccountId: remote.link?.account ?? null,
+    connectedAt: remote.link?.linked ?? null,
+    lastSyncedAt: remote.link?.synced ?? null,
+  } : localConn;
+  useEffect(() => {
+    let cancelled = false;
+    setRemote(null);
+    setRemoteError(null);
+    if (!configured || !user || !isOnline) return;
+    const refresh = async () => {
+      const res = await fetchBooklynnSnapshot();
+      if (cancelled) return;
+      if (res.ok && res.data) {
+        setRemote(res.data);
+        setRemoteError(null);
+        if (res.data.link) setIssuedCode(null);
+      } else setRemoteError(res.message);
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 15000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [configured, user?.id, isOnline]);
   const otherProviders = INTEGRATION_PROVIDERS.filter((p) => p.id !== 'booklynn');
 
   const connectedCount = useMemo(
     () =>
-      Object.values(intState?.connections ?? {}).filter((c) => c.status === 'connected').length,
-    [intState?.connections],
+      Object.values(intState?.connections ?? {}).filter((c) => c.providerId !== 'booklynn' && c.status === 'connected').length + (booklynnConn.status === 'connected' ? 1 : 0),
+    [intState?.connections, booklynnConn.status],
   );
 
   const syncLogs = intState?.syncLogs ?? [];
@@ -184,6 +213,8 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({ onOpenLibr
     setSyncBusy(false);
 
     if (res.ok) {
+      const snapshot = await fetchBooklynnSnapshot();
+      if (snapshot.ok && snapshot.data) setRemote(snapshot.data);
       setActiveNotice({
         tone: 'ok',
         text: 'Manual sync request queued. Incoming activity will appear once Booklynn sends signed events.',
@@ -212,6 +243,10 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({ onOpenLibr
   };
 
   const handleTogglePermission = async (key: PermissionDefinition['key'], nextValue: boolean) => {
+    if (booklynnConn.status === 'connected') {
+      pushToast({ message: 'Remote permission management is not yet migrated.' });
+      return;
+    }
     updateIntegrationPermissions('booklynn', { [key]: nextValue });
     if (booklynnConn.status === 'connected' && canTryRemote) {
       const res = await updateRemotePermissions(booklynnConn.id, { [key]: nextValue });
@@ -346,7 +381,7 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({ onOpenLibr
               {!isBooklynnConnected ? (
                 <button
                   type="button"
-                  disabled={linkingBusy}
+                  disabled={linkingBusy || (canTryRemote && !remote)}
                   onClick={() => void handleConnectBooklynn()}
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#A62435] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#8B1C2B] disabled:opacity-50 whitespace-nowrap"
                 >
@@ -360,6 +395,8 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({ onOpenLibr
               ) : (
                 <button
                   type="button"
+                  disabled={true}
+                  title="Remote disconnection is not yet migrated"
                   onClick={() => setDisconnectOpen(true)}
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DFB8BA] px-3.5 py-2 text-xs font-medium text-[#A62435] hover:bg-[#FDF4F5] whitespace-nowrap"
                 >
@@ -437,6 +474,16 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({ onOpenLibr
             </div>
           )}
 
+          {remoteError && <p role="alert" className="text-xs text-[#A62435]">{remoteError}</p>}
+          {remote?.link && (
+            <div className="text-xs space-y-1">
+              <p>Historical import: {remote.link.finished ? 'Complete' : 'In progress'}</p>
+              <p>Records in latest server page: {remote.records.length}</p>
+              {remote.log?.filter((entry) => entry.reason).slice(0, 3).map((entry, i) => (
+                <p key={i} className="text-[#A62435]">Sync issue: {entry.reason}</p>
+              ))}
+            </div>
+          )}
           {/* Live feedback banner */}
           {activeNotice && (
             <div
