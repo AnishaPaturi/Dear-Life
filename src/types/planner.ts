@@ -360,7 +360,16 @@ export interface FitnessPlanDay {
   targetMinutes: number;
 }
 
+export interface FitnessPreferences {
+  experience: 'beginner' | 'intermediate' | 'advanced';
+  activities: WorkoutType[];
+  equipment: 'none' | 'basic' | 'gym';
+  trainingDays: number[];
+  sessionMinutes: number;
+}
+
 export interface FitnessSettings {
+  preferences?: FitnessPreferences;
   dailyActiveMinutesGoal: number;
   dailyStepsGoal: number;
   weeklyWorkoutsGoal: number;
