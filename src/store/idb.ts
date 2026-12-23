@@ -86,23 +86,25 @@ export async function loadPlannerState(accountScope = 'local-preview'): Promise<
   }
 }
 
-export async function savePlannerState(state: PlannerState, accountScope = 'local-preview'): Promise<void> {
+export async function savePlannerState(state: PlannerState, accountScope = 'local-preview'): Promise<boolean> {
+  let committed = false;
   try {
     const db = await openDatabase();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STATE_STORE, 'readwrite');
-      const req = tx.objectStore(STATE_STORE).put(state, stateKeyFor(accountScope));
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
-  } catch {
-    // Fallback below
-  }
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STATE_STORE, 'readwrite');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+        tx.objectStore(STATE_STORE).put(state, stateKeyFor(accountScope));
+      });
+      committed = true;
+    } finally { db.close(); }
+  } catch { /* Fallback below. */ }
   try {
     localStorage.setItem(fallbackKeyFor(accountScope), JSON.stringify(state));
-  } catch {
-    // Storage quota hit (e.g. large offline image) — IndexedDB keeps the full state
-  }
+  } catch { /* IndexedDB may still have committed. */ }
+  return committed;
 }
 
 export async function clearAccountLocalData(accountScope: string): Promise<void> {
