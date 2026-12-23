@@ -40,3 +40,10 @@ test('stale approval preserves newer schedule', () => {
   const current = [{...day,targetMinutes:60}];
   assert.equal(approveWeeklyPlan(current,[day],generate()),current);
 });
+
+test('strength suggestions reflect available equipment', () => {
+  for (const equipment of ['none','basic','gym'] as const) {
+    const plan = suggestWeeklyPlan({...preferences, equipment, activities:['strength'], trainingDays:[0]});
+    assert.equal(plan[0].focus, equipment === 'none' ? 'Bodyweight strength' : equipment === 'basic' ? 'Strength (available basic equipment)' : 'Strength (gym equipment)');
+  }
+});
