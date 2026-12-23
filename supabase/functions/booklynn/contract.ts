@@ -219,13 +219,18 @@ export function event(b: Obj) {
       check(d.bookId === b.recordId);
     for (const f of ["title", "author", "label", "text"])
       if (f in d) check(safe(d[f], f === "text" ? 4000 : 240));
-    if ("cover" in d)
-      check(
-        typeof d.cover === "string" &&
-          /^https:\/\/covers\.openlibrary\.org\/b\/(isbn|id)\/[0-9X]{1,16}-[SML]\.jpg$/.test(
-            d.cover,
-          ),
-      );
+    if ("cover" in d) {
+      check(typeof d.cover === "string");
+      const cover = d.cover;
+      const publicCover = /^https:\/\/covers\.openlibrary\.org\/b\/(isbn|id)\/[0-9X]{1,16}-[SML]\.jpg$/.test(cover);
+      if (!publicCover) {
+        check(cover.length <= 90000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(cover));
+        const bytes = atob(cover.slice("data:image/jpeg;base64,".length));
+        check(bytes.length >= 4 && bytes.charCodeAt(0) === 255 && bytes.charCodeAt(1) === 216 &&
+          bytes.charCodeAt(2) === 255 && bytes.charCodeAt(bytes.length - 2) === 255 &&
+          bytes.charCodeAt(bytes.length - 1) === 217);
+      }
+    }
     if ("title" in d || "author" in d || "cover" in d)
       required.push("metadata");
     if ("pages" in d) {
