@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizePlanDay, upsertPlanDay } from '../src/lib/fitnessPlan';
+import { normalizePlanDay, upsertPlanDay, suggestWeeklyPlan, approveWeeklyPlan } from '../src/lib/fitnessPlan';
 import type { FitnessPlanDay } from '../src/types/planner';
 const day: FitnessPlanDay = { dayIndex: 0, label: 'Mon', focus: ' Walk ', type: 'walk', targetMinutes: 30 };
 test('invalid day indices rejected', () => {
@@ -20,4 +20,23 @@ test('editing a day preserves other days and removes duplicate entries for that 
 test('invalid edit leaves original plan untouched', () => {
   const plan = [day];
   assert.equal(upsertPlanDay(plan,{...day,dayIndex:8}),plan);
+});
+
+const preferences = { experience: 'beginner', equipment: 'none', activities: ['walk','yoga'], trainingDays: [0,2,4], sessionMinutes: 45 } as const;
+const generate = () => suggestWeeklyPlan({...preferences, activities: [...preferences.activities], trainingDays: [...preferences.trainingDays]});
+test('suggestions respect days and beginner duration cap', () => {
+  const plan = generate();
+  assert.equal(plan.length,7);
+  assert.deepEqual(plan.filter(d=>d.type!=='rest').map(d=>d.dayIndex),[0,2,4]);
+  assert.ok(plan.every(d=>d.targetMinutes<=30));
+});
+test('approval replaces only a complete valid week', () => {
+  const current = [day]; const proposed = generate();
+  assert.equal(approveWeeklyPlan(current,current,proposed).length,7);
+  assert.equal(approveWeeklyPlan(current,current,proposed.slice(1)),current);
+  assert.equal(approveWeeklyPlan(current,current,[...proposed.slice(1),proposed[1]]),current);
+});
+test('stale approval preserves newer schedule', () => {
+  const current = [{...day,targetMinutes:60}];
+  assert.equal(approveWeeklyPlan(current,[day],generate()),current);
 });
