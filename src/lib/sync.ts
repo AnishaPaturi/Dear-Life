@@ -340,3 +340,31 @@ export function subscribeRemoteChanges(
 export function isPendingMutation(mut: OutboxMutation): boolean {
   return mut.attempts >= 0;
 }
+
+/** Read-only conflict inspection. Never changes the queue or cloud records. */
+export async function inspectSyncConflicts(userId: string) {
+  if (!supabase || !isSupabaseConfigured) throw new Error('Cloud synchronization unavailable');
+  const { data, error } = await supabase.auth.getSession();
+  if (error || data.session?.user.id !== userId) throw new Error('Sign in again to inspect conflicts');
+  const pending = (await listQueuedMutations(userId)).filter(m => m.lastError?.startsWith('Sync conflict:'));
+  return Promise.all(pending.map(async mutation => {
+    const { data: remote, error: readError } = await supabase!
+      .from('journal_records').select('payload')
+      .eq('user_id', userId).eq('record_key', mutation.recordKey).maybeSingle();
+    if (readError) throw readError;
+    const comparison = mutation.basePayload !== undefined && remote && mutation.action === 'upsert'
+      ? mergeSnapshots(mutation.basePayload, mutation.payload, remote.payload) : null;
+    return {
+      recordKey: mutation.recordKey,
+      clientUpdatedAt: mutation.clientUpdatedAt,
+      action: mutation.action,
+      baseKnown: mutation.basePayload !== undefined,
+      base: mutation.basePayload,
+      local: mutation.payload,
+      cloudExists: remote !== null,
+      cloud: remote?.payload,
+      conflictingPaths: comparison?.conflicts ?? [],
+      reason: mutation.lastError,
+    };
+  }));
+}
