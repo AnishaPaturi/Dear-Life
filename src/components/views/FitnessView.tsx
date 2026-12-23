@@ -309,6 +309,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
     addSteps,
     setSteps,
     saveFitnessPlanDay,
+    applyFitnessPlan,
     updateFitnessSettings,
   } = usePlanner();
 
@@ -324,6 +325,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
     distanceUnit: 'km' as const,
   };
 
+  const [previewBase, setPreviewBase] = useState<{plan: FitnessPlanDay[]; preferences: string} | null>(null);
   const [suggestedPlan, setSuggestedPlan] = useState<FitnessPlanDay[]>([]);
   const [preferenceDraft, setPreferenceDraft] = useState<FitnessPreferences | null>(null);
   const savedPreferences = state.fitnessSettings?.preferences;
@@ -674,10 +676,12 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       {savedPreferences && <section className="sheet-card space-y-3 p-4">
         <h2 className="font-display text-base font-semibold">Suggested weekly plan</h2>
         <p className="text-xs">General activity suggestions, not a medical or individualized exercise prescription. Choose activities you can safely access.</p>
-        <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>setSuggestedPlan(suggestWeeklyPlan(savedPreferences))}>Preview suggested plan</button>
+        <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>{setPreviewBase({plan: [...plan], preferences: JSON.stringify(savedPreferences)}); setSuggestedPlan(suggestWeeklyPlan(savedPreferences));}}>Preview suggested plan</button>
         {suggestedPlan.length > 0 && <>
           <div className="space-y-2">{suggestedPlan.map(day=><div key={day.dayIndex} className="flex flex-wrap justify-between gap-2 border-b py-2 text-sm"><span>{day.label}</span><span className="capitalize">{day.focus} · {day.targetMinutes} min</span></div>)}</div>
-          <p className="text-xs">Preview only. Your existing schedule has not changed. You can manually copy suggestions using the schedule editor.</p>
+          <p className="text-xs">Preview only. Applying replaces the entire weekly schedule, not your workout history.</p>
+          <button type="button" disabled={!previewBase || JSON.stringify(plan) !== JSON.stringify(previewBase.plan) || JSON.stringify(savedPreferences) !== previewBase.preferences} className="rounded-lg bg-[#A62435] px-3 py-2 text-sm text-white disabled:opacity-50" onClick={()=>{if (previewBase && JSON.stringify(savedPreferences) === previewBase.preferences && window.confirm('Replace your entire weekly workout schedule? Your workout history will be kept.')) {applyFitnessPlan(previewBase.plan, suggestedPlan); setSuggestedPlan([]);}}}>Apply weekly plan</button>
+          {previewBase && (JSON.stringify(plan) !== JSON.stringify(previewBase.plan) || JSON.stringify(savedPreferences) !== previewBase.preferences) && <p className="text-xs">Your settings or schedule changed. Generate a new preview before applying.</p>}
           <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>setSuggestedPlan([])}>Dismiss preview</button>
         </>}
         {(!savedPreferences.activities.length || !savedPreferences.trainingDays.length || (savedPreferences.experience === 'beginner' && savedPreferences.activities.every(t=>t==='hiit'))) && <p className="text-xs">Choose available days and suitable activities in preferences first.</p>}
