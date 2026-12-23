@@ -39,6 +39,7 @@ import { ACHIEVEMENTS, evaluateNewAchievements } from '../utils/achievements';
 import { computeSleepDurationMinutes, toLocalDateKey, uid } from '../utils/dates';
 import { sendLocalNotification } from '../utils/notifications';
 import { createStarterState } from './defaults';
+import { normalizePlanDay, upsertPlanDay } from '../lib/fitnessPlan';
 import { useAuth } from './AuthContext';
 import {
   clearAccountLocalData,
@@ -1408,10 +1409,12 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const saveFitnessPlanDay = useCallback(
     (day: FitnessPlanDay) => {
+      const valid = normalizePlanDay(day);
+      if (!valid) { pushToast({ message: 'Invalid workout day or duration.' }); return; }
       mutate(
         (prev) => ({
           ...prev,
-          fitnessPlan: [...(prev.fitnessPlan ?? []).filter(d => d.dayIndex !== day.dayIndex), day].sort((a, b) => a.dayIndex - b.dayIndex),
+          fitnessPlan: upsertPlanDay(prev.fitnessPlan ?? [], valid),
         }),
         { entity: 'fitness', action: 'save', summary: `Plan: ${day.label}` },
       );
