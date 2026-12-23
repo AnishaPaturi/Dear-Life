@@ -39,7 +39,7 @@ import { ACHIEVEMENTS, evaluateNewAchievements } from '../utils/achievements';
 import { computeSleepDurationMinutes, toLocalDateKey, uid } from '../utils/dates';
 import { sendLocalNotification } from '../utils/notifications';
 import { createStarterState } from './defaults';
-import { normalizePlanDay, upsertPlanDay } from '../lib/fitnessPlan';
+import { approveWeeklyPlan, normalizePlanDay, upsertPlanDay } from '../lib/fitnessPlan';
 import { useAuth } from './AuthContext';
 import {
   clearAccountLocalData,
@@ -137,6 +137,7 @@ interface PlannerContextValue {
   addSteps: (delta: number, dateKey?: string) => void;
   setSteps: (steps: number, dateKey?: string) => void;
   saveFitnessPlanDay: (day: FitnessPlanDay) => void;
+  applyFitnessPlan: (expected: FitnessPlanDay[], proposed: FitnessPlanDay[]) => void;
   updateFitnessSettings: (partial: Partial<FitnessSettings>) => void;
   // Finance
   saveTransaction: (tx: Omit<FinanceTransaction, 'id' | 'createdAt'> & { id?: string }) => void;
@@ -1423,6 +1424,14 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [mutate, pushToast],
   );
 
+  const applyFitnessPlan = useCallback((expected: FitnessPlanDay[], proposed: FitnessPlanDay[]) => {
+    mutate(prev => {
+      const current = prev.fitnessPlan ?? [];
+      const next = approveWeeklyPlan(current, expected, proposed);
+      return next === current ? prev : { ...prev, fitnessPlan: next };
+    }, { entity: 'fitness', action: 'save', summary: 'Approved weekly plan' });
+  }, [mutate]);
+
   const updateFitnessSettings = useCallback(
     (partial: Partial<FitnessSettings>) => {
       mutate(
@@ -1900,6 +1909,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       addSteps,
       setSteps,
       saveFitnessPlanDay,
+      applyFitnessPlan,
       updateFitnessSettings,
       saveTransaction,
       deleteTransaction,
@@ -1979,6 +1989,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       addSteps,
       setSteps,
       saveFitnessPlanDay,
+      applyFitnessPlan,
       updateFitnessSettings,
       saveTransaction,
       deleteTransaction,
