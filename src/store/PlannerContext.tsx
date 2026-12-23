@@ -1423,18 +1423,26 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const updateFitnessSettings = useCallback(
     (partial: Partial<FitnessSettings>) => {
       mutate(
-        (prev) => ({
-          ...prev,
-          fitnessSettings: {
-            dailyActiveMinutesGoal: 45,
-            dailyStepsGoal: 8000,
-            weeklyWorkoutsGoal: 5,
-            weightUnit: 'kg',
-            distanceUnit: 'km',
-            ...prev.fitnessSettings,
-            ...partial,
-          },
-        }),
+        (prev) => {
+          const current = prev.fitnessSettings;
+          const goal = (value: number | undefined, existing: number | undefined, fallback: number, min: number, max: number) => {
+            const n = Number.isFinite(value) ? value! : Number.isFinite(existing) ? existing! : fallback;
+            return Math.min(max, Math.max(min, Math.round(n)));
+          };
+          const weightUnit = partial.weightUnit ?? current?.weightUnit;
+          const distanceUnit = partial.distanceUnit ?? current?.distanceUnit;
+          return {
+            ...prev,
+            fitnessSettings: {
+              ...current,
+              dailyActiveMinutesGoal: goal(partial.dailyActiveMinutesGoal, current?.dailyActiveMinutesGoal, 45, 10, 1440),
+              dailyStepsGoal: goal(partial.dailyStepsGoal, current?.dailyStepsGoal, 8000, 1000, Number.MAX_SAFE_INTEGER),
+              weeklyWorkoutsGoal: goal(partial.weeklyWorkoutsGoal, current?.weeklyWorkoutsGoal, 5, 1, 14),
+              weightUnit: weightUnit === 'lb' ? 'lb' : 'kg',
+              distanceUnit: distanceUnit === 'mi' ? 'mi' : 'km',
+            },
+          };
+        },
         { entity: 'fitness', action: 'save', summary: 'Fitness goals updated' },
       );
     },
