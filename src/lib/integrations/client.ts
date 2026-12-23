@@ -185,14 +185,14 @@ export interface BooklynnSnapshot {
   counts: Record<string, number> | null;
   log: { state: string; reason: string | null; updated: string }[] | null;
 }
-export async function fetchBooklynnSnapshot(): Promise<EdgeCallResult<BooklynnSnapshot>> {
+export async function fetchBooklynnSnapshot(cursor?: { account: string; kind: string; rid: string }): Promise<EdgeCallResult<BooklynnSnapshot>> {
   try {
     const token = await getAccessToken();
     if (!token || !supabaseUrl) return { ok: false, message: 'Sign in to check Booklynn connection.' };
     const res = await fetch(functionUrl('booklynn', 'v1/snapshot'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }),
+      body: JSON.stringify({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', ...(cursor ? { cursor } : {}) }),
     });
     const json = await res.json();
     if (!res.ok || json.error || !Array.isArray(json.records) || !('link' in json))
@@ -201,4 +201,21 @@ export async function fetchBooklynnSnapshot(): Promise<EdgeCallResult<BooklynnSn
   } catch {
     return { ok: false, message: 'Could not retrieve Booklynn connection.' };
   }
+}
+
+export async function fetchAllBooklynnRecords(): Promise<EdgeCallResult<BooklynnSnapshot>> {
+  const first = await fetchBooklynnSnapshot();
+  if (!first.ok || !first.data) return first;
+  const records = [...first.data.records];
+  let page = first.data.records;
+  while (page.length === 200) {
+    if (records.length >= 20000) return { ok: false, message: 'Reading history exceeds the current display limit.' };
+    const { account, kind, rid } = page[page.length - 1];
+    const next = await fetchBooklynnSnapshot({ account, kind, rid });
+    if (!next.ok || !next.data) return next;
+    if (next.data.link?.id !== first.data.link?.id) return { ok: false, message: 'Connection changed during refresh.' };
+    page = next.data.records;
+    records.push(...page);
+  }
+  return { ...first, data: { ...first.data, records } };
 }
