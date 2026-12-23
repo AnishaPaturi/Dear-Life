@@ -1,3 +1,4 @@
+import { listRecoveryCopies, type ArchivedMutation } from './store/idb';
 import { inspectSyncConflicts, keepReviewedLocal } from './lib/sync';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
@@ -127,6 +128,22 @@ const AppShell: React.FC = () => {
   const [quickKind, setQuickKind] = useState<'task' | 'habit'>('task');
   const [quickText, setQuickText] = useState('');
   const [conflictOpen, setConflictOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  const [archiveError, setArchiveError] = useState('');
+  const [archive, setArchive] = useState<ArchivedMutation[]>([]);
+  const openArchive = async () => {
+    if (!user) return;
+    setMoreOpen(false);
+    setConflictOpen(false);
+    setArchiveOpen(true);
+    setArchive([]);
+    setArchiveError('');
+    setArchiveBusy(true);
+    try { setArchive(await listRecoveryCopies(user.id)); }
+    catch { setArchiveError('Unable to read recovery copies on this device.'); }
+    finally { setArchiveBusy(false); }
+  };
   const [conflictBusy, setConflictBusy] = useState(false);
   const [conflictError, setConflictError] = useState('');
   const [conflicts, setConflicts] = useState<Awaited<ReturnType<typeof inspectSyncConflicts>>>([]);
@@ -249,6 +266,7 @@ const AppShell: React.FC = () => {
         </nav>
 
         <div className="space-y-2.5 border-t border-[#F3E4E5] p-4">
+          {user && <button type="button" onClick={() => void openArchive()} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left">Recovery archive</button>}
           <PWAInstallButton compact />
           <button
             type="button"
@@ -469,6 +487,32 @@ const AppShell: React.FC = () => {
         </form>
       </Modal>
 
+      <Modal open={archiveOpen} onClose={() => { setArchiveOpen(false); setArchive([]); }} title="Recovery archive">
+        <div className="max-h-[60dvh] space-y-3 overflow-y-auto text-sm">
+          <p>Recovery copies are stored only on this device. Export a copy before clearing app data. Exports may contain private information.</p>
+          {archiveBusy && <p role="status">Loading recovery copies…</p>}
+          {archiveError && <p role="alert">{archiveError}</p>}
+          {!archiveBusy && !archiveError && archive.length === 0 && <p>No archived edits on this device.</p>}
+          {archive.filter(a => a.userId === user?.id).map(a => (
+            <section key={a.id} className="min-w-0 space-y-2 rounded-xl border p-3">
+              <h3 className="break-all font-semibold">{a.recordKey}</h3>
+              <p>{new Date(a.archivedAt).toLocaleString()} · {a.action}</p>
+              <details><summary>View saved data</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(a.payload, null, 2)}</pre></details>
+              <button type="button" className="rounded-lg border px-3 py-2" onClick={() => {
+                const url = URL.createObjectURL(new Blob([JSON.stringify(a, null, 2)], {type:'application/json'}));
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'dear-life-recovery-' + Date.now() + '.json';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+              }}>Export recovery copy</button>
+            </section>
+          ))}
+        </div>
+      </Modal>
+
       <Modal open={conflictOpen} onClose={() => setConflictOpen(false)} title="Review synchronization conflicts">
         <div className="space-y-3 text-sm">
           <p>Review both versions before making changes. This screen does not overwrite or delete records.</p>
@@ -497,6 +541,7 @@ const AppShell: React.FC = () => {
               </div>
             </section>
           ))}
+          {user && <button type="button" onClick={() => void openArchive()} className="rounded-lg border px-3 py-2">Recovery archive</button>}
           <button type="button" disabled={conflictBusy} onClick={() => void reviewConflicts()} className="rounded-lg border px-3 py-2">Refresh comparison</button>
         </div>
       </Modal>
