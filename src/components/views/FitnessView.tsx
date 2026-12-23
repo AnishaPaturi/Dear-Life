@@ -573,16 +573,16 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   const [chosenExercises, setChosenExercises] = useState<string[]>([]);
   const [setsPerExercise, setSetsPerExercise] = useState(1);
   const [targetReps, setTargetReps] = useState(8);
-  const [restSeconds, setRestSeconds] = useState(60);
-  const [guidedRestUntil, setGuidedRestUntil] = useState(0);
+  const [restSeconds, setRestSeconds] = useState(guided?.restSeconds ?? 60);
+  const guidedRestUntil = guided?.workoutId === activeWorkout?.id ? guided?.restUntil ?? 0 : 0;
   const [guidedRestNow, setGuidedRestNow] = useState(Date.now);
   useEffect(() => {
     if (!guidedRestUntil) return;
-    const tick = () => { const now=Date.now(); setGuidedRestNow(now); if(now>=guidedRestUntil) setGuidedRestUntil(0); };
+    const tick = () => { const now=Date.now(); setGuidedRestNow(now); };
     tick(); const timer=window.setInterval(tick,250);
     return () => window.clearInterval(timer);
   }, [guidedRestUntil]);
-  const [actualReps, setActualReps] = useState('8');
+  const [actualReps, setActualReps] = useState(String(guided ? nextGuidedSet(guided)?.targetReps ?? 8 : 8));
   const [actualWeight, setActualWeight] = useState('0');
   const currentGuided = guided?.workoutId === activeWorkout?.id ? guided : null;
   const currentSet = currentGuided ? nextGuidedSet(currentGuided) : undefined;
@@ -730,14 +730,14 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
           <p className="text-xs">Select exercises you can comfortably perform with equipment you have. Choose a manageable number of sets and repetitions.</p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{availableExercises(savedPreferences?.equipment ?? 'none').map(ex=><label key={ex.id} className="flex gap-2 rounded-lg border p-2 text-sm"><input type="checkbox" checked={chosenExercises.includes(ex.id)} onChange={e=>setChosenExercises(old=>e.target.checked?[...old,ex.id]:old.filter(id=>id!==ex.id))}/>{ex.name}</label>)}</div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3"><label className="text-sm">Sets per exercise<input type="number" min={1} max={5} value={setsPerExercise} onChange={e=>setSetsPerExercise(Number(e.target.value))} className={preferenceInputClass}/></label><label className="text-sm">Target reps<input type="number" min={1} max={30} value={targetReps} onChange={e=>setTargetReps(Number(e.target.value))} className={preferenceInputClass}/></label><label className="text-sm">Rest seconds<input type="number" min={0} max={300} value={restSeconds} onChange={e=>setRestSeconds(Number(e.target.value))} className={preferenceInputClass}/></label></div>
-          <button type="button" disabled={!chosenExercises.length || modalOpen || !Number.isInteger(setsPerExercise) || setsPerExercise<1 || setsPerExercise>5 || !Number.isInteger(targetReps) || targetReps<1 || targetReps>30 || !Number.isInteger(restSeconds) || restSeconds<0 || restSeconds>300} className="rounded-lg border px-3 py-2 disabled:opacity-50" onClick={()=>{const allowed=availableExercises(savedPreferences?.equipment ?? 'none'); const next=createGuidedSession(activeWorkout.id,chosenExercises.filter(id=>allowed.some(e=>e.id===id)).flatMap(exerciseId=>Array.from({length:setsPerExercise},()=>({exerciseId,targetReps})))); if(next && saveGuided(next)) {setActualReps(String(targetReps)); setGuidedRestUntil(0);}}}>Start guided sets</button>
+          <button type="button" disabled={!chosenExercises.length || modalOpen || !Number.isInteger(setsPerExercise) || setsPerExercise<1 || setsPerExercise>5 || !Number.isInteger(targetReps) || targetReps<1 || targetReps>30 || !Number.isInteger(restSeconds) || restSeconds<0 || restSeconds>300} className="rounded-lg border px-3 py-2 disabled:opacity-50" onClick={()=>{const allowed=availableExercises(savedPreferences?.equipment ?? 'none'); const next=createGuidedSession(activeWorkout.id,chosenExercises.filter(id=>allowed.some(e=>e.id===id)).flatMap(exerciseId=>Array.from({length:setsPerExercise},()=>({exerciseId,targetReps})))); if(next && saveGuided({...next,restSeconds,restUntil:0})) {setActualReps(String(targetReps)); setActualWeight('0');}}}>Start guided sets</button>
         </> : <>
           <p className="text-sm">{currentGuided.sets.filter(s=>s.status==='completed').length} completed · {currentGuided.sets.filter(s=>s.status==='skipped').length} skipped · {currentGuided.sets.length} total</p>
-          {guidedRestUntil>guidedRestNow && <div className="rounded-lg border p-3"><p role="timer">Rest: {Math.ceil((guidedRestUntil-guidedRestNow)/1000)} seconds</p><button type="button" className="underline text-sm" onClick={()=>setGuidedRestUntil(0)}>End rest</button></div>}
-          {currentSet ? <form className="space-y-2" onSubmit={e=>{e.preventDefault(); const next=recordGuidedSet(currentGuided,currentSet.id,{status:'completed',actualReps:Number(actualReps),weight:Number(actualWeight)}); if(guidedRestUntil<=Date.now() && next!==currentGuided && saveGuided(next)) { const following=nextGuidedSet(next); if(following) {setActualReps(String(following.targetReps)); setActualWeight('0'); const now=Date.now(); setGuidedRestNow(now); setGuidedRestUntil(restSeconds>0?now+restSeconds*1000:0);} }}}>
+          {guidedRestUntil>guidedRestNow && <div className="rounded-lg border p-3"><p role="timer">Rest: {Math.ceil((guidedRestUntil-guidedRestNow)/1000)} seconds</p><button type="button" className="underline text-sm" onClick={()=>{if(currentGuided) saveGuided({...currentGuided,restUntil:0});}}>End rest</button></div>}
+          {currentSet ? <form className="space-y-2" onSubmit={e=>{e.preventDefault(); const next=recordGuidedSet(currentGuided,currentSet.id,{status:'completed',actualReps:Number(actualReps),weight:Number(actualWeight)}); if(guidedRestUntil<=Date.now() && next!==currentGuided) { const following=nextGuidedSet(next); const now=Date.now(); const seconds=currentGuided.restSeconds ?? 60; if(saveGuided({...next,restSeconds:seconds,restUntil:following && seconds>0 ? now+seconds*1000 : 0})) {setGuidedRestNow(now); if(following) {setActualReps(String(following.targetReps)); setActualWeight('0');}} }}}>
             <p className="font-medium">{EXERCISE_LIBRARY.find(e=>e.id===currentSet.exerciseId)?.name} · Target {currentSet.targetReps} reps</p>
             <div className="grid grid-cols-2 gap-2"><label className="text-sm">Actual reps<input required type="number" min={1} step={1} value={actualReps} onChange={e=>setActualReps(e.target.value)} className={preferenceInputClass}/></label><label className="text-sm">Weight ({goalSettings.weightUnit})<input required type="number" min={0} step="any" value={actualWeight} onChange={e=>setActualWeight(e.target.value)} className={preferenceInputClass}/></label></div>
-            <div className="flex flex-wrap gap-2"><button type="submit" disabled={modalOpen || guidedRestUntil>guidedRestNow} className="rounded-lg bg-[#A62435] px-3 py-2 text-white">Complete set</button><button type="button" disabled={modalOpen} className="rounded-lg border px-3 py-2" onClick={()=>saveGuided(recordGuidedSet(currentGuided,currentSet.id,{status:'skipped'}))}>Skip set</button></div>
+            <div className="flex flex-wrap gap-2"><button type="submit" disabled={modalOpen || guidedRestUntil>guidedRestNow} className="rounded-lg bg-[#A62435] px-3 py-2 text-white">Complete set</button><button type="button" disabled={modalOpen} className="rounded-lg border px-3 py-2" onClick={()=>{const next=recordGuidedSet(currentGuided,currentSet.id,{status:'skipped'}); if(saveGuided({...next,restUntil:0})) {setActualReps(String(nextGuidedSet(next)?.targetReps ?? 8));setActualWeight('0');}}}>Skip set</button></div>
           </form> : <p className="text-sm">All sets reviewed. Use Review and log to save completed exercises.</p>}
         </>}
       </section>}
