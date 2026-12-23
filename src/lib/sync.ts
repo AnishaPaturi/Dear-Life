@@ -1,6 +1,7 @@
 import { mergeSnapshots } from './mergeSnapshots';
 import {
   persistRecordMutation,
+  rebaseReviewedMutation,
   getCachedRecord,
   listQueuedMutations,
   markMutationFailed,
@@ -367,4 +368,21 @@ export async function inspectSyncConflicts(userId: string) {
       reason: mutation.lastError,
     };
   }));
+}
+
+/** Keep reviewed local changes; subsequent upload still uses conditional writes. */
+export async function keepReviewedLocal(userId: string, reviewed: Awaited<ReturnType<typeof inspectSyncConflicts>>[number]): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured) throw new Error('Cloud synchronization unavailable');
+  const { data, error } = await supabase.auth.getSession();
+  if (error || data.session?.user.id !== userId) throw new Error('Sign in again to resolve conflicts');
+  if (!reviewed.cloudExists) throw new Error('Missing cloud records require separate recovery.');
+  const active = flushes.get(userId);
+  if (active) await active;
+  const { data: remote, error: readError } = await supabase.from('journal_records').select('payload')
+    .eq('user_id', userId).eq('record_key', reviewed.recordKey).maybeSingle();
+  if (readError) throw readError;
+  if (!remote || JSON.stringify(remote.payload) !== JSON.stringify(reviewed.cloud)) throw new Error('Cloud version changed. Refresh comparison.');
+  const changed = await rebaseReviewedMutation(`${userId}::${reviewed.recordKey}`, reviewed.clientUpdatedAt, reviewed.cloud);
+  if (!changed) throw new Error('Local version changed. Refresh comparison.');
+  return flushOutbox(userId);
 }
