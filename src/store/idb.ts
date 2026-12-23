@@ -356,3 +356,23 @@ export async function archiveAndAcceptCloud(id: string, stamp: string, payload: 
     });
   } finally { db.close(); }
 }
+
+export interface ArchivedMutation extends OutboxMutation {
+  archivedAt: string;
+}
+
+/** Read recovery copies for one account without modifying pending edits. */
+export async function listRecoveryCopies(userId: string): Promise<ArchivedMutation[]> {
+  const db = await openDatabase();
+  try {
+    return await new Promise<ArchivedMutation[]>((resolve, reject) => {
+      const tx = db.transaction(RECOVERY_STORE, 'readonly');
+      const request = tx.objectStore(RECOVERY_STORE).getAll();
+      request.onsuccess = () => resolve((request.result as ArchivedMutation[])
+        .filter(record => record.userId === userId)
+        .sort((a,b) => b.archivedAt.localeCompare(a.archivedAt)));
+      request.onerror = () => reject(request.error);
+      tx.onabort = () => reject(tx.error ?? new Error('Recovery archive read aborted'));
+    });
+  } finally { db.close(); }
+}
