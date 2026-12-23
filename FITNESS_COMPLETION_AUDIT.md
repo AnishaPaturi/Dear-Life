@@ -25,3 +25,9 @@ Collect optional experience level, preferred activities, equipment, available da
 
 ## Next verification
 Audit existing weekly plan editor and defaults; validate plan data at the shared state boundary. Add regression tests. Review integration paths before adding a new broad feature cycle.
+
+## Follow-up audit: personalization and guided sessions
+- Personalization editor and optional shared preferences: partially implemented; CI 51363805391 passed, device and sync tests pending.
+- Rule-based weekly plan preview and explicit approval: partially implemented; CI 51366099378 passed. Not AI generation.
+- Equipment-aware focus labels: partially implemented; no individual exercise prescription or equipment inventory.
+- Guided exercise progression: missing. FitnessView creates manual exercise/set drafts, while active session stores ID and timing only. A guided player would need a persisted exercise sequence, current exercise/set, completion/skip state and recovery behavior. Do not conflate timer recovery with guided progression.
