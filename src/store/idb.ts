@@ -388,7 +388,19 @@ export async function acknowledgeUploadedMutation(mutation: OutboxMutation, payl
       const req = queue.get(mutation.id);
       req.onsuccess = () => {
         const current = req.result as OutboxMutation | undefined;
-        if (!current || current.clientUpdatedAt !== mutation.clientUpdatedAt) return;
+        if (!current) return;
+        if (current.clientUpdatedAt !== mutation.clientUpdatedAt) {
+          // A newer edit may have been based on a different device snapshot.
+          // Only advance its baseline when the uploaded snapshot is unchanged
+          // by the server-side merge; otherwise retain the original baseline.
+          if (mutation.action === 'upsert' && current.action === 'upsert' &&
+              current.clientUpdatedAt > mutation.clientUpdatedAt &&
+              JSON.stringify(current.basePayload) === JSON.stringify(mutation.basePayload) &&
+              JSON.stringify(payload) === JSON.stringify(mutation.payload)) {
+            queue.put({ ...current, basePayload: payload });
+          }
+          return;
+        }
         if (mutation.action === 'delete') records.delete(mutation.id);
         else records.put({
           id: mutation.id, userId: mutation.userId, recordKey: mutation.recordKey,
