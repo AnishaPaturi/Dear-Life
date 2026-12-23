@@ -37,13 +37,13 @@ export async function startAccountLinking(
   }
 
   try {
-    const res = await fetch(functionUrl('integration-link', 'start'), {
+    const res = await fetch(functionUrl('booklynn', 'v1/code'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ providerId, requestedPermissions }),
+      body: JSON.stringify({}),
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) {
@@ -55,7 +55,14 @@ export async function startAccountLinking(
     }
     return {
       ok: true,
-      data: json as unknown as IntegrationLinkStartResult,
+      data: {
+  providerId,
+  authorizationCode: String(json.code),
+  expiresAt: String(json.expires),
+  state: '',
+  deepLinkUrl: null,
+  availability: 'active',
+},
       message: 'Single-use authorization code issued.',
     };
   } catch {
@@ -65,6 +72,17 @@ export async function startAccountLinking(
       message:
         'The integration-link Edge Function is not deployed yet. Run the SQL migration and deploy supabase/functions to activate live linking.',
     };
+    if (
+      typeof json.code !== 'string' ||
+      !/^[a-f0-9]{20}$/.test(json.code) ||
+      typeof json.expires !== 'string'
+    ) {
+      return {
+        ok: false,
+        errorCode: 'INVALID_PAIRING_RESPONSE',
+        message: 'Server returned an invalid pairing code.',
+      };
+    }
   }
 }
 
