@@ -130,6 +130,7 @@ interface PlannerContextValue {
   deleteLifeCategory: (id: string) => void;
   saveLifeSnapshot: () => void;
   // Fitness
+  persistedWorkoutIds: ReadonlySet<string>;
   saveWorkout: (workout: Omit<WorkoutSession, 'id' | 'createdAt'> & { id?: string }, completionId?: string) => void;
   deleteWorkout: (workoutId: string) => void;
   addSteps: (delta: number, dateKey?: string) => void;
@@ -477,11 +478,16 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [accountScope, configured, user, pushToast]);
 
-  // Persist locally to account-scoped IndexedDB on every state update
+  const [persistedWorkouts, setPersistedWorkouts] = useState<{ scope: string; ids: ReadonlySet<string> }>({ scope: '', ids: new Set() });
+  const persistedWorkoutIds = useMemo(() => persistedWorkouts.scope === accountScope ? persistedWorkouts.ids : new Set<string>(), [persistedWorkouts, accountScope]);
+  // Confirm only committed local snapshots, not in-memory mutations.
   useEffect(() => {
     if (!ready) return;
-    // Begin the local write immediately so a quick reload does not cancel it.
-    void savePlannerState(state, accountScope);
+    let active = true;
+    void savePlannerState(state, accountScope).then(ok => {
+      if (active && ok) setPersistedWorkouts({ scope: accountScope, ids: new Set((state.workouts ?? []).map(w => w.id)) });
+    });
+    return () => { active = false; };
   }, [state, ready, accountScope]);
 
   // Debounced two-way Supabase cloud write when user mutates state
@@ -1868,6 +1874,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       addLifeCategory,
       deleteLifeCategory,
       saveLifeSnapshot,
+      persistedWorkoutIds,
       saveWorkout,
       deleteWorkout,
       addSteps,
@@ -1946,6 +1953,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       addLifeCategory,
       deleteLifeCategory,
       saveLifeSnapshot,
+      persistedWorkoutIds,
       saveWorkout,
       deleteWorkout,
       addSteps,
