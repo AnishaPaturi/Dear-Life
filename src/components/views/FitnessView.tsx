@@ -17,6 +17,7 @@ import {
   Wind,
   Zap,
 } from 'lucide-react';
+import { useAuth } from '../../store/AuthContext';
 import { usePlanner } from '../../store/PlannerContext';
 import {
   FitnessPlanDay,
@@ -292,6 +293,11 @@ interface DraftWorkoutState {
 }
 
 export const FitnessView: React.FC = () => {
+  const { accountScope } = useAuth();
+  return <FitnessAccountView key={accountScope} accountScope={accountScope} />;
+};
+
+const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }) => {
   const {
     state,
     saveWorkout,
@@ -507,7 +513,28 @@ export const FitnessView: React.FC = () => {
     }));
   };
 
-  const [activeWorkout, setActiveWorkout] = useState<{ startedAt: number | null; elapsedMs: number } | null>(null);
+  const activeKey = 'dearlife:active-workout:v1:' + accountScope;
+  type ActiveWorkout = { startedAt: number | null; elapsedMs: number };
+  const [storageError, setStorageError] = useState(false);
+  const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(() => {
+    try {
+      const raw = localStorage.getItem(activeKey);
+      if (!raw) return null;
+      const value = JSON.parse(raw);
+      if (value && Number.isFinite(value.elapsedMs) && value.elapsedMs >= 0 &&
+          (value.startedAt === null || (Number.isFinite(value.startedAt) && value.startedAt > 0))) return value;
+    } catch { /* Storage may be unavailable. */ }
+    return null;
+  });
+  useEffect(() => {
+    try {
+      if (activeWorkout) localStorage.setItem(activeKey, JSON.stringify(activeWorkout));
+      else localStorage.removeItem(activeKey);
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }, [activeKey, activeWorkout]);
   const [clock, setClock] = useState(Date.now);
   useEffect(() => {
     if (activeWorkout?.startedAt == null) return;
@@ -572,6 +599,7 @@ export const FitnessView: React.FC = () => {
 
       <section className="sheet-card space-y-3 p-4">
         <h2 className="font-display text-base font-semibold">Live workout</h2>
+        {storageError && <p role="alert" className="text-xs text-red-700">Unable to save the active timer on this device.</p>}
         {!activeWorkout ? <button type="button" className="rounded-xl bg-[#A62435] px-4 py-2 text-sm text-white" onClick={() => {
           const now = Date.now();
           setClock(now);
@@ -592,7 +620,7 @@ export const FitnessView: React.FC = () => {
             }}>Review and log</button>
             <button type="button" className="rounded-lg border px-3 py-2" onClick={() => { if (window.confirm('Discard this active workout timer?')) setActiveWorkout(null); }}>Discard</button>
           </div>
-          <p className="text-xs">Review and save your workout to add it to history. The timer is not saved when leaving Fitness.</p>
+          <p className="text-xs">Review and save your workout to add it to history. The timer is saved on this device.</p>
         </>}
       </section>
 
