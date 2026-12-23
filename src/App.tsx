@@ -99,16 +99,7 @@ const ViewSkeleton: React.FC = () => (
   </div>
 );
 
-const BrandMark: React.FC = () => (
-  <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0" aria-hidden="true">
-    <rect width="36" height="36" rx="9" fill="#9E1B24" />
-    <path d="M9.5 12.5c0-1.4 1.1-2.5 2.5-2.5h4.5c.9 0 1.5.6 1.5 1.4v14.5c-1.2-.9-2.8-1.3-4.5-1.3H12c-1.4 0-2.5-1.1-2.5-2.5v-9.6z" fill="#FDFBF9" />
-    <path d="M26.5 12.5c0-1.4-1.1-2.5-2.5-2.5h-4.5c-.9 0-1.5.6-1.5 1.4v14.5c1.2-.9 2.8-1.3 4.5-1.3H24c1.4 0 2.5-1.1 2.5-2.5v-9.6z" fill="#F3D8D6" />
-    <path d="M18 11.4c0-2 1.7-3.6 3.7-3.6-.1 2.1-1.7 3.8-3.7 3.6z" fill="#FDFBF9" />
-    <path d="M18 11.4c0-2-1.7-3.6-3.7-3.6.1 2.1 1.7 3.8 3.7 3.6z" fill="#DFB8BA" />
-    <path d="M18 11.2v14.6" stroke="#9E1B24" strokeWidth="1.2" strokeLinecap="round" />
-  </svg>
-);
+const BrandMark: React.FC = () => (<img src="/logo.png" className="h-8 w-8 shrink-0 object-contain" alt="" aria-hidden="true" />);
 
 const AppShell: React.FC = () => {
   const { user, configured, signOut } = useAuth();
