@@ -1,3 +1,4 @@
+import { inspectSyncConflicts } from './lib/sync';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BookHeart,
@@ -125,6 +126,20 @@ const AppShell: React.FC = () => {
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickKind, setQuickKind] = useState<'task' | 'habit'>('task');
   const [quickText, setQuickText] = useState('');
+  const [conflictOpen, setConflictOpen] = useState(false);
+  const [conflictBusy, setConflictBusy] = useState(false);
+  const [conflictError, setConflictError] = useState('');
+  const [conflicts, setConflicts] = useState<Awaited<ReturnType<typeof inspectSyncConflicts>>>([]);
+  const reviewConflicts = async () => {
+    if (!user) return;
+    setConflictOpen(true);
+    setConflictBusy(true);
+    setConflictError('');
+    setConflicts([]);
+    try { setConflicts(await inspectSyncConflicts(user.id)); }
+    catch (error) { setConflictError(error instanceof Error ? error.message : 'Unable to inspect conflicts'); }
+    finally { setConflictBusy(false); }
+  };
 
   const isNight = state.settings.theme === 'night';
 
@@ -454,6 +469,27 @@ const AppShell: React.FC = () => {
         </form>
       </Modal>
 
+      <Modal open={conflictOpen} onClose={() => setConflictOpen(false)} title="Review synchronization conflicts">
+        <div className="space-y-3 text-sm">
+          <p>Review both versions before making changes. This screen does not overwrite or delete records.</p>
+          {conflictBusy && <p role="status">Loading versions…</p>}
+          {conflictError && <p role="alert">{conflictError}</p>}
+          {!conflictBusy && !conflictError && conflicts.length === 0 && <p>No recorded conflicts found.</p>}
+          {conflicts.map(c => (
+            <section key={c.recordKey} className="min-w-0 space-y-2 rounded-xl border p-3">
+              <h3 className="break-all font-semibold">{c.recordKey}</h3>
+              <p>{c.reason}</p>
+              {c.conflictingPaths.length > 0 && <p className="break-all">Conflicting fields: {c.conflictingPaths.join(', ')}</p>}
+              <div className="grid min-w-0 gap-2 md:grid-cols-2">
+                <div className="min-w-0"><h4 className="font-semibold">Local version</h4><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded border p-2 text-xs">{c.action === 'delete' ? 'Pending deletion' : JSON.stringify(c.local, null, 2)}</pre></div>
+                <div className="min-w-0"><h4 className="font-semibold">Cloud version</h4><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded border p-2 text-xs">{c.cloudExists ? JSON.stringify(c.cloud, null, 2) : 'Record absent'}</pre></div>
+              </div>
+            </section>
+          ))}
+          <button type="button" disabled={conflictBusy} onClick={() => void reviewConflicts()} className="rounded-lg border px-3 py-2">Refresh comparison</button>
+        </div>
+      </Modal>
+
       {/* Conflict notice: never discard queued edits from the UI. */}
       {isOnline && syncSnapshot.status === 'error' && syncSnapshot.lastError?.startsWith('Sync conflict:') && (
         <div role="alert" className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-sm rounded-xl border border-[#DFB8BA] bg-[#3A1518] p-4 text-white shadow-lg lg:bottom-5 lg:left-64 lg:right-auto">
@@ -461,6 +497,7 @@ const AppShell: React.FC = () => {
           <p className="mt-1 text-xs">Your pending changes are saved on this device. Avoid signing out or clearing app data until the conflict is resolved.</p>
           <p className="mt-2 text-xs">{syncSnapshot.lastError}</p>
           <button type="button" onClick={() => void syncNow()} className="mt-3 rounded-lg border border-white/60 px-3 py-2 text-xs font-semibold">Retry synchronization</button>
+          <button type="button" onClick={() => void reviewConflicts()} className="ml-2 mt-3 rounded-lg border border-white/60 px-3 py-2 text-xs font-semibold">Review versions</button>
         </div>
       )}
 
