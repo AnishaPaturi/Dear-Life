@@ -1,3 +1,4 @@
+import { suggestWeeklyPlan } from '../../lib/fitnessPlan';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bike,
@@ -323,6 +324,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
     distanceUnit: 'km' as const,
   };
 
+  const [suggestedPlan, setSuggestedPlan] = useState<FitnessPlanDay[]>([]);
   const [preferenceDraft, setPreferenceDraft] = useState<FitnessPreferences | null>(null);
   const savedPreferences = state.fitnessSettings?.preferences;
   const preferenceInputClass = 'mt-1 w-full rounded-lg border border-[#E3D5D7] bg-transparent px-3 py-2 text-sm';
@@ -647,6 +649,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
         {preferenceDraft ? <form className="space-y-4" onSubmit={e => {
           e.preventDefault();
           updateFitnessSettings({ preferences: preferenceDraft });
+          setSuggestedPlan([]);
           setPreferenceDraft(null);
         }}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -667,6 +670,18 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
           <div className="flex flex-wrap gap-2"><button type="submit" className="rounded-lg bg-[#A62435] px-4 py-2 text-sm text-white">Save preferences</button><button type="button" className="rounded-lg border px-4 py-2 text-sm" onClick={()=>setPreferenceDraft(null)}>Cancel</button></div>
         </form> : savedPreferences ? <p className="text-sm capitalize">{savedPreferences.experience} · {savedPreferences.sessionMinutes} min · {savedPreferences.trainingDays.length} available days</p> : <p className="text-sm">No preferences set yet. Manual workouts remain available.</p>}
       </section>
+
+      {savedPreferences && <section className="sheet-card space-y-3 p-4">
+        <h2 className="font-display text-base font-semibold">Suggested weekly plan</h2>
+        <p className="text-xs">General activity suggestions, not a medical or individualized exercise prescription. Choose activities you can safely access.</p>
+        <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>setSuggestedPlan(suggestWeeklyPlan(savedPreferences))}>Preview suggested plan</button>
+        {suggestedPlan.length > 0 && <>
+          <div className="space-y-2">{suggestedPlan.map(day=><div key={day.dayIndex} className="flex flex-wrap justify-between gap-2 border-b py-2 text-sm"><span>{day.label}</span><span className="capitalize">{day.focus} · {day.targetMinutes} min</span></div>)}</div>
+          <p className="text-xs">Preview only. Your existing schedule has not changed. You can manually copy suggestions using the schedule editor.</p>
+          <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>setSuggestedPlan([])}>Dismiss preview</button>
+        </>}
+        {(!savedPreferences.activities.length || !savedPreferences.trainingDays.length || (savedPreferences.experience === 'beginner' && savedPreferences.activities.every(t=>t==='hiit'))) && <p className="text-xs">Choose available days and suitable activities in preferences first.</p>}
+      </section>}
 
       {/* OVERVIEW */}
       {section === 'overview' && (
