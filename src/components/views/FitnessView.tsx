@@ -22,6 +22,7 @@ import { useAuth } from '../../store/AuthContext';
 import { usePlanner } from '../../store/PlannerContext';
 import {
   FitnessPlanDay,
+  FitnessPreferences,
   WorkoutExercise,
   WorkoutSession,
   WorkoutType,
@@ -321,6 +322,13 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
     weightUnit: 'kg' as const,
     distanceUnit: 'km' as const,
   };
+
+  const [preferenceDraft, setPreferenceDraft] = useState<FitnessPreferences | null>(null);
+  const savedPreferences = state.fitnessSettings?.preferences;
+  const preferenceInputClass = 'mt-1 w-full rounded-lg border border-[#E3D5D7] bg-transparent px-3 py-2 text-sm';
+  const editPreferences = () => setPreferenceDraft(savedPreferences ? {
+    ...savedPreferences, activities: [...savedPreferences.activities], trainingDays: [...savedPreferences.trainingDays],
+  } : { experience: 'beginner', equipment: 'none', activities: [], trainingDays: [], sessionMinutes: 30 });
 
   const [section, setSection] = useState<'overview' | 'workouts' | 'schedule'>('overview');
   const [groupFilter, setGroupFilter] = useState<'all' | 'strength' | 'cardio' | 'mindful'>('all');
@@ -628,6 +636,36 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
           </div>
           <p className="text-xs">Review and save your workout to add it to history. The timer is saved on this device.</p>
         </>}
+      </section>
+
+      <section className="sheet-card space-y-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h2 className="font-display text-base font-semibold">Fitness preferences</h2>
+          <p className="text-xs">Personalize future workout suggestions without changing your existing plan.</p></div>
+          {!preferenceDraft && <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={editPreferences}>{savedPreferences ? 'Edit preferences' : 'Set up preferences'}</button>}
+        </div>
+        {preferenceDraft ? <form className="space-y-4" onSubmit={e => {
+          e.preventDefault();
+          updateFitnessSettings({ preferences: preferenceDraft });
+          setPreferenceDraft(null);
+        }}>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="text-sm">Experience<select className={preferenceInputClass} value={preferenceDraft.experience} onChange={e => setPreferenceDraft({...preferenceDraft, experience: e.target.value as FitnessPreferences['experience']})}>
+              <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
+            </select></label>
+            <label className="text-sm">Equipment<select className={preferenceInputClass} value={preferenceDraft.equipment} onChange={e => setPreferenceDraft({...preferenceDraft, equipment: e.target.value as FitnessPreferences['equipment']})}>
+              <option value="none">None</option><option value="basic">Basic equipment</option><option value="gym">Gym</option>
+            </select></label>
+            <label className="text-sm">Preferred session minutes<input required type="number" min={5} max={180} className={preferenceInputClass} value={preferenceDraft.sessionMinutes || ''} onChange={e => setPreferenceDraft({...preferenceDraft, sessionMinutes: Number(e.target.value)})}/></label>
+          </div>
+          <fieldset><legend className="mb-2 text-sm font-medium">Preferred activities</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {(Object.keys(WORKOUT_META) as WorkoutType[]).map(type => <label key={type} className="flex items-center gap-2 rounded-lg border p-2 text-sm"><input type="checkbox" checked={preferenceDraft.activities.includes(type)} onChange={e => setPreferenceDraft({...preferenceDraft, activities: e.target.checked ? [...preferenceDraft.activities,type] : preferenceDraft.activities.filter(t=>t!==type)})}/>{WORKOUT_META[type].label}</label>)}
+          </div></fieldset>
+          <fieldset><legend className="mb-2 text-sm font-medium">Available training days</legend><div className="flex flex-wrap gap-2">
+            {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day,i) => <label key={day} className="flex items-center gap-2 rounded-lg border p-2 text-sm"><input type="checkbox" checked={preferenceDraft.trainingDays.includes(i)} onChange={e => setPreferenceDraft({...preferenceDraft, trainingDays: e.target.checked ? [...preferenceDraft.trainingDays,i] : preferenceDraft.trainingDays.filter(d=>d!==i)})}/>{day}</label>)}
+          </div></fieldset>
+          <div className="flex flex-wrap gap-2"><button type="submit" className="rounded-lg bg-[#A62435] px-4 py-2 text-sm text-white">Save preferences</button><button type="button" className="rounded-lg border px-4 py-2 text-sm" onClick={()=>setPreferenceDraft(null)}>Cancel</button></div>
+        </form> : savedPreferences ? <p className="text-sm capitalize">{savedPreferences.experience} · {savedPreferences.sessionMinutes} min · {savedPreferences.trainingDays.length} available days</p> : <p className="text-sm">No preferences set yet. Manual workouts remain available.</p>}
       </section>
 
       {/* OVERVIEW */}
