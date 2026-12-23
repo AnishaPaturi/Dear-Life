@@ -53,25 +53,6 @@ export async function startAccountLinking(
         message: String(json.message ?? 'Could not start linking authorization.'),
       };
     }
-    return {
-      ok: true,
-      data: {
-  providerId,
-  authorizationCode: String(json.code),
-  expiresAt: String(json.expires),
-  state: '',
-  deepLinkUrl: null,
-  availability: 'active',
-},
-      message: 'Single-use authorization code issued.',
-    };
-  } catch {
-    return {
-      ok: false,
-      errorCode: 'EDGE_FUNCTION_UNREACHABLE',
-      message:
-        'The integration-link Edge Function is not deployed yet. Run the SQL migration and deploy supabase/functions to activate live linking.',
-    };
     if (
       typeof json.code !== 'string' ||
       !/^[a-f0-9]{20}$/.test(json.code) ||
@@ -83,6 +64,26 @@ export async function startAccountLinking(
         message: 'Server returned an invalid pairing code.',
       };
     }
+    return {
+      ok: true,
+      data: {
+        providerId,
+        authorizationCode: json.code,
+        expiresAt: json.expires,
+        state: '',
+        deepLinkUrl: null,
+        availability: 'active',
+      },
+      message: 'Single-use authorization code issued.',
+    };
+  } catch {
+    return {
+      ok: false,
+      errorCode: 'EDGE_FUNCTION_UNREACHABLE',
+      message:
+        'The integration-link Edge Function is not deployed yet. Run the SQL migration and deploy supabase/functions to activate live linking.',
+    };
+
   }
 }
 
@@ -125,13 +126,13 @@ export async function requestRemoteSync(
     return { ok: false, errorCode: 'LOCAL_ONLY', message: 'Booklynn backend integration is pending.' };
   }
   try {
-    const res = await fetch(functionUrl('integration-connections', 'sync-request'), {
+    const res = await fetch(functionUrl('booklynn', 'v1/sync'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ providerId }),
+      body: JSON.stringify({}),
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) {
@@ -175,5 +176,29 @@ export async function disconnectRemoteProvider(
     return { ok: true, data: { disconnected: true }, message: 'Disconnected.' };
   } catch {
     return { ok: false, errorCode: 'EDGE_FUNCTION_UNREACHABLE', message: 'Updated locally; deploy Edge Functions to sync revocation.' };
+  }
+}
+
+export interface BooklynnSnapshot {
+  link: { id: string; account: string; linked: string; synced: string | null; finished: boolean } | null;
+  records: { account: string; kind: string; rid: string; occurred: string; data: Record<string, unknown> }[];
+  counts: Record<string, number> | null;
+  log: { state: string; reason: string | null; updated: string }[] | null;
+}
+export async function fetchBooklynnSnapshot(): Promise<EdgeCallResult<BooklynnSnapshot>> {
+  try {
+    const token = await getAccessToken();
+    if (!token || !supabaseUrl) return { ok: false, message: 'Sign in to check Booklynn connection.' };
+    const res = await fetch(functionUrl('booklynn', 'v1/snapshot'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error || !Array.isArray(json.records) || !('link' in json))
+      return { ok: false, message: String(json.error ?? 'Could not retrieve Booklynn connection.') };
+    return { ok: true, data: json as BooklynnSnapshot, message: 'Connection retrieved.' };
+  } catch {
+    return { ok: false, message: 'Could not retrieve Booklynn connection.' };
   }
 }
