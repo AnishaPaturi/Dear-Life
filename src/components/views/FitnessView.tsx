@@ -17,6 +17,7 @@ import {
   Wind,
   Zap,
 } from 'lucide-react';
+import { restoreActiveWorkout, workoutElapsed, toggleWorkout, workoutCommitted, type ActiveWorkout } from '../../lib/fitnessSession';
 import { useAuth } from '../../store/AuthContext';
 import { usePlanner } from '../../store/PlannerContext';
 import {
@@ -519,15 +520,10 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   };
 
   const activeKey = 'dearlife:active-workout:v1:' + accountScope;
-  type ActiveWorkout = { id: string; startedAt: number | null; elapsedMs: number };
   const [storageError, setStorageError] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(() => {
     try {
-      const raw = localStorage.getItem(activeKey);
-      if (!raw) return null;
-      const value = JSON.parse(raw);
-      if (value && Number.isFinite(value.elapsedMs) && value.elapsedMs >= 0 &&
-          (value.startedAt === null || (Number.isFinite(value.startedAt) && value.startedAt > 0))) return { ...value, id: typeof value.id === 'string' && value.id ? value.id : uid('wo') };
+      return restoreActiveWorkout(localStorage.getItem(activeKey), () => uid('wo'));
     } catch { /* Storage may be unavailable. */ }
     return null;
   });
@@ -541,7 +537,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
     }
   }, [activeKey, activeWorkout]);
   useEffect(() => {
-    if (activeWorkout && persistedWorkoutIds.has(activeWorkout.id)) {
+    if (activeWorkout && workoutCommitted(activeWorkout, persistedWorkoutIds)) {
       setActiveWorkout(null);
     }
   }, [activeWorkout, persistedWorkoutIds]);
@@ -557,7 +553,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       document.removeEventListener('visibilitychange', tick);
     };
   }, [activeWorkout?.startedAt]);
-  const activeElapsed = activeWorkout ? activeWorkout.elapsedMs + (activeWorkout.startedAt === null ? 0 : Math.max(0, clock - activeWorkout.startedAt)) : 0;
+  const activeElapsed = activeWorkout ? workoutElapsed(activeWorkout, clock) : 0;
 
   const selectedDayWorkouts = workouts.filter((w) => w.date === selectedChartDay);
   const selectedDayMinutes = selectedDayWorkouts.reduce((s, w) => s + w.durationMinutes, 0);
@@ -620,10 +616,10 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
             <button type="button" className="rounded-lg border px-3 py-2" onClick={() => {
               const now = Date.now();
               setClock(now);
-              setActiveWorkout(prev => prev ? prev.startedAt === null ? { ...prev, startedAt: now } : { ...prev, startedAt: null, elapsedMs: prev.elapsedMs + Math.max(0, now - prev.startedAt) } : null);
+              setActiveWorkout(prev => prev ? toggleWorkout(prev, now) : null);
             }}>{activeWorkout.startedAt === null ? 'Resume' : 'Pause'}</button>
             <button type="button" disabled={modalOpen} className="rounded-lg border px-3 py-2" onClick={() => {
-              const elapsed = activeWorkout.elapsedMs + (activeWorkout.startedAt === null ? 0 : Math.max(0, Date.now() - activeWorkout.startedAt));
+              const elapsed = workoutElapsed(activeWorkout, Date.now());
               setActiveWorkout({ ...activeWorkout, startedAt: null, elapsedMs: elapsed });
               openNewWorkout({ type: 'strength', minutes: Math.max(1, Math.round(elapsed / 60000)) });
               reviewingLiveWorkout.current = true;
