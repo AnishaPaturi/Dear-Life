@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { availableExercises, createGuidedSession, nextGuidedSet, recordGuidedSet } from '../src/lib/guidedWorkout';
+import { availableExercises, createGuidedSession, nextGuidedSet, recordGuidedSet, restoreGuidedSession, loadGuidedSession, persistGuidedSession } from '../src/lib/guidedWorkout';
 const create = () => createGuidedSession('workout-1', [{exerciseId:'wall-pushup',targetReps:8},{exerciseId:'chair-squat',targetReps:8}])!;
 test('equipment-free library excludes equipment exercises', () => assert.ok(availableExercises('none').every(e=>e.equipment==='none')));
 test('invalid exercise or target is rejected', () => {
@@ -25,4 +25,27 @@ test('invalid actual reps or weight cannot advance session', () => {
   const s=create();
   assert.equal(recordGuidedSet(s,s.sets[0].id,{status:'completed',actualReps:0,weight:0}),s);
   assert.equal(recordGuidedSet(s,s.sets[0].id,{status:'completed',actualReps:8,weight:NaN}),s);
+});
+
+test('restored session retains completed and pending sets', () => {
+  const s=create(); const next=recordGuidedSet(s,s.sets[0].id,{status:'completed',actualReps:7,weight:0});
+  assert.deepEqual(restoreGuidedSession(JSON.stringify(next),s.workoutId),next);
+  assert.equal(restoreGuidedSession(JSON.stringify(next),'other-workout'),null);
+});
+test('invalid or out-of-order stored progress is rejected', () => {
+  const s=create();
+  assert.equal(restoreGuidedSession('{',s.workoutId),null);
+  const bad={...s,sets:[s.sets[0],{...s.sets[1],status:'skipped'}]};
+  assert.equal(restoreGuidedSession(JSON.stringify(bad),s.workoutId),null);
+});
+test('storage isolates accounts and removes only selected account session', () => {
+  const data=new Map<string,string>();
+  const storage={getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v);},removeItem:(k:string)=>{data.delete(k);}};
+  const s=create();
+  persistGuidedSession(storage,'account-a',s);
+  assert.equal(loadGuidedSession(storage,'account-b',s.workoutId),null);
+  persistGuidedSession(storage,'account-b',s);
+  persistGuidedSession(storage,'account-a',null);
+  assert.equal(loadGuidedSession(storage,'account-a',s.workoutId),null);
+  assert.deepEqual(loadGuidedSession(storage,'account-b',s.workoutId),s);
 });
