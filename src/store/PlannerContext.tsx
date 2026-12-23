@@ -1432,12 +1432,21 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
             const n = Number.isFinite(value) ? value! : Number.isFinite(existing) ? existing! : fallback;
             return Math.min(max, Math.max(min, Math.round(n)));
           };
+          const p = partial.preferences;
+          const preferences = p && ['beginner', 'intermediate', 'advanced'].includes(p.experience) && ['none', 'basic', 'gym'].includes(p.equipment) && Array.isArray(p.activities) && Array.isArray(p.trainingDays) && Number.isFinite(p.sessionMinutes) ? {
+            experience: p.experience,
+            equipment: p.equipment,
+            activities: [...new Set(p.activities.filter(t => ['strength','run','walk','yoga','cycling','hiit','stretch','swim'].includes(t)))],
+            trainingDays: [...new Set(p.trainingDays.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a,b) => a-b),
+            sessionMinutes: Math.max(5, Math.min(180, Math.round(p.sessionMinutes))),
+          } : current?.preferences;
           const weightUnit = partial.weightUnit ?? current?.weightUnit;
           const distanceUnit = partial.distanceUnit ?? current?.distanceUnit;
           return {
             ...prev,
             fitnessSettings: {
               ...current,
+              preferences,
               dailyActiveMinutesGoal: goal(partial.dailyActiveMinutesGoal, current?.dailyActiveMinutesGoal, 45, 10, 1440),
               dailyStepsGoal: goal(partial.dailyStepsGoal, current?.dailyStepsGoal, 8000, 1000, Number.MAX_SAFE_INTEGER),
               weeklyWorkoutsGoal: goal(partial.weeklyWorkoutsGoal, current?.weeklyWorkoutsGoal, 5, 1, 14),
