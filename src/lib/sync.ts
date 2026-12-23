@@ -1,3 +1,4 @@
+import { mergeSnapshots } from './mergeSnapshots';
 import {
   persistRecordMutation,
   getCachedRecord,
@@ -144,40 +145,39 @@ export async function flushOutbox(userId: string): Promise<boolean> {
 
     for (const mut of mutations) {
       try {
-        if (mut.action === 'delete') {
-          const { error } = await supabase!
-            .from('journal_records')
-            .delete()
-            .eq('user_id', userId)
-            .eq('record_key', mut.recordKey);
-          if (error) throw error;
-        } else {
-          // Upsert with client_updated_at when migration columns exist; fallback gracefully
-          const baseRow = {
-            user_id: userId,
-            record_key: mut.recordKey,
-            payload: mut.payload,
-          };
-          let upsertRes = await supabase!
-            .from('journal_records')
-            .upsert({ ...baseRow, client_updated_at: mut.clientUpdatedAt }, { onConflict: 'user_id,record_key' });
-
-          if (upsertRes.error && upsertRes.error.message.includes('client_updated_at')) {
-            // Backward compatibility with unmodified original journal.sql table
-            upsertRes = await supabase!
-              .from('journal_records')
-              .upsert(baseRow, { onConflict: 'user_id,record_key' });
+        const { data: remote, error: readError } = await supabase!
+          .from('journal_records').select('payload')
+          .eq('user_id', userId).eq('record_key', mut.recordKey).maybeSingle();
+        if (readError) throw readError;
+        let payload = mut.payload;
+        if (remote) {
+          if (mut.basePayload === undefined) {
+            // Legacy or unknown base: only accept an already identical upload.
+            if (mut.action === 'delete' || JSON.stringify(remote.payload) !== JSON.stringify(payload)) {
+              throw new Error('Sync conflict: original cloud version unavailable; local changes retained.');
+            }
+          } else if (mut.action === 'delete') {
+            const check = mergeSnapshots(mut.basePayload, null, remote.payload);
+            if (check.conflicts.length || check.value !== null) throw new Error('Sync conflict: record changed before deletion.');
+          } else {
+            const merged = mergeSnapshots(mut.basePayload, payload, remote.payload);
+            if (merged.conflicts.length) throw new Error('Sync conflict: concurrent edits; local changes retained.');
+            payload = merged.value;
           }
-
-          if (upsertRes.error) throw upsertRes.error;
-
-          if ((await listQueuedMutations(userId)).some(m => m.id === mut.id && m.clientUpdatedAt === mut.clientUpdatedAt)) await putCachedRecord({
-            id: mut.id,
-            userId,
-            recordKey: mut.recordKey,
-            payload: mut.payload,
-            clientUpdatedAt: mut.clientUpdatedAt,
-            syncedAt: new Date().toISOString(),
+        } else if (mut.basePayload !== undefined && mut.action !== 'delete') {
+          throw new Error('Sync conflict: cloud record missing; local changes retained.');
+        }
+        const { data: written, error: writeError } = await supabase!.rpc('dearlife_compare_write', {
+          p_key: mut.recordKey, p_exists: !!remote, p_expected: remote?.payload ?? null,
+          p_payload: mut.action === 'delete' ? null : payload,
+          p_stamp: mut.clientUpdatedAt, p_delete: mut.action === 'delete',
+        });
+        if (writeError) throw writeError;
+        if (written !== true) throw new Error('Sync conflict: cloud changed during upload; retry required.');
+        if (mut.action !== 'delete' && (await listQueuedMutations(userId)).some(m => m.id === mut.id && m.clientUpdatedAt === mut.clientUpdatedAt)) {
+          await putCachedRecord({
+            id: mut.id, userId, recordKey: mut.recordKey, payload,
+            clientUpdatedAt: mut.clientUpdatedAt, syncedAt: new Date().toISOString(),
           });
         }
 
