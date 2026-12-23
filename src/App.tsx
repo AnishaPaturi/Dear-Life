@@ -19,6 +19,7 @@ import {
   Settings,
   Sun,
   Timer,
+  UserRound,
   Utensils,
   Wallet,
   WifiOff,
@@ -119,6 +120,7 @@ const AppShell: React.FC = () => {
   const [view, setView] = useState<NavView>('today');
   const [growthTab, setGrowthTab] = useState<GrowthTab>('bookshelf');
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
+  const [profileOpen, setProfileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickKind, setQuickKind] = useState<'task' | 'habit'>('task');
@@ -142,6 +144,7 @@ const AppShell: React.FC = () => {
     if (next === 'settings') {
       setSettingsTab((subTab as SettingsTab) || 'general');
     }
+    setProfileOpen(false);
     setView(next);
     setMoreOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -257,6 +260,7 @@ const AppShell: React.FC = () => {
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[240px]">
         {/* Mobile Top Bar (compact 52px + safe area) */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#EED8D9] bg-white/95 px-4 py-2.5 backdrop-blur-md pt-safe lg:hidden">
+          <button type="button" onClick={() => setMoreOpen(true)} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center"><Menu className="h-5 w-5" /></button>
           <button
             type="button"
             onClick={() => navigate('today')}
@@ -274,7 +278,6 @@ const AppShell: React.FC = () => {
             >
               {isNight ? <Sun className="h-4 w-4 text-[#E6C47F]" /> : <Moon className="h-4 w-4 text-[#7A1219]" />}
             </button>
-            <PWAInstallButton compact />
             <button
               type="button"
               onClick={() => setQuickOpen(true)}
@@ -344,7 +347,7 @@ const AppShell: React.FC = () => {
         </header>
 
         {/* Viewport */}
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
+        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
           {!ready ? (
             <ViewSkeleton />
           ) : (
@@ -378,75 +381,28 @@ const AppShell: React.FC = () => {
         </main>
       </div>
 
-      {/* Mobile Bottom Tab Bar (5 tabs, safe-area aware) */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden"
-        aria-label="Mobile navigation"
-      >
-        {(
-          [
-            { id: 'today', label: 'Today', icon: Home },
-            { id: 'planner', label: 'Planner', icon: CalendarDays },
-            { id: 'habits', label: 'Habits', icon: Flower2 },
-            { id: 'journal', label: 'Journal', icon: BookHeart },
-          ] as const
-        ).map(({ id, label, icon: Icon }) => {
-          const active = view === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => navigate(id)}
-              className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
-                active ? 'text-[#9E1B24]' : 'text-[#8C6A6D]'
-              }`}
-              aria-current={active ? 'page' : undefined}
-            >
-              <Icon className="h-[20px] w-[20px]" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
-            ['wellness', 'fitness', 'focus', 'growth', 'finance', 'chapters', 'settings'].includes(view) ? 'text-[#9E1B24]' : 'text-[#8C6A6D]'
-          }`}
-          aria-label="More views"
-        >
-          <Menu className="h-[20px] w-[20px]" />
-          <span>More</span>
-        </button>
+      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden" aria-label="Mobile navigation">
+        <button type="button" onClick={() => setProfileOpen(true)} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
+        {([{ id: 'today', label: 'Home', icon: Home }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }, { id: 'settings', label: 'Settings', icon: Settings }] as const).map(({id,label,icon: Icon}) => (
+          <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === id ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
+        ))}
       </nav>
-
-      {/* Mobile More Drawer */}
+      <Modal open={profileOpen} onClose={() => setProfileOpen(false)} title="Profile">
+        <div className="space-y-4">
+          <p className="break-all text-sm">{user?.email ?? 'Local profile'}</p>
+          <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => navigate('settings')}>Edit profile and daily targets</button>
+          {configured && user && <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => void signOut()}>Sign out</button>}
+        </div>
+      </Modal>
       <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="Explore Dear, Life">
-        <div className="grid grid-cols-2 gap-2.5">
-          {([
-            { id: 'wellness', label: 'Wellness', desc: 'Water, sleep & mood', icon: Droplets },
-            { id: 'fitness', label: 'Fitness', desc: 'Workouts, steps & plan', icon: Dumbbell },
-            { id: 'focus', label: 'Focus Grove', desc: 'Timer & growing tree', icon: Timer },
-            { id: 'growth', label: 'Growth', desc: 'Books, goals & vision', icon: Compass },
-            { id: 'finance', label: 'Finance', desc: 'Budgets & spending', icon: Wallet },
-            { id: 'chapters', label: 'Chapters', desc: 'Classic trackers', icon: BookOpen },
-            { id: 'settings', label: 'Settings', desc: 'Account, sync & app', icon: Settings },
-          ] as const).map(({ id, label, desc, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => navigate(id)}
-              className={`flex flex-col items-start gap-1 rounded-xl border p-4 text-left ${
-                view === id
-                  ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]'
-                  : 'border-[#EED8D9] bg-white text-[#3A1518]'
-              }`}
-            >
-              <Icon className="h-5 w-5" />
-              <span className="mt-1 text-sm font-semibold">{label}</span>
-              <span className="text-[11px] text-[#8C6A6D]">{desc}</span>
-            </button>
+        <div className="max-h-[60dvh] space-y-1 overflow-y-auto">
+          <button type="button" onClick={() => {setMoreOpen(false); setProfileOpen(true);}} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><UserRound className="h-5 w-5"/><span>Profile</span></button>
+          {NAV_ITEMS.map(({id,label,icon: Icon}) => (
+            <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${view === id ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]' : 'border-[#EED8D9]'}`}><Icon className="h-5 w-5"/><span>{id === 'today' ? 'Home' : label}</span></button>
           ))}
+          <button type="button" onClick={() => navigate('settings','connected_apps')} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Link2 className="h-5 w-5"/>Connected Apps</button>
+          <button type="button" onClick={() => configured ? void syncNow() : navigate('settings')} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Cloud className="h-5 w-5"/>{syncLabel}</button>
+          <PWAInstallButton compact />
         </div>
       </Modal>
 
