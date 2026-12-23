@@ -380,6 +380,56 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [accountScope, configured, user, pushToast]);
 
+  // Recover missed realtime updates after backgrounding or reconnecting.
+  const refreshCloudState = useCallback(async (isActive: () => boolean = () => true): Promise<boolean> => {
+    if (!configured || !user || !navigator.onLine || !isActive() || dirtyRef.current) return false;
+    const before = stateRef.current;
+    if ((await listQueuedMutations(accountScope)).some(m => m.recordKey === REDESIGN_RECORD_KEY)) return false;
+    const pulled = await pullRecord<PlannerState>(accountScope, REDESIGN_RECORD_KEY);
+    if (!isActive() || dirtyRef.current || stateRef.current !== before) return false;
+    if ((await listQueuedMutations(accountScope)).some(m => m.recordKey === REDESIGN_RECORD_KEY)) return false;
+    if (!isActive() || dirtyRef.current || stateRef.current !== before) return false;
+    if (pulled.error) return false;
+    if (pulled.fromCloud && pulled.payload && Array.isArray(pulled.payload.habits) && pulled.payload.settings) {
+      const merged = mergeWithStarter(pulled.payload);
+      if (JSON.stringify(merged) !== JSON.stringify(before)) {
+        skipNextCloudSyncRef.current = true;
+        setState(merged);
+        await savePlannerState(merged, accountScope);
+      }
+    }
+    return true;
+  }, [configured, user, accountScope]);
+
+  useEffect(() => {
+    if (!ready || !configured || !user) return;
+    let active = true;
+    let running = false;
+    const refresh = async () => {
+      if (!active || running || document.visibilityState === 'hidden' || !navigator.onLine || dirtyRef.current) return;
+      running = true;
+      try {
+        if (await flushOutbox(accountScope)) await refreshCloudState(() => active);
+      } catch {
+        // Preserve local data; retry on next foreground or reconnect.
+      } finally {
+        running = false;
+      }
+    };
+    const trigger = () => { void refresh(); };
+    document.addEventListener('visibilitychange', trigger);
+    window.addEventListener('focus', trigger);
+    window.addEventListener('online', trigger);
+    const interval = window.setInterval(trigger, 30000);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', trigger);
+      window.removeEventListener('focus', trigger);
+      window.removeEventListener('online', trigger);
+      window.clearInterval(interval);
+    };
+  }, [ready, configured, user, accountScope, refreshCloudState]);
+
   // Real-time cross-device updates from Supabase Realtime
   useEffect(() => {
     if (!configured || !user) return;
@@ -1717,12 +1767,17 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (ok) {
       const keys = await listRemoteRecordKeys(user.id);
       setRemoteRecordCount(keys.length);
+      const refreshed = await refreshCloudState();
+      if (!refreshed) {
+        pushToast({ message: 'Uploads complete; cloud refresh deferred or unavailable.' });
+        return false;
+      }
       pushToast({ message: 'Synced with your Dear, Life cloud account.', tone: 'success' });
     } else {
       pushToast({ message: 'Sync could not complete. Your changes remain queued locally.' });
     }
     return ok;
-  }, [configured, user, accountScope, pushToast]);
+  }, [configured, user, accountScope, pushToast, refreshCloudState]);
 
   const flushPendingSync = useCallback(() => {
     void syncNow();
