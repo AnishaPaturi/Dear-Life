@@ -454,6 +454,16 @@ const AppShell: React.FC = () => {
         </form>
       </Modal>
 
+      {/* Conflict notice: never discard queued edits from the UI. */}
+      {isOnline && syncSnapshot.status === 'error' && syncSnapshot.lastError?.startsWith('Sync conflict:') && (
+        <div role="alert" className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-sm rounded-xl border border-[#DFB8BA] bg-[#3A1518] p-4 text-white shadow-lg lg:bottom-5 lg:left-64 lg:right-auto">
+          <p className="text-sm font-semibold">Sync conflict — changes retained</p>
+          <p className="mt-1 text-xs">Your pending changes are saved on this device. Avoid signing out or clearing app data until the conflict is resolved.</p>
+          <p className="mt-2 text-xs">{syncSnapshot.lastError}</p>
+          <button type="button" onClick={() => void syncNow()} className="mt-3 rounded-lg border border-white/60 px-3 py-2 text-xs font-semibold">Retry synchronization</button>
+        </div>
+      )}
+
       {/* Offline Banner */}
       {!isOnline && (
         <div className="fixed bottom-16 left-4 right-4 z-40 mx-auto flex max-w-sm items-center gap-2 rounded-xl bg-[#3A1518] px-3.5 py-2 text-xs font-medium text-white shadow-lg lg:bottom-5 lg:left-64 lg:right-auto">
