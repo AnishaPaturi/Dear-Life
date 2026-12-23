@@ -49,3 +49,11 @@ test('storage isolates accounts and removes only selected account session', () =
   assert.equal(loadGuidedSession(storage,'account-a',s.workoutId),null);
   assert.deepEqual(loadGuidedSession(storage,'account-b',s.workoutId),s);
 });
+
+test('rest configuration and absolute deadline survive recovery with completed progress', () => {
+  const s=create();
+  const next={...recordGuidedSet(s,s.sets[0].id,{status:'completed',actualReps:8,weight:0}),restSeconds:90,restUntil:1700000090000};
+  assert.deepEqual(restoreGuidedSession(JSON.stringify(next),s.workoutId),next);
+  assert.equal(restoreGuidedSession(JSON.stringify({...next,restSeconds:301}),s.workoutId),null);
+  assert.equal(restoreGuidedSession(JSON.stringify({...next,restUntil:-1}),s.workoutId),null);
+});
