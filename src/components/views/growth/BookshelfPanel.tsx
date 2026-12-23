@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, ExternalLink, Link2, Loader2, Plus, Search, Trash2, Upload } from 'lucide-react';
+import { fetchAllBooklynnRecords, type BooklynnSnapshot } from '../../../lib/integrations/client';
 import { BookSearchResult, searchOpenLibraryBooks } from '../../../lib/books/searchBooks';
 import { BOOKLYNN_FORMAT_LABELS, buildBooklynnDeepLink } from '../../../lib/integrations/booklynnHandler';
 import { isSafeImageUrl, uploadPrivateMedia } from '../../../lib/supabase';
@@ -80,10 +81,86 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
     window.location.href = url;
   };
 
-  const completedBooks = state.books.filter((b) => b.status === 'completed');
-  const readingNow = state.books.filter((b) => b.status === 'reading');
-  const totalPagesRead = state.books.reduce((s, b) => s + b.pagesRead, 0);
-  const filtered = filter === 'all' ? state.books : state.books.filter((b) => b.status === filter);
+  const [snapshot, setSnapshot] = useState<BooklynnSnapshot | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let busy = false;
+    setSnapshot(null);
+    setSyncError(null);
+    if (!configured || !user) return;
+    const refresh = async () => {
+      if (busy || !navigator.onLine) return;
+      busy = true;
+      try {
+        const result = await fetchAllBooklynnRecords();
+        if (cancelled) return;
+        if (result.ok && result.data) {
+          setSnapshot(result.data);
+          setSyncError(null);
+        } else setSyncError(result.message);
+      } finally { busy = false; }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 30000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [configured, user?.id]);
+
+  const imported = new Map<string, Book>();
+  const rows = [...(snapshot?.records ?? [])].sort((a, b) => a.occurred.localeCompare(b.occurred));
+  for (const row of rows) {
+    if (!snapshot?.link || row.account !== snapshot.link.account) continue;
+    if (!['book', 'reading', 'listening', 'readingProgress', 'audioProgress', 'completion', 'status', 'pages'].includes(row.kind)) continue;
+    const d = row.data;
+    if (typeof d.bookId !== 'string') continue;
+    const id = 'booklynn:' + row.account + ':' + d.bookId;
+    const b = imported.get(id) ?? {
+      id, title: 'Untitled Booklynn book', author: 'Unknown author', spineColor: '#A62435',
+      status: 'to-read', totalPages: 0, pagesRead: 0, minutesRead: 0, notes: '',
+      source: 'booklynn', providerId: 'booklynn', externalBookId: d.bookId,
+      format: 'unknown',
+    } satisfies Book;
+    const book: Book = b;
+    if (typeof d.title === 'string') book.title = d.title;
+    if (typeof d.author === 'string') book.author = d.author;
+    if (typeof d.cover === 'string' && isSafeImageUrl(d.cover)) book.coverUrl = d.cover;
+    if (row.kind === 'reading' || row.kind === 'listening') {
+      if (book.status === 'to-read') book.status = 'reading';
+      if (d.final === true && typeof d.activeSeconds === 'number') {
+        if (row.kind === 'reading') book.minutesRead += d.activeSeconds / 60;
+        else book.audioDurationMinutes = (book.audioDurationMinutes ?? 0) + d.activeSeconds / 60;
+      }
+      if (row.kind === 'listening') book.format = 'audiobook';
+    }
+    if (row.kind === 'pages' && typeof d.pages === 'number') book.pagesRead += d.pages;
+    if (row.kind === 'readingProgress' && typeof d.progress === 'number') book.progressPct = d.progress;
+    if (row.kind === 'audioProgress' && typeof d.progress === 'number') {
+      book.audioProgressPct = d.progress; book.format = 'audiobook';
+    }
+    if (row.kind === 'status') {
+      if (d.status === 'finished') book.status = 'completed';
+      else if (d.status === 'reading') book.status = 'reading';
+      else if (d.status === 'planned') book.status = 'to-read';
+    }
+    if (row.kind === 'completion' && d.completed === true) {
+      book.status = 'completed'; book.completedAt = row.occurred.slice(0, 10);
+    }
+    imported.set(id, book);
+  }
+  const remoteBooks = [...imported.values()];
+  const books = snapshot?.link ? [...state.books.filter(b => b.source !== 'booklynn'), ...remoteBooks] : state.books;
+  const openBook = (book: Book) => {
+    if (book.source === 'booklynn' && snapshot?.link) {
+      pushToast({ message: 'Synced from Booklynn. Manage this book in Booklynn.' });
+      return;
+    }
+    setEditing(book);
+  };
+
+  const completedBooks = books.filter((b) => b.status === 'completed');
+  const readingNow = books.filter((b) => b.status === 'reading');
+  const totalPagesRead = books.reduce((s, b) => s + b.pagesRead, 0);
+  const filtered = filter === 'all' ? books : books.filter((b) => b.status === filter);
 
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -190,6 +267,8 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
         </div>
       </div>
 
+      {syncError && <p role="alert" className="text-xs text-[#A62435]">{syncError}</p>}
+      {snapshot?.link && <p className="text-xs">Booklynn connected · {remoteBooks.length} synced books · {Math.round(remoteBooks.reduce((n, b) => n + b.minutesRead, 0))} min read · {Math.round(remoteBooks.reduce((n, b) => n + (b.audioDurationMinutes ?? 0), 0))} min listened</p>}
       {/* Two-Tier Walnut Wooden Bookshelf (Frames 00:14–00:15) */}
       <div className="overflow-hidden rounded-[24px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
         {/* Tier 1: Reading now — large front-facing illustrated covers */}
@@ -203,7 +282,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
                 <button
                   key={book.id}
                   type="button"
-                  onClick={() => setEditing(book)}
+                  onClick={() => openBook(book)}
                   className="group h-48 w-36 shrink-0 overflow-hidden rounded-t-[7px] rounded-r-[4px] border border-white/15 shadow-[6px_8px_18px_rgba(0,0,0,0.48)] transition-transform duration-200 hover:-translate-y-2.5 focus-visible:-translate-y-2.5 sm:h-52 sm:w-40"
                   title={`${book.title} by ${book.author}`}
                 >
@@ -231,7 +310,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
                   <button
                     key={book.id}
                     type="button"
-                    onClick={() => setEditing(book)}
+                    onClick={() => openBook(book)}
                     className="group relative flex shrink-0 flex-col items-center justify-between overflow-hidden rounded-t-[5px] border border-black/25 px-1 py-3 text-white shadow-[3px_6px_12px_rgba(0,0,0,0.42)] transition-transform duration-200 hover:-translate-y-2 focus-visible:-translate-y-2"
                     style={{
                       height: `${height}px`,
@@ -283,12 +362,12 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
       {/* Books list */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((book) => {
-          const pct = Math.min(100, Math.round((book.pagesRead / Math.max(1, book.totalPages)) * 100));
+          const pct = Math.min(100, Math.round(book.progressPct ?? (book.totalPages > 0 ? book.pagesRead / book.totalPages * 100 : 0)));
           return (
             <button
               key={book.id}
               type="button"
-              onClick={() => setEditing(book)}
+              onClick={() => openBook(book)}
               className="sheet-card flex flex-col p-4 text-left transition-colors hover:border-[#DFC6C9]"
             >
               <div className="flex items-start gap-3">
@@ -322,7 +401,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
                   <span>
                     {book.format === 'audiobook'
                       ? `${book.audioDurationMinutes ?? 0} min listened`
-                      : `${book.pagesRead} / ${book.totalPages} pages`}
+                      : book.totalPages > 0 ? `${book.pagesRead} / ${book.totalPages} pages` : `${book.pagesRead} pages recorded`}
                   </span>
                   <span>
                     {book.format === 'audiobook' ? `${Math.round(book.audioProgressPct ?? 0)}%` : `${pct}%`}
