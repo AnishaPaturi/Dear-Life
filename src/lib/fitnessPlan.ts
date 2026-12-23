@@ -32,3 +32,12 @@ export function suggestWeeklyPlan(p: FitnessPreferences): FitnessPlanDay[] {
     return { dayIndex, label, type, focus: type === 'rest' ? 'Rest & recovery' : type, targetMinutes: type === 'rest' ? 0 : Math.max(5, Math.min(p.experience === 'beginner' ? 30 : 60, Math.round(p.sessionMinutes))) };
   });
 }
+
+export function approveWeeklyPlan(current: FitnessPlanDay[], expected: FitnessPlanDay[], proposed: FitnessPlanDay[]): FitnessPlanDay[] {
+  if (JSON.stringify(current) !== JSON.stringify(expected) || proposed.length !== 7) return current;
+  const normalized = proposed.map(normalizePlanDay);
+  if (normalized.some(d => d === null)) return current;
+  const valid = normalized as FitnessPlanDay[];
+  if (new Set(valid.map(d => d.dayIndex)).size !== 7) return current;
+  return valid.sort((a,b) => a.dayIndex-b.dayIndex);
+}
