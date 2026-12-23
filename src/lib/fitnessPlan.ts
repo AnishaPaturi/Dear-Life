@@ -20,6 +20,13 @@ export function upsertPlanDay(plan: FitnessPlanDay[], day: FitnessPlanDay): Fitn
   return [...plan.filter(d => d.dayIndex !== valid.dayIndex), valid].sort((a,b) => a.dayIndex - b.dayIndex);
 }
 
+export function activityFocus(type: FitnessPlanDay['type'], equipment: FitnessPreferences['equipment']): string {
+  if (type === 'strength') return equipment === 'gym' ? 'Strength (gym equipment)' : equipment === 'basic' ? 'Strength (available basic equipment)' : 'Bodyweight strength';
+  if (type === 'cycling') return 'Cycling (bike access required)';
+  if (type === 'swim') return 'Swimming (pool access required)';
+  return type === 'rest' ? 'Rest & recovery' : type;
+}
+
 export function suggestWeeklyPlan(p: FitnessPreferences): FitnessPlanDay[] {
   const activities = [...new Set(p.activities)].filter(t => types.includes(t) && (p.experience !== 'beginner' || t !== 'hiit'));
   if (!activities.length || !p.trainingDays.length || !Number.isFinite(p.sessionMinutes)) return [];
@@ -29,7 +36,7 @@ export function suggestWeeklyPlan(p: FitnessPreferences): FitnessPlanDay[] {
     const selected = p.trainingDays.includes(dayIndex);
     const type = selected && index < 6 && !previousHard ? activities[index++ % activities.length] : 'rest';
     previousHard = type === 'hiit' || type === 'strength';
-    return { dayIndex, label, type, focus: type === 'rest' ? 'Rest & recovery' : type, targetMinutes: type === 'rest' ? 0 : Math.max(5, Math.min(p.experience === 'beginner' ? 30 : 60, Math.round(p.sessionMinutes))) };
+    return { dayIndex, label, type, focus: activityFocus(type, p.equipment), targetMinutes: type === 'rest' ? 0 : Math.max(5, Math.min(p.experience === 'beginner' ? 30 : 60, Math.round(p.sessionMinutes))) };
   });
 }
 
