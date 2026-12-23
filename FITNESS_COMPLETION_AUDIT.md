@@ -1,0 +1,27 @@
+# Fitness completion audit
+
+## Evidence and scope
+Repository main inspected through fitness goal validation commit dfe0066. CI run 51350932345 succeeded. CI success is not physical-device or production integration evidence.
+
+| Requirement | Classification | Evidence / gap |
+|---|---|---|
+| Manual workout history and weekly plan | Partially implemented | FitnessView and PlannerContext implement editing and logging; device E2E pending. |
+| Live workout timer and recovery | Partially implemented | Account-scoped device storage, stable IDs, pause/resume, committed-history check; runtime failure and multi-tab tests pending. |
+| Timer lifecycle unit tests | Implemented and verified | tests/fitnessSession.test.ts; CI run 51350211441 passed. |
+| Fitness goals | Partially implemented | Shared validation in dfe0066; CI passed, UI and import paths require testing. |
+| Dedicated FitnessContext | Missing | Fitness currently uses PlannerContext. A separate context is not automatically necessary. |
+| Guided exercise progression | Missing | Timer and manual review do not implement guided progression. |
+| Fitness onboarding | Missing | Current FitnessSettings only contains activity/step/workout targets and units. |
+| Adaptive workout generation | Missing | No generator identified in inspected FitnessView or fitness-specific files. |
+| AI workout Edge Function | Missing | Repository functions include gemini-nutrition but no dedicated workout function. |
+| Cross-device active session | Missing | Active session is device-local. |
+| Cloud history synchronization | Partially implemented | Shared planner synchronization exists; Fitness-specific live E2E pending. |
+| Today, Planner, Kitty Bites, Wellness, Habits, Growth, Journal, notifications | Partially implemented | Integration-specific evidence not yet collected; no completion claim. |
+| Domain events and widget publishing | Partially implemented | Fitness-specific end-to-end evidence not yet collected. |
+| Physical iPhone verification | Blocked by external infrastructure | Requires installed current IPA and device testing. |
+
+## Personalization prerequisites
+Collect optional experience level, preferred activities, equipment, available days, preferred duration and recovery preferences. Do not infer fitness capacity from step targets alone. Preserve existing schedules; preview proposed changes and require explicit acceptance. Keep manual planning available. Do not treat a nutrition AI function as a workout generator.
+
+## Next verification
+Audit existing weekly plan editor and defaults; validate plan data at the shared state boundary. Add regression tests. Review integration paths before adding a new broad feature cycle.
