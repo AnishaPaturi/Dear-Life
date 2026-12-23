@@ -300,6 +300,7 @@ export const FitnessView: React.FC = () => {
 const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }) => {
   const {
     state,
+    persistedWorkoutIds,
     saveWorkout,
     deleteWorkout,
     addSteps,
@@ -482,7 +483,6 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
     }, reviewingLiveWorkout.current ? activeWorkout?.id : undefined);
     if (reviewingLiveWorkout.current) {
       reviewingLiveWorkout.current = false;
-      setActiveWorkout(null);
     }
     setModalOpen(false);
   };
@@ -540,6 +540,11 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       setStorageError(true);
     }
   }, [activeKey, activeWorkout]);
+  useEffect(() => {
+    if (activeWorkout && persistedWorkoutIds.has(activeWorkout.id)) {
+      setActiveWorkout(null);
+    }
+  }, [activeWorkout, persistedWorkoutIds]);
   const [clock, setClock] = useState(Date.now);
   useEffect(() => {
     if (activeWorkout?.startedAt == null) return;
