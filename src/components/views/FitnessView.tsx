@@ -400,8 +400,10 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   }, [last7, workouts, goalSettings.dailyActiveMinutesGoal]);
 
   const reviewingLiveWorkout = useRef(false);
+  const submittedWorkout = useRef(false);
   const openNewWorkout = (preset?: { type: WorkoutType; title?: string; minutes?: number; date?: string }) => {
     reviewingLiveWorkout.current = false;
+    submittedWorkout.current = false;
     const type = preset?.type ?? 'strength';
     const meta = WORKOUT_META[type];
     setDraft({
@@ -429,6 +431,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
 
   const openEditWorkout = (w: WorkoutSession) => {
     reviewingLiveWorkout.current = false;
+    submittedWorkout.current = false;
     setDraft({
       id: w.id,
       title: w.title,
@@ -449,6 +452,8 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
 
   const handleSaveWorkout = (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittedWorkout.current) return;
+    submittedWorkout.current = true;
     const cleanedExercises = draft.exercises
       .filter((ex) => ex.name.trim().length > 0)
       .map((ex) => ({
@@ -474,7 +479,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       effort: draft.effort,
       notes: draft.notes.trim(),
       exercises: cleanedExercises,
-    });
+    }, reviewingLiveWorkout.current ? activeWorkout?.id : undefined);
     if (reviewingLiveWorkout.current) {
       reviewingLiveWorkout.current = false;
       setActiveWorkout(null);
@@ -514,7 +519,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   };
 
   const activeKey = 'dearlife:active-workout:v1:' + accountScope;
-  type ActiveWorkout = { startedAt: number | null; elapsedMs: number };
+  type ActiveWorkout = { id: string; startedAt: number | null; elapsedMs: number };
   const [storageError, setStorageError] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(() => {
     try {
@@ -522,7 +527,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       if (!raw) return null;
       const value = JSON.parse(raw);
       if (value && Number.isFinite(value.elapsedMs) && value.elapsedMs >= 0 &&
-          (value.startedAt === null || (Number.isFinite(value.startedAt) && value.startedAt > 0))) return value;
+          (value.startedAt === null || (Number.isFinite(value.startedAt) && value.startedAt > 0))) return { ...value, id: typeof value.id === 'string' && value.id ? value.id : uid('wo') };
     } catch { /* Storage may be unavailable. */ }
     return null;
   });
@@ -603,18 +608,18 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
         {!activeWorkout ? <button type="button" className="rounded-xl bg-[#A62435] px-4 py-2 text-sm text-white" onClick={() => {
           const now = Date.now();
           setClock(now);
-          setActiveWorkout({ startedAt: now, elapsedMs: 0 });
+          setActiveWorkout({ id: uid('wo'), startedAt: now, elapsedMs: 0 });
         }}>Start workout</button> : <>
           <p role="timer" className="font-mono text-2xl tabular-nums">{Math.floor(activeElapsed / 60000)}:{String(Math.floor(activeElapsed / 1000) % 60).padStart(2, '0')}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="rounded-lg border px-3 py-2" onClick={() => {
               const now = Date.now();
               setClock(now);
-              setActiveWorkout(prev => prev ? prev.startedAt === null ? { ...prev, startedAt: now } : { startedAt: null, elapsedMs: prev.elapsedMs + Math.max(0, now - prev.startedAt) } : null);
+              setActiveWorkout(prev => prev ? prev.startedAt === null ? { ...prev, startedAt: now } : { ...prev, startedAt: null, elapsedMs: prev.elapsedMs + Math.max(0, now - prev.startedAt) } : null);
             }}>{activeWorkout.startedAt === null ? 'Resume' : 'Pause'}</button>
             <button type="button" disabled={modalOpen} className="rounded-lg border px-3 py-2" onClick={() => {
               const elapsed = activeWorkout.elapsedMs + (activeWorkout.startedAt === null ? 0 : Math.max(0, Date.now() - activeWorkout.startedAt));
-              setActiveWorkout({ startedAt: null, elapsedMs: elapsed });
+              setActiveWorkout({ ...activeWorkout, startedAt: null, elapsedMs: elapsed });
               openNewWorkout({ type: 'strength', minutes: Math.max(1, Math.round(elapsed / 60000)) });
               reviewingLiveWorkout.current = true;
             }}>Review and log</button>
