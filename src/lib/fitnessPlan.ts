@@ -1,4 +1,4 @@
-import type { FitnessPlanDay } from '../types/planner';
+import type { FitnessPlanDay, FitnessPreferences } from '../types/planner';
 
 const labels = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const types = ['strength', 'run', 'walk', 'yoga', 'cycling', 'hiit', 'stretch', 'swim', 'rest'];
@@ -18,4 +18,17 @@ export function upsertPlanDay(plan: FitnessPlanDay[], day: FitnessPlanDay): Fitn
   const valid = normalizePlanDay(day);
   if (!valid) return plan;
   return [...plan.filter(d => d.dayIndex !== valid.dayIndex), valid].sort((a,b) => a.dayIndex - b.dayIndex);
+}
+
+export function suggestWeeklyPlan(p: FitnessPreferences): FitnessPlanDay[] {
+  const activities = [...new Set(p.activities)].filter(t => types.includes(t) && (p.experience !== 'beginner' || t !== 'hiit'));
+  if (!activities.length || !p.trainingDays.length || !Number.isFinite(p.sessionMinutes)) return [];
+  let index = 0;
+  let previousHard = false;
+  return labels.map((label, dayIndex) => {
+    const selected = p.trainingDays.includes(dayIndex);
+    const type = selected && index < 6 && !previousHard ? activities[index++ % activities.length] : 'rest';
+    previousHard = type === 'hiit' || type === 'strength';
+    return { dayIndex, label, type, focus: type === 'rest' ? 'Rest & recovery' : type, targetMinutes: type === 'rest' ? 0 : Math.max(5, Math.min(p.experience === 'beginner' ? 30 : 60, Math.round(p.sessionMinutes))) };
+  });
 }
