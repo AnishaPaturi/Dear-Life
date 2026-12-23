@@ -414,3 +414,23 @@ export async function acknowledgeUploadedMutation(mutation: OutboxMutation, payl
     });
   } finally { db.close(); }
 }
+
+/** Cache a cloud snapshot only when no local mutation is pending. */
+export async function cacheCloudIfIdle(record: CachedRecord): Promise<boolean> {
+  const db = await openDatabase();
+  try {
+    return await new Promise<boolean>((resolve, reject) => {
+      const tx = db.transaction([QUEUE_STORE, RECORD_STORE], 'readwrite');
+      let saved = false;
+      const req = tx.objectStore(QUEUE_STORE).get(record.id);
+      req.onsuccess = () => {
+        if (req.result) return;
+        tx.objectStore(RECORD_STORE).put(record);
+        saved = true;
+      };
+      tx.oncomplete = () => resolve(saved);
+      tx.onabort = () => reject(tx.error ?? new Error('Cloud cache transaction aborted'));
+      tx.onerror = () => reject(tx.error ?? new Error('Cloud cache transaction failed'));
+    });
+  } finally { db.close(); }
+}
