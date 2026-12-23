@@ -7,7 +7,7 @@ import {
   markMutationFailed,
   OutboxMutation,
   putCachedRecord,
-  removeQueuedMutationIfMatching,
+  acknowledgeUploadedMutation,
 } from '../store/idb';
 import { PlannerState } from '../types/planner';
 import { isSupabaseConfigured, supabase } from './supabase';
@@ -175,14 +175,7 @@ export async function flushOutbox(userId: string): Promise<boolean> {
         });
         if (writeError) throw writeError;
         if (written !== true) throw new Error('Sync conflict: cloud changed during upload; retry required.');
-        if (mut.action !== 'delete' && (await listQueuedMutations(userId)).some(m => m.id === mut.id && m.clientUpdatedAt === mut.clientUpdatedAt)) {
-          await putCachedRecord({
-            id: mut.id, userId, recordKey: mut.recordKey, payload,
-            clientUpdatedAt: mut.clientUpdatedAt, syncedAt: new Date().toISOString(),
-          });
-        }
-
-        await removeQueuedMutationIfMatching(mut.id, mut.clientUpdatedAt);
+        await acknowledgeUploadedMutation(mut, payload);
       } catch (err) {
         allOk = false;
         const msg = syncErrorMessage(err, 'Network error during sync');
