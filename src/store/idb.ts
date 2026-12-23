@@ -215,8 +215,8 @@ export async function enqueueMutation(mutation: OutboxMutation): Promise<void> {
 }
 
 export async function listQueuedMutations(userId: string): Promise<OutboxMutation[]> {
+  const db = await openDatabase();
   try {
-    const db = await openDatabase();
     const all = await new Promise<OutboxMutation[]>((resolve, reject) => {
       const tx = db.transaction(QUEUE_STORE, 'readonly');
       const req = tx.objectStore(QUEUE_STORE).getAll();
@@ -226,8 +226,8 @@ export async function listQueuedMutations(userId: string): Promise<OutboxMutatio
     return all
       .filter((m) => m.userId === userId)
       .sort((a, b) => a.clientUpdatedAt.localeCompare(b.clientUpdatedAt));
-  } catch {
-    return [];
+  } finally {
+    db.close();
   }
 }
 
