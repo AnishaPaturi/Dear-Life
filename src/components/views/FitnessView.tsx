@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bike,
   Check,
@@ -151,24 +151,52 @@ const RestTimerCard: React.FC = () => {
   const [remaining, setRemaining] = useState(60);
   const [running, setRunning] = useState(false);
 
+  const deadline = useRef<number | null>(null);
+  const pausedMs = useRef(60000);
+
   useEffect(() => {
     if (!running) return;
-    const id = window.setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          setRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
+    const tick = () => {
+      if (deadline.current === null) return;
+      const ms = Math.max(0, deadline.current - Date.now());
+      setRemaining(Math.ceil(ms / 1000));
+      if (ms === 0) {
+        deadline.current = null;
+        pausedMs.current = 0;
+        setRunning(false);
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+      window.removeEventListener('focus', tick);
+    };
   }, [running]);
 
   const selectPreset = (sec: number) => {
+    deadline.current = null;
+    pausedMs.current = sec * 1000;
     setRunning(false);
     setPresetSec(sec);
     setRemaining(sec);
+  };
+
+  const toggleTimer = () => {
+    if (deadline.current !== null) {
+      pausedMs.current = Math.max(0, deadline.current - Date.now());
+      deadline.current = null;
+      setRemaining(Math.ceil(pausedMs.current / 1000));
+      setRunning(false);
+    } else {
+      if (pausedMs.current === 0) pausedMs.current = presetSec * 1000;
+      deadline.current = Date.now() + pausedMs.current;
+      setRemaining(Math.ceil(pausedMs.current / 1000));
+      setRunning(true);
+    }
   };
 
   const pct = remaining / Math.max(1, presetSec);
@@ -226,10 +254,7 @@ const RestTimerCard: React.FC = () => {
         <div className="flex flex-col gap-2">
           <button
             type="button"
-            onClick={() => {
-              if (remaining === 0) setRemaining(presetSec);
-              setRunning((v) => !v);
-            }}
+            onClick={toggleTimer}
             className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#A62435] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#8B1C2B] whitespace-nowrap"
           >
             {running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -237,10 +262,7 @@ const RestTimerCard: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => {
-              setRunning(false);
-              setRemaining(presetSec);
-            }}
+            onClick={() => selectPreset(presetSec)}
             className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-[#E6DADB] px-4 py-1.5 text-xs font-medium text-[#6C565A] hover:bg-[#F5EFEE] hover:text-[#2B1B1E] whitespace-nowrap"
           >
             <RotateCcw className="h-3.5 w-3.5" />
