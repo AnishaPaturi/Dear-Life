@@ -376,3 +376,29 @@ export async function listRecoveryCopies(userId: string): Promise<ArchivedMutati
     });
   } finally { db.close(); }
 }
+
+/** Acknowledge only the uploaded mutation; never replace a newer local edit. */
+export async function acknowledgeUploadedMutation(mutation: OutboxMutation, payload: unknown): Promise<void> {
+  const db = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([QUEUE_STORE, RECORD_STORE], 'readwrite');
+      const queue = tx.objectStore(QUEUE_STORE);
+      const records = tx.objectStore(RECORD_STORE);
+      const req = queue.get(mutation.id);
+      req.onsuccess = () => {
+        const current = req.result as OutboxMutation | undefined;
+        if (!current || current.clientUpdatedAt !== mutation.clientUpdatedAt) return;
+        if (mutation.action === 'delete') records.delete(mutation.id);
+        else records.put({
+          id: mutation.id, userId: mutation.userId, recordKey: mutation.recordKey,
+          payload, clientUpdatedAt: mutation.clientUpdatedAt, syncedAt: new Date().toISOString(),
+        } satisfies CachedRecord);
+        queue.delete(mutation.id);
+      };
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error ?? new Error('Upload acknowledgement aborted'));
+      tx.onerror = () => reject(tx.error ?? new Error('Upload acknowledgement failed'));
+    });
+  } finally { db.close(); }
+}
