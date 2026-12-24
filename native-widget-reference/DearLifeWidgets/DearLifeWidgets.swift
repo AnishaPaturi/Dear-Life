@@ -9,6 +9,15 @@ struct DearLifeSnapshot: Codable {
     let fasting: FastingData
     let habits: HabitsData
     let reading: ReadingData
+    let fitness: FitnessData?
+    struct FitnessData: Codable {
+        let activeMinutes: Double
+        let activeGoal: Double
+        let steps: Int
+        let stepsGoal: Int
+        let weeklyWorkouts: Int
+        let weeklyGoal: Int
+    }
 
     struct NutritionData: Codable {
         let calories: Int
@@ -24,6 +33,10 @@ struct DearLifeSnapshot: Codable {
     struct FastingData: Codable {
         let isActive: Bool
         let protocolName: String
+        enum CodingKeys: String, CodingKey {
+            case isActive, startedAt, targetHours
+            case protocolName = "protocol"
+        }
         let startedAt: String?
         let targetHours: Double
     }
@@ -86,6 +99,12 @@ struct DearLifeWidgetView: View {
                     .font(.headline)
                 Text("Water: \(s.hydration.amountMl) / \(s.hydration.goalMl) ml")
                     .font(.caption)
+                if let f = s.fitness {
+                    Link(destination: URL(string: "dearlife://fitness")!) {
+                        Text("Movement: \(Int(f.activeMinutes)) / \(Int(f.activeGoal)) min")
+                            .font(.caption2)
+                    }
+                }
                 Text("Habits: \(s.habits.completedToday)/\(s.habits.totalToday)")
                     .font(.caption2)
             } else {
