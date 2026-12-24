@@ -47,3 +47,22 @@ test('strength suggestions reflect available equipment', () => {
     assert.equal(plan[0].focus, equipment === 'none' ? 'Bodyweight strength' : equipment === 'basic' ? 'Strength (available basic equipment)' : 'Strength (gym equipment)');
   }
 });
+
+import { suggestAdaptivePlan } from '../src/lib/fitnessPlan';
+import type { WorkoutSession } from '../src/types/planner';
+const adaptivePrefs = {experience:'beginner' as const,equipment:'none' as const,activities:['walk' as const],trainingDays:[0,2,4],sessionMinutes:30};
+const historyWorkout = (id:string,date:string,durationMinutes:number):WorkoutSession => ({id,date,durationMinutes,title:'Walk',type:'walk',effort:3,notes:'',exercises:[],createdAt:date+'T12:00:00Z'});
+test('adaptive plan shortens sessions using distinct recent records',()=>{
+ const a=historyWorkout('a','2026-12-22',20);
+ const plan=suggestAdaptivePlan(adaptivePrefs,[a,a,historyWorkout('b','2026-12-23',25),historyWorkout('c','2026-12-01',5)],'2026-12-24');
+ assert.deepEqual(plan.map(d=>d.targetMinutes),[20,0,20,0,20,0,0]);
+});
+test('adaptive plan ignores invalid, future and duplicate-only history',()=>{
+ const a=historyWorkout('a','2026-12-22',10);
+ const plan=suggestAdaptivePlan(adaptivePrefs,[a,a,historyWorkout('b','2026-12-25',5),historyWorkout('c','2026-12-23',NaN)],'2026-12-24');
+ assert.deepEqual(plan.map(d=>d.targetMinutes),[30,0,30,0,30,0,0]);
+});
+test('adaptive plan never raises preferred duration',()=>{
+ const plan=suggestAdaptivePlan(adaptivePrefs,[historyWorkout('a','2026-12-22',60),historyWorkout('b','2026-12-23',90)],'2026-12-24');
+ assert.deepEqual(plan.map(d=>d.targetMinutes),[30,0,30,0,30,0,0]);
+});
