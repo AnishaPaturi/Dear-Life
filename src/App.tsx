@@ -425,7 +425,8 @@ const AppShell: React.FC = () => {
         <button type="button" onClick={() => navigate('settings')} aria-current={view === 'settings' ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === 'settings' ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Settings className="h-5 w-5"/><span>Settings</span></button>
       </nav>
       <Modal open={profileOpen} onClose={() => setProfileOpen(false)} title="Profile">
-        <div className="space-y-4">
+        <div className="dl-village-profile space-y-4">
+          <div className="dl-profile-avatar mx-auto flex h-16 w-16 items-center justify-center rounded-full"><UserRound className="h-8 w-8" aria-hidden="true" /></div>
           <p className="break-all text-sm">{user?.email ?? 'Local profile'}</p>
           <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => navigate('settings')}>Edit profile and daily targets</button>
           {configured && user && <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => void signOut()}>Sign out</button>}
