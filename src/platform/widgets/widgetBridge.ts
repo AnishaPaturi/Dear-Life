@@ -1,3 +1,6 @@
+import type { PlannerState } from '../../types/planner';
+import { getWeekDates } from '../../utils/dates';
+
 // Native Widget Data Bridge (Capacitor <-> iOS WidgetKit App Group)
 // Never includes database credentials, auth secrets, or private journal content.
 
@@ -57,7 +60,8 @@ export const SNAPSHOT_STORAGE_KEY = 'dear_life_widget_snapshot_v1';
 
 export async function publishWidgetSnapshot(snapshot: DearLifeWidgetSnapshot): Promise<void> {
   try {
-    localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(snapshot));
+    const safe = snapshot.privacy.hideWellness ? {...snapshot, fitness: undefined} : snapshot;
+    localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(safe));
     const cap = (window as unknown as {
       Capacitor?: {
         isNativePlatform?: () => boolean;
@@ -72,7 +76,7 @@ export async function publishWidgetSnapshot(snapshot: DearLifeWidgetSnapshot): P
     if (cap?.isNativePlatform?.() && cap.Plugins?.DearLifeWidgetBridge) {
       await cap.Plugins.DearLifeWidgetBridge.updateSnapshot({
         appGroupId: APP_GROUP_ID,
-        payload: JSON.stringify(snapshot),
+        payload: JSON.stringify(safe),
       });
     }
   } catch {
@@ -83,7 +87,23 @@ export async function publishWidgetSnapshot(snapshot: DearLifeWidgetSnapshot): P
 export async function clearWidgetSnapshot(): Promise<void> {
   try {
     localStorage.removeItem(SNAPSHOT_STORAGE_KEY);
+    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { DearLifeWidgetBridge?: { clearSnapshot: (opts: {appGroupId: string}) => Promise<void> } } } }).Capacitor;
+    if (cap?.isNativePlatform?.() && cap.Plugins?.DearLifeWidgetBridge) await cap.Plugins.DearLifeWidgetBridge.clearSnapshot({appGroupId: APP_GROUP_ID});
   } catch {
     // ignore
   }
+}
+
+export function fitnessWidgetMetrics(state: Pick<PlannerState,'workouts'|'stepLogs'|'fitnessSettings'>, today: string): NonNullable<DearLifeWidgetSnapshot['fitness']> {
+  const week = getWeekDates(today);
+  const valid = (state.workouts ?? []).filter(w => Number.isFinite(w.durationMinutes) && w.durationMinutes > 0);
+  const nonnegative = (value: number | undefined, fallback: number) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
+  return {
+    activeMinutes: valid.filter(w => w.date === today).reduce((sum,w) => sum+w.durationMinutes,0),
+    activeGoal: nonnegative(state.fitnessSettings?.dailyActiveMinutesGoal,45),
+    steps: Math.round(nonnegative(state.stepLogs?.[today],0)),
+    stepsGoal: Math.round(nonnegative(state.fitnessSettings?.dailyStepsGoal,8000)),
+    weeklyWorkouts: new Set(valid.filter(w => week.includes(w.date)).map(w=>w.id)).size,
+    weeklyGoal: Math.round(nonnegative(state.fitnessSettings?.weeklyWorkoutsGoal,5)),
+  };
 }
