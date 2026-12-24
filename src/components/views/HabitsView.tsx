@@ -1,4 +1,4 @@
-import { fitnessHabitProgress } from '../../lib/fitnessHabits';
+import { habitProgress } from '../../lib/fitnessHabits';
 import React, { useMemo, useState } from 'react';
 import { Archive, Check, ChevronLeft, ChevronRight, Edit2, Flame, Plus, Trash2 } from 'lucide-react';
 import { usePlanner } from '../../store/PlannerContext';
@@ -32,7 +32,7 @@ export const HabitsView: React.FC = () => {
   const weekDates = useMemo(() => getLastNDates(7, selectedDate), [selectedDate]);
   const monthDates = useMemo(() => getLastNDates(28, toLocalDateKey()), []);
 
-  const progress = (h: Habit, date: string) => fitnessHabitProgress(h, state.workouts ?? [], date) ?? (state.habitLogs[date]?.[h.id] ?? 0);
+  const progress = (h: Habit, date: string) => habitProgress(state, h, date);
   const dayLogs = Object.fromEntries(activeHabits.map(h => [h.id, progress(h, selectedDate)]));
   const dueToday = activeHabits.filter((h) => isHabitDueOnDate(h.frequency, selectedDate, h.customDays));
   const completedToday = dueToday.filter((h) => (dayLogs[h.id] ?? 0) >= h.targetCount).length;
