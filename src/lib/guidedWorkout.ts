@@ -75,3 +75,12 @@ export function persistGuidedSession(storage: Pick<Storage,'setItem'|'removeItem
     storage.setItem(key, raw);
   } else storage.removeItem(key);
 }
+
+export function completedGuidedExercises(session: GuidedSession, makeId: () => string) {
+  const completed = session.sets.filter(s => s.status === 'completed');
+  return [...new Set(completed.map(s => s.exerciseId))].map(id => ({
+    id: makeId(),
+    name: EXERCISE_LIBRARY.find(e => e.id === id)?.name ?? id,
+    sets: completed.filter(s => s.exerciseId === id).map(s => ({id:s.id, reps:s.actualReps!, weight:s.weight!})),
+  }));
+}
