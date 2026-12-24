@@ -1,3 +1,4 @@
+import { habitProgress, habitProgressLogs } from '../lib/fitnessHabits';
 import { computeReadingGoalProgress } from '../lib/integrations/processor';
 import { AchievementDef, Goal, PlannerState } from '../types/planner';
 import { addDays, isHabitDueOnDate, toLocalDateKey } from './dates';
@@ -85,7 +86,7 @@ export function computeHabitStreak(state: PlannerState, habitId: string): number
   let cursor = toLocalDateKey();
   for (let i = 0; i < 365; i++) {
     const due = isHabitDueOnDate(habit.frequency, cursor, habit.customDays);
-    const done = (state.habitLogs[cursor]?.[habitId] ?? 0) >= habit.targetCount;
+    const done = habitProgress(state, habit, cursor) >= habit.targetCount;
     if (done) {
       streak++;
     } else if (due) {
@@ -129,7 +130,7 @@ export function computeGoalProgress(state: PlannerState, goal: Goal): number {
       for (const dk of last7) {
         if (isHabitDueOnDate(h.frequency, dk, h.customDays)) {
           totalDue++;
-          if ((state.habitLogs[dk]?.[hId] ?? 0) >= h.targetCount) totalDone++;
+          if (habitProgress(state, h, dk) >= h.targetCount) totalDone++;
         }
       }
     }
@@ -146,7 +147,7 @@ export function evaluateNewAchievements(state: PlannerState): string[] {
     if (condition && !already[id]) newly.push(id);
   };
 
-  const totalHabitChecks = Object.values(state.habitLogs).reduce(
+  const totalHabitChecks = [...new Set([...Object.keys(state.habitLogs), ...(state.workouts ?? []).map(w=>w.date)])].map(date=>habitProgressLogs(state,date)).reduce(
     (sum, day) => sum + Object.values(day).filter((v) => v > 0).length,
     0,
   );
