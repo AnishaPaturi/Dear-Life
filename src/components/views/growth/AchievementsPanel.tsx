@@ -27,9 +27,10 @@ export const AchievementsPanel: React.FC = () => {
       const tCount = state.tasks.filter((t) => t.completedAt?.startsWith(dk)).length;
       const fCount = state.focusSessions.filter((f) => f.date === dk && f.mode === 'focus').length;
       const jCount = state.journalEntries.filter((j) => j.date === dk).length;
-      return { dk, score: hCount + tCount + fCount + jCount };
+      const movement = (state.workouts ?? []).some(w => w.date === dk && Number.isFinite(w.durationMinutes) && w.durationMinutes > 0) ? 1 : 0;
+      return { dk, score: hCount + tCount + fCount + jCount + movement };
     });
-  }, [last28, state.habitLogs, state.tasks, state.focusSessions, state.journalEntries]);
+  }, [last28, state.habitLogs, state.tasks, state.focusSessions, state.journalEntries, state.workouts]);
 
   const unlockedCount = Object.keys(state.achievementsUnlocked).length;
   const bestStreak = state.habits.reduce((best, h) => Math.max(best, computeHabitStreak(state, h.id)), 0);
@@ -59,7 +60,7 @@ export const AchievementsPanel: React.FC = () => {
       {/* 28-day consistency map */}
       <div className="sheet-card p-5">
         <h3 className="font-display text-base font-semibold text-[#2B1B1E]">28-day gentle consistency</h3>
-        <p className="mt-0.5 text-xs text-[#6C565A]">Every small habit, task, reflection, and focus session leaves a mark.</p>
+        <p className="mt-0.5 text-xs text-[#6C565A]">Every small habit, task, reflection, focus session, and day of logged movement leaves a mark.</p>
         <div className="mt-4 grid grid-cols-7 gap-2 sm:grid-cols-14">
           {heatmap.map(({ dk, score }) => {
             const bg =
