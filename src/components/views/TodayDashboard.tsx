@@ -1,3 +1,4 @@
+import { habitProgressLogs } from '../../lib/fitnessHabits';
 import { dailyHydration, dailyActivity, validWorkouts } from '../../lib/dailyWellness';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -147,7 +148,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
 
   const activeHabits = useMemo(() => state.habits.filter((h) => !h.archived), [state.habits]);
   const dueHabits = activeHabits.filter((h) => isHabitDueOnDate(h.frequency, today, h.customDays));
-  const dayHabitLogs = state.habitLogs[today] ?? {};
+  const dayHabitLogs = habitProgressLogs(state, today);
   const habitsDone = dueHabits.filter((h) => (dayHabitLogs[h.id] ?? 0) >= h.targetCount).length;
 
   const waterTotal = dailyHydration(state.waterLogs[today] ?? []);
@@ -233,13 +234,13 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
       const col: { dateKey: string; count: number }[] = [];
       for (let r = 0; r < 7; r++) {
         const dk = days[c * 7 + r] ?? addDays(today, -(209 - (c * 7 + r)));
-        const count = Object.values(state.habitLogs[dk] ?? {}).filter((v) => v > 0).length;
+        const count = Object.values(habitProgressLogs(state, dk)).filter((v) => v > 0).length;
         col.push({ dateKey: dk, count });
       }
       cols.push(col);
     }
     return cols;
-  }, [state.habitLogs, today]);
+  }, [state.habitLogs, state.habits, state.workouts, today]);
 
   // Life balance multi-segment radial donut ring calculation
   const balanceAvg = (
@@ -326,7 +327,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
                   <button
                     key={h.id}
                     type="button"
-                    onClick={() => toggleHabit(h.id, today)}
+                    disabled={!!h.fitnessRule} onClick={() => toggleHabit(h.id, today)}
                     className="bento-pastel-tile group relative flex min-h-[88px] flex-col justify-between rounded-[16px] border p-2.5 text-left transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
                     style={{
                       backgroundColor: pastelBgFor(h.color),
@@ -967,7 +968,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
             <p className="mt-2.5 text-[11px] text-[#6C565A] tabular-nums">
               {selectedDayKey
                 ? (() => {
-                    const logs = state.habitLogs[selectedDayKey] ?? {};
+                    const logs = habitProgressLogs(state, selectedDayKey);
                     const doneNames = activeHabits
                       .filter((h) => (logs[h.id] ?? 0) > 0)
                       .map((h) => h.name);
