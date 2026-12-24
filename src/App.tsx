@@ -1,3 +1,4 @@
+import { nativeReminderPlan } from './lib/nativeReminderPlan';
 import { dueFitnessReminder } from './lib/fitnessReminders';
 import { sendConfirmedLocalNotification, getNotificationPermission, usesNativeNotifications, reconcileNativeReminders } from './utils/notifications';
 import { clearWidgetSnapshot, publishWidgetSnapshot, fitnessWidgetMetrics } from './platform/widgets/widgetBridge';
@@ -704,19 +705,7 @@ function NativeReminderScheduler() {
   if(!ready||!user||!usesNativeNotifications())return;
   let active=true;
   const refresh=()=>{
-   const now=new Date();
-   const date=toLocalDateKey(now);
-   const items:{id:string;body:string;at:Date}[]=[];
-   const add=(id:string,body:string,time:string|undefined,day:string)=>{
-    if(!time||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time))return;
-    const at=new Date(day+'T'+time+':00');
-    if(at>now)items.push({id:'dl:'+user.id+':'+id+':'+day,body,at});
-   };
-   if(state.settings.reminders.tasks)for(const task of state.tasks)if(!task.archived&&!task.completed)add('task:'+task.id,'You have a planned task waiting.',task.scheduledTime,task.dueDate);
-   const plan=state.fitnessPlan?.find(d=>d.dayIndex===(now.getDay()+6)%7);
-   if(state.fitnessSettings?.reminder?.enabled&&plan&&plan.type!=='rest'&&plan.targetMinutes>0&&!state.workouts?.some(w=>w.date===date&&w.durationMinutes>0))add('fitness','A little movement for yourself today.',state.fitnessSettings.reminder.time,date);
-   if(state.settings.reminders.habits)for(const h of state.habits)if(!h.archived&&h.frequency==='daily'&&(state.habitLogs[date]?.[h.id]??0)<h.targetCount)add('habit:'+h.id,'A little time for your daily habit.',h.reminderTime,date);
-   void reconcileNativeReminders(items.sort((a,b)=>a.at.getTime()-b.at.getTime()).slice(0,48),()=>active);
+   void reconcileNativeReminders(nativeReminderPlan(state,user.id,new Date()),()=>active);
   };
   refresh();window.addEventListener('focus',refresh);const timer=window.setInterval(refresh,60000);
   return()=>{active=false;window.removeEventListener('focus',refresh);window.clearInterval(timer);};
