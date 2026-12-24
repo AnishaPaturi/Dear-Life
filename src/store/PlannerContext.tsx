@@ -1,3 +1,4 @@
+import { domainEvents } from '../events/domainEvents';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActiveFocusTimer,
@@ -480,6 +481,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [accountScope, configured, user, pushToast]);
 
+  const pendingWorkoutEvents = useRef(new Map<string, Set<string>>());
   const [persistedWorkouts, setPersistedWorkouts] = useState<{ scope: string; ids: ReadonlySet<string> }>({ scope: '', ids: new Set() });
   const persistedWorkoutIds = useMemo(() => persistedWorkouts.scope === accountScope ? persistedWorkouts.ids : new Set<string>(), [persistedWorkouts, accountScope]);
   // Confirm only committed local snapshots, not in-memory mutations.
@@ -487,7 +489,17 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!ready) return;
     let active = true;
     void savePlannerState(state, accountScope).then(ok => {
-      if (active && ok) setPersistedWorkouts({ scope: accountScope, ids: new Set((state.workouts ?? []).map(w => w.id)) });
+      if (active && ok) {
+        const workouts = state.workouts ?? [];
+        setPersistedWorkouts({ scope: accountScope, ids: new Set(workouts.map(w => w.id)) });
+        const pending = pendingWorkoutEvents.current.get(accountScope);
+        for (const workout of workouts) {
+          if (!pending?.delete(workout.id)) continue;
+          try {
+            domainEvents.emit('workout.completed', { workoutId: workout.id, date: workout.date, durationMinutes: workout.durationMinutes, workoutType: workout.type }, 'fitness');
+          } catch (error) { console.warn('Workout completion listener failed', error); }
+        }
+      }
     });
     return () => { active = false; };
   }, [state, ready, accountScope]);
@@ -1329,6 +1341,12 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // FITNESS
   const saveWorkout = useCallback(
     (workout: Omit<WorkoutSession, 'id' | 'createdAt'> & { id?: string }, completionId?: string) => {
+      const newId = workout.id ? undefined : completionId ?? uid('wo');
+      if (newId && !(stateRef.current.workouts ?? []).some(w => w.id === newId)) {
+        const pending = pendingWorkoutEvents.current.get(accountScope) ?? new Set<string>();
+        pending.add(newId);
+        pendingWorkoutEvents.current.set(accountScope, pending);
+      }
       mutate(
         (prev) => {
           const list = prev.workouts ?? [];
@@ -1341,7 +1359,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
           }
           const created: WorkoutSession = {
             ...workout,
-            id: completionId ?? uid('wo'),
+            id: newId!,
             createdAt: new Date().toISOString(),
           };
           return { ...prev, workouts: [created, ...list] };
@@ -1350,7 +1368,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       );
       pushToast({ message: workout.id ? 'Workout updated' : 'Workout logged', tone: 'success' });
     },
-    [mutate, pushToast],
+    [mutate, pushToast, accountScope],
   );
 
   const deleteWorkout = useCallback(
