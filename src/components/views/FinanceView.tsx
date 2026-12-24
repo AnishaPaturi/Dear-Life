@@ -429,9 +429,9 @@ export const FinanceView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 anim-fade-up">
+    <div className="dl-village-finance space-y-5 anim-fade-up">
       {/* Page Header & Month Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="dl-finance-header flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             Finance
@@ -492,7 +492,7 @@ export const FinanceView: React.FC = () => {
       {/* Animated Wallet & Savings Jar Stage */}
       <div className="grid gap-4 lg:grid-cols-12 anim-card-rise anim-stagger-1">
         {/* Wallet Card: Earnings In / Spendings Out */}
-        <section className="sheet-card flex flex-col justify-between gap-4 p-6 lg:col-span-7">
+        <section className="dl-finance-balance sheet-card flex flex-col justify-between gap-4 p-4 sm:p-6 lg:col-span-7">
           <div className="flex flex-col-reverse items-center justify-between gap-4 sm:flex-row sm:items-center">
             <div className="w-full flex-1 space-y-3">
               <div>
@@ -607,7 +607,7 @@ export const FinanceView: React.FC = () => {
         </section>
 
         {/* Savings Jar Card */}
-        <section className="sheet-card flex flex-col justify-between gap-4 p-6 lg:col-span-5">
+        <section className="dl-finance-savings sheet-card flex flex-col justify-between gap-4 p-4 sm:p-6 lg:col-span-5">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
