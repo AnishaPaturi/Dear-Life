@@ -18,8 +18,9 @@ export const FocusTree: React.FC<FocusTreeProps> = ({ progress, isRunning = fals
 
   return (
     <div className="flex flex-col items-center justify-center">
-      <svg viewBox="0 0 220 200" className={dim} role="img" aria-label={`Focus cherry blossom tree at ${Math.round(p * 100)}% growth`}>
+      <svg viewBox="0 0 220 200" className={`${dim} dl-focus-tree max-w-full`} role="img" aria-label={`Focus cherry blossom tree at ${Math.round(p * 100)}% growth`}>
         {/* Soft meadow hill base */}
+        <g className="dl-focus-stars" aria-hidden="true">{Array.from({length:18},(_,i)=><circle key={i} cx={12+(i*37)%196} cy={12+(i*23)%115} r={i%3===0?1.5:0.8} fill="#e0d5ff" opacity={0.45+(i%3)*0.2}/>)}</g>
         <ellipse cx="110" cy="176" rx="76" ry="14" fill="#DCEBD9" />
         <ellipse cx="110" cy="174" rx="58" ry="10" fill="#BBD8B7" opacity="0.7" />
         <circle cx="80" cy="170" r="2.5" fill="#F29EB2" opacity="0.7" />
