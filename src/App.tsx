@@ -162,6 +162,26 @@ const AppShell: React.FC = () => {
   };
 
   const isNight = state.settings.theme === 'night';
+  const [visitDate, setVisitDate] = useState(() => toLocalDateKey(new Date()));
+  useEffect(() => {
+    const refresh = () => setVisitDate(toLocalDateKey(new Date()));
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
+  }, []);
+  useEffect(() => {
+    if (!ready || !user || document.visibilityState !== 'visible' || state.settings.dailyVisits?.[visitDate]) return;
+    updateSettings({ dailyVisits: { ...state.settings.dailyVisits, [visitDate]: true } });
+  }, [ready, user?.id, visitDate, state.settings.dailyVisits, updateSettings]);
+  const visitDays = Object.keys(state.settings.dailyVisits ?? {}).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= visitDate).sort();
+  const previousDay = (key: string) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate()-1); return toLocalDateKey(d); };
+  const visited = new Set(visitDays);
+  let currentStreak = 0;
+  for (let day = visited.has(visitDate) ? visitDate : previousDay(visitDate); visited.has(day); day = previousDay(day)) currentStreak++;
+  let longestStreak = 0, run = 0, prior = '';
+  for (const day of visitDays) { run = previousDay(day) === prior ? run+1 : 1; longestStreak = Math.max(longestStreak,run); prior=day; }
+
 
   // Handle PWA launcher shortcut URLs (/?view=journal, etc.)
   useEffect(() => {
@@ -411,6 +431,17 @@ const AppShell: React.FC = () => {
                       <h1 className="font-display text-3xl">{state.settings.displayName || 'My Profile'}</h1>
                       <p className="break-all text-sm opacity-80">{user?.email ?? 'Local profile'}</p>
                       <button type="button" className="rounded-xl border px-4 py-3 text-sm" onClick={() => navigate('settings')}>Edit profile and daily targets</button>
+                    </section>
+                    <section className="sheet-card space-y-3 p-5">
+                      <h2 className="font-display text-xl">Daily activity</h2>
+                      <p className="text-xs opacity-75">One active day per signed-in visit. Tracking starts with this update.</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[[currentStreak,'Current streak'],[longestStreak,'Longest streak'],[visitDays.length,'Active days']].map(([value,label]) => <div key={label} className="rounded-xl border p-2 text-center"><p className="text-2xl font-semibold">{value}</p><p className="text-xs opacity-75">{label}</p></div>)}
+                      </div>
+                      <p className="text-xs font-medium">Last 28 days</p>
+                      <div className="grid grid-cols-7 gap-2">
+                        {Array.from({length:28},(_,i)=>{const d=new Date(visitDate+'T12:00:00');d.setDate(d.getDate()-27+i);const key=toLocalDateKey(d);return <div key={key} title={key+(visited.has(key)?' · Active':' · No visit')} aria-label={key+(visited.has(key)?' active':' no visit')} className={'rounded-lg border p-2 text-center text-xs '+(visited.has(key)?'bg-[#8970bc] text-white':'opacity-60')}>{d.getDate()}</div>;})}
+                      </div>
                     </section>
                     <section className="sheet-card space-y-3 p-5">
                       <h2 className="font-display text-xl">My life at a glance</h2>
