@@ -1,3 +1,5 @@
+import { dueFitnessReminder } from './lib/fitnessReminders';
+import { sendConfirmedLocalNotification, getNotificationPermission } from './utils/notifications';
 import { clearWidgetSnapshot, publishWidgetSnapshot, fitnessWidgetMetrics } from './platform/widgets/widgetBridge';
 import { listRecoveryCopies, type ArchivedMutation } from './store/idb';
 import { inspectSyncConflicts, keepReviewedLocal } from './lib/sync';
@@ -607,6 +609,37 @@ const AppShell: React.FC = () => {
   );
 };
 
+const fitnessReminderInFlight = new Set<string>();
+function FitnessReminderScheduler() {
+  const { state, ready } = usePlanner();
+  const { user } = useAuth();
+  useEffect(() => {
+    if (!ready || !user || !state.fitnessSettings?.reminder?.enabled) return;
+    let active = true;
+    const check = async () => {
+      if (!active || getNotificationPermission() !== 'granted') return;
+      const date = dueFitnessReminder(state, new Date());
+      if (!date) return;
+      const key = 'dearlife:fitness-reminder:v1:' + user.id;
+      if (fitnessReminderInFlight.has(key)) return;
+      fitnessReminderInFlight.add(key);
+      try {
+        if (localStorage.getItem(key) === date) return;
+        // Reserve before sending; release on failure. Avoid sending if storage is unavailable.
+        localStorage.setItem(key, date);
+        const ok = await sendConfirmedLocalNotification('Dear, Life', 'A little movement for yourself today. Your planned workout is waiting whenever you are ready.', 'fitness-reminder-' + date);
+        if (!ok && localStorage.getItem(key) === date) localStorage.removeItem(key);
+      } catch { /* Storage unavailable: skip rather than repeatedly notify. */ }
+      finally { fitnessReminderInFlight.delete(key); }
+    };
+    void check();
+    const timer = window.setInterval(check, 30000);
+    window.addEventListener('focus', check);
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', check); };
+  }, [ready, user?.id, state.fitnessSettings, state.fitnessPlan, state.workouts]);
+  return null;
+}
+
 function FitnessWidgetPublisher() {
   const { state, ready } = usePlanner();
   const { user } = useAuth();
@@ -665,6 +698,7 @@ const AuthGate: React.FC = () => {
     <PlannerProvider key={session?.user.id ?? 'local-preview'}>
       <NutritionProvider>
         <FitnessWidgetPublisher />
+        <FitnessReminderScheduler />
         <AppShell />
       </NutritionProvider>
     </PlannerProvider>
