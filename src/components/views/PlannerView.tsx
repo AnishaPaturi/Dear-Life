@@ -291,6 +291,26 @@ export const PlannerView: React.FC = () => {
         )}
       </div>
 
+      {view !== 'tasks' && (state.fitnessPlan ?? []).length > 0 && (
+        <section className="sheet-card space-y-3 p-4">
+          <h2 className="font-display text-base font-semibold text-[#2B1B1E]">Fitness schedule</h2>
+          <p className="text-xs text-[#6C565A]">Recurring weekly targets from Fitness. These are planned activities, not completed workouts or timed calendar events.</p>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {(view === 'day' ? [anchorDate] : view === 'week' ? weekDates : [anchorDate]).map(date => {
+              const dayIndex = (parseDateKey(date).getDay() + 6) % 7;
+              const plan = (state.fitnessPlan ?? []).find(d => d.dayIndex === dayIndex);
+              if (!plan) return null;
+              return <div key={date} className="rounded-lg border border-[#E8DDDE] p-3">
+                <p className="text-xs text-[#6C565A]">{formatShortDate(date)} · {plan.label}</p>
+                <p className="text-sm font-medium text-[#2B1B1E]">{plan.focus}</p>
+                <p className="text-xs text-[#6C565A]">{plan.type === 'rest' ? 'Rest day' : plan.targetMinutes + ' min planned'}</p>
+              </div>;
+            })}
+          </div>
+          {view === 'month' && <p className="text-xs text-[#6C565A]">Showing the selected date only. Switch to Week to see the full weekly schedule.</p>}
+        </section>
+      )}
+
       {/* DAY TIME-BLOCKING VIEW */}
       {view === 'day' && (
         <div className="grid gap-6 lg:grid-cols-12">
