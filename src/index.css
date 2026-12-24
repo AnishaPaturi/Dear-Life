@@ -682,3 +682,19 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-settings [class*="text-[#9E1B24]"], [data-theme="night"] .dl-village-settings [class*="text-[#A62435]"] { color:#e7b2cb; }
 [data-theme="night"] .dl-village-settings [class*="bg-[#F9ECEB]"] { background:#414363; color:#f3efff; }
 [data-theme="night"] .dl-village-settings [class*="bg-[#FDF4F5]"] { background:#483044; color:#f3efff; }
+
+/* Shared navigation shell */
+.dl-bottom-nav button { position:relative; min-width:0; padding:5px 1px; }
+.dl-bottom-nav button[aria-current="page"]::before { content:""; position:absolute; top:2px; width:22px; height:2px; border-radius:4px; background:currentColor; }
+.dl-bottom-nav button[aria-current="page"] { background:#eee6fa; color:#65558d; }
+[data-theme="night"] .dl-shell .dl-sidebar { background:#20223b; border-color:#414363; }
+[data-theme="night"] .dl-shell :is(.dl-mobile-header,.dl-desktop-header,.dl-bottom-nav) { background:#20223bf5; border-color:#414363; color:#f3efff; }
+[data-theme="night"] .dl-sidebar > div { border-color:#414363; }
+[data-theme="night"] .dl-bottom-nav button { color:#c1bddb; }
+[data-theme="night"] .dl-bottom-nav button[aria-current="page"], [data-theme="night"] .dl-bottom-nav button[aria-expanded="true"] { background:#414363; color:#e0d5ff; }
+[data-theme="night"] .dl-more-menu button { border-color:#55577a; color:#c1bddb; }
+[data-theme="night"] .dl-more-menu button[aria-current="page"] { background:#414363; color:#e0d5ff; }
+[data-theme="night"] :is(.dl-sidebar,.dl-mobile-header,.dl-desktop-header) button[class*="bg-[#9E1B24]"] { background:#65558d; color:#fff; }
+[data-theme="night"] :is(.dl-mobile-header,.dl-desktop-header) button { border-color:#55577a; }
+[data-theme="night"] :is(.dl-mobile-header,.dl-desktop-header) [class*="text-[#E6C47F]"], [data-theme="night"] :is(.dl-mobile-header,.dl-desktop-header) [class*="text-[#7A1219]"] { color:#e0d5ff; }
+@media(max-width:359px) { .dl-bottom-nav button { font-size:9px; } .dl-mobile-header { padding-left:8px; padding-right:8px; } }
