@@ -556,3 +556,24 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-wellness :is(input:not([type="range"]),textarea) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
 [data-theme="night"] .dl-village-wellness :is(h1,h2,h3,p,span)[class*="text-[#2B1B1E]"] { color:#f3efff; }
 [data-theme="night"] .dl-village-wellness :is(p,span,label)[class*="text-[#6C565A]"] { color:#c1bddb; }
+
+/* Planner: shared calendar and task surfaces */
+.dl-planner-header { background:linear-gradient(125deg,#eee6fa,#faf3ec); border:1px solid #d8cce8; }
+.dl-task-priority { display:inline-block; padding:2px 6px; border-radius:6px; background:#e9e2f7; color:#51436f; }
+.dl-task-priority[data-priority="high"] { background:#f5dce4; color:#8b304e; }
+.dl-task-priority[data-priority="low"] { background:#dcebe1; color:#38654b; }
+[data-theme="night"] .dl-planner-header { background:linear-gradient(125deg,#393454,#20223b); border-color:#55577a; }
+[data-theme="night"] .dl-planner-tabs { background:#20223b; }
+[data-theme="night"] .dl-planner-tabs button[aria-pressed="true"] { background:#414363; color:#f3efff; }
+[data-theme="night"] .dl-planner-tabs button[aria-pressed="false"] { color:#c1bddb; }
+[data-theme="night"] .dl-planner-day { background:#303250; border-color:#414363; }
+[data-theme="night"] .dl-planner-day:hover { background:#414363; }
+[data-theme="night"] .dl-planner-day[aria-current="date"] { border-color:#c4b5fd; background:#454363; }
+[data-theme="night"] .dl-planner-day[aria-current="date"] > span { color:#e0d5ff; }
+[data-theme="night"] .dl-village-planner :is(h1,h2,h3,p,span)[class*="text-[#2B1B1E]"] { color:#f3efff; }
+[data-theme="night"] .dl-village-planner :is(p,span,label)[class*="text-[#6C565A]"], [data-theme="night"] .dl-village-planner [class*="text-[#8C767A]"] { color:#c1bddb; }
+[data-theme="night"] .dl-village-planner :is(input:not([type="checkbox"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
+[data-theme="night"] .dl-task-priority { background:#454363; color:#e0d5ff; }
+[data-theme="night"] .dl-task-priority[data-priority="high"] { background:#613c52; color:#ffd1e0; }
+[data-theme="night"] .dl-task-priority[data-priority="low"] { background:#304e46; color:#c4e9d3; }
+@media(max-width:480px) { .dl-planner-day { min-height:64px; padding:3px; } }
