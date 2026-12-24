@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../store/AuthContext';
 import { usePlanner } from '../../store/PlannerContext';
-import { getNotificationPermission, requestNotificationPermission, sendLocalNotification } from '../../utils/notifications';
+import { getNotificationPermission, requestNotificationPermission, sendConfirmedLocalNotification, refreshNotificationPermission } from '../../utils/notifications';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { usePWAInstall } from '../pwa/usePWAInstall';
 import { ConnectedAppsView } from './ConnectedAppsView';
@@ -47,6 +47,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { isInstalled, isIOS } = usePWAInstall();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [notifPerm, setNotifPerm] = useState(getNotificationPermission());
+  React.useEffect(()=>{let active=true;const refresh=()=>{void refreshNotificationPermission().then(p=>{if(active)setNotifPerm(p);});};refresh();window.addEventListener('focus',refresh);return()=>{active=false;window.removeEventListener('focus',refresh);};},[]);
   const [confirmReset, setConfirmReset] = useState(false);
   const [deleteStep, setDeleteStep] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -60,10 +61,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const res = await requestNotificationPermission();
     setNotifPerm(res);
     if (res === 'granted') {
-      sendLocalNotification('Dear, Life', 'Gentle reminders are now enabled for this browser.', 'welcome');
+      await sendConfirmedLocalNotification('Dear, Life', 'Gentle reminders are now enabled on this device.', 'welcome');
       pushToast({ message: 'Notifications enabled', tone: 'success' });
     } else if (res === 'unsupported') {
-      pushToast({ message: 'This browser does not support notifications. In-app reminders remain available.' });
+      pushToast({ message: 'This device does not support notifications. In-app reminders remain available.' });
     }
   };
 
