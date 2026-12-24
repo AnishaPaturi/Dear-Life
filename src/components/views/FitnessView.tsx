@@ -351,6 +351,10 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   const [editingSteps, setEditingSteps] = useState(false);
   const [stepsInput, setStepsInput] = useState('');
   const [selectedChartDay, setSelectedChartDay] = useState<string>(today);
+  const [activityMonth, setActivityMonth] = useState(today.slice(0,7));
+  const monthStart = new Date(activityMonth + '-01T12:00:00');
+  const monthLength = new Date(monthStart.getFullYear(),monthStart.getMonth()+1,0).getDate();
+  const shiftMonth = (delta: number) => { const d = new Date(monthStart); d.setMonth(d.getMonth()+delta); setActivityMonth(toLocalDateKey(d).slice(0,7)); };
 
   // Modal state for logging/editing workouts
   const [modalOpen, setModalOpen] = useState(false);
@@ -678,13 +682,14 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       </div>
 
       <section className="dl-fitness-live sheet-card space-y-3 p-5">
-        <h2 className="font-display text-base font-semibold">Live workout</h2>
-        {storageError && <p role="alert" className="text-xs text-red-700">Unable to save the active timer on this device.</p>}
-        {!activeWorkout ? <button type="button" className="rounded-xl bg-[#A62435] px-4 py-2 text-sm text-white" onClick={() => {
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-base font-semibold">Live workout</h2>
+        {!activeWorkout && <button type="button" className="min-h-[44px] rounded-xl bg-[#A62435] px-4 py-2 text-sm text-white" onClick={() => {
           const now = Date.now();
           setClock(now);
           setActiveWorkout({ id: uid('wo'), startedAt: now, elapsedMs: 0 });
-        }}>Start workout</button> : <>
+        }}>Start workout</button>}</div>
+        {storageError && <p role="alert" className="text-xs text-red-700">Unable to save the active timer on this device.</p>}
+        {activeWorkout && <>
           <p role="timer" className="dl-fitness-clock font-mono text-4xl tabular-nums">{Math.floor(activeElapsed / 60000)}:{String(Math.floor(activeElapsed / 1000) % 60).padStart(2, '0')}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="rounded-lg border px-3 py-2" onClick={() => {
@@ -794,6 +799,20 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       </section>}
 
       {/* OVERVIEW */}
+      {section === 'overview' && <section className="sheet-card space-y-3 p-4 sm:p-5">
+        <h2 className="font-display text-lg font-semibold">Activity calendar</h2>
+        <div className="flex items-center justify-between gap-2">
+          <button type="button" aria-label="Previous month" onClick={()=>shiftMonth(-1)} className="min-h-[44px] min-w-[44px] rounded-lg border">‹</button>
+          <p className="text-sm font-semibold">{monthStart.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</p>
+          <button type="button" aria-label="Next month" disabled={activityMonth>=today.slice(0,7)} onClick={()=>shiftMonth(1)} className="min-h-[44px] min-w-[44px] rounded-lg border disabled:opacity-40">›</button>
+        </div>
+        <div className="grid grid-cols-7 gap-1">
+          {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=><span key={d} className="text-center text-[10px] opacity-75">{d}</span>)}
+          {Array.from({length:monthStart.getDay()},(_,i)=><span key={'blank'+i}/>)}
+          {Array.from({length:monthLength},(_,i)=>{const key=activityMonth+'-'+String(i+1).padStart(2,'0');const records=validWorkouts(workouts,[key]);const mins=records.reduce((sum,w)=>sum+w.durationMinutes,0);return <button key={key} type="button" disabled={key>today} aria-pressed={selectedChartDay===key} aria-label={key+' · '+mins+' workout minutes'} onClick={()=>setSelectedChartDay(key)} className={'min-h-[44px] min-w-0 rounded-lg border text-xs disabled:opacity-30 '+(selectedChartDay===key?'ring-2 ring-[#a99ae8] ':'')+(mins>0?'bg-[#8970bc] text-white':'')}><span>{i+1}</span>{mins>0&&<span className="block text-[9px]">{mins}m</span>}</button>;})}
+        </div>
+        <div className="rounded-xl border p-3 text-sm"><p className="font-semibold">{formatShortDate(selectedChartDay)} · {selectedDayMinutes} min</p><p className="text-xs opacity-75">{selectedDayWorkouts.length} workouts · {selectedDaySteps.toLocaleString()} steps</p>{selectedDayWorkouts.map(w=><p key={w.id} className="mt-1 text-xs">{w.title} · {w.durationMinutes} min</p>)}</div>
+      </section>}
       {section === 'overview' && (
         <div className="space-y-5">
           {/* Hero row: Concentric Movement Ring + Today's Metrics & Steps */}
