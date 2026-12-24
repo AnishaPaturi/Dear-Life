@@ -66,3 +66,23 @@ test('history conversion includes actual completed sets only', () => {
   assert.deepEqual(completedGuidedExercises(next,()=> 'ex'),[{id:'ex',name:'Wall push-up',sets:[{id:'w:0',reps:5,weight:0}]}]);
   assert.deepEqual(completedGuidedExercises(s,()=> 'ex'),[]);
 });
+
+test('interrupted guided workout retains completed sets and rejects replay after restore', () => {
+  const s=create();
+  const first=recordGuidedSet(s,s.sets[0].id,{status:'completed',actualReps:7,weight:2});
+  const restored=restoreGuidedSession(JSON.stringify(first),s.workoutId)!;
+  assert.equal(recordGuidedSet(restored,s.sets[0].id,{status:'completed',actualReps:9,weight:3}),restored);
+  const finished=recordGuidedSet(restored,s.sets[1].id,{status:'completed',actualReps:8,weight:0});
+  assert.equal(nextGuidedSet(finished),undefined);
+  assert.equal(recordGuidedSet(finished,s.sets[1].id,{status:'skipped'}),finished);
+  assert.deepEqual(completedGuidedExercises(finished,()=> 'ex').flatMap(e=>e.sets).map(s=>s.reps),[7,8]);
+});
+test('failed guided storage write preserves last saved progress in storage fixture', () => {
+  const s=create();
+  let raw='';
+  const storage={getItem:()=>raw,setItem:(_k:string,v:string)=>{raw=v;},removeItem:()=>{raw='';}};
+  persistGuidedSession(storage,'account',s);
+  const next=recordGuidedSet(s,s.sets[0].id,{status:'completed',actualReps:8,weight:0});
+  assert.throws(()=>persistGuidedSession({...storage,setItem:()=>{throw new Error('quota');}},'account',next),/quota/);
+  assert.deepEqual(loadGuidedSession(storage,'account',s.workoutId),s);
+});
