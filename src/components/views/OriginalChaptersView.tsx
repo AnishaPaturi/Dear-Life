@@ -123,14 +123,17 @@ const PeriodPanel: React.FC<{ year: number }> = ({ year }) => {
 };
 
 const SkincarePanel: React.FC<{ year: number }> = ({ year }) => {
-  type Data = { checks: Record<string, boolean>; notes: Record<string, string> };
-  const { value, update } = useCloudRecord<Data>('skincare:v1', { checks: {}, notes: {} }, year);
+  type Data = { checks: Record<string, boolean>; notes: Record<string, string>; routine?: {id:string; label:string; archived?:boolean}[] };
+  const { value, update, ready } = useCloudRecord<Data>('skincare:v1', { checks: {}, notes: {} }, year);
   const [date, setDate] = useState(toLocalDateKey());
-  const tasks = [
+  const defaults = [
     'AM cleanse', 'AM tone (optional)', 'AM serum (optional)', 'AM moisturize', 'AM sunscreen',
     'PM remove makeup / SPF', 'PM cleanse', 'PM serum (optional)', 'PM moisturize', 'PM lip care',
     'Drink water', 'Get enough sleep', 'Eat well & stay active',
   ];
+  const tasks = value.routine ?? defaults.map((label,i)=>({id:String(i),label,archived:false}));
+  const [newStep,setNewStep] = useState('');
+  const [editing,setEditing] = useState(false);
   return (
     <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -140,13 +143,15 @@ const SkincarePanel: React.FC<{ year: number }> = ({ year }) => {
         </div>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-[#DFB8BA] px-3 py-1.5 text-xs" />
       </div>
+      <button type="button" disabled={!ready} className="rounded-lg border px-3 py-2" onClick={()=>setEditing(!editing)}>{editing?'Finish editing':'Edit routine'}</button>
+      {editing && <form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();if(!newStep.trim())return;const item={id:crypto.randomUUID(),label:newStep.trim()};update(old=>({...old,routine:[...(old.routine??tasks),item]}));setNewStep('');}}><input aria-label="New routine step" value={newStep} onChange={e=>setNewStep(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2" placeholder="New skincare step"/><button className="rounded-lg border px-3">Add</button></form>}
       <div className="grid gap-2 sm:grid-cols-2">
-        {tasks.map((t, idx) => {
-          const k = `${date}:${idx}`;
+        {tasks.filter(t=>!t.archived).map(t => {
+          const k = `${date}:${t.id}`;
           const done = !!value.checks[k];
-          return (
+          return editing ? <div key={t.id} className="flex gap-2"><input aria-label={'Rename '+t.label} defaultValue={t.label} onBlur={e=>{const label=e.target.value.trim();if(label)update(old=>({...old,routine:(old.routine??tasks).map(x=>x.id===t.id?{...x,label}:x)}));}} className="min-w-0 flex-1 rounded-lg border p-2"/><button type="button" className="rounded-lg border px-2" onClick={()=>update(old=>({...old,routine:(old.routine??tasks).map(x=>x.id===t.id?{...x,archived:true}:x)}))}>Remove</button></div> : (
             <button
-              key={t}
+              key={t.id}
               type="button"
               onClick={() => update((old) => ({ ...old, checks: { ...old.checks, [k]: !old.checks[k] } }))}
               className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm ${done ? 'border-[#9E1B24] bg-[#F9ECEB] text-[#7A1219]' : 'border-[#EED8D9] text-[#3A1518]'}`}
@@ -154,7 +159,7 @@ const SkincarePanel: React.FC<{ year: number }> = ({ year }) => {
               <span className={`flex h-5 w-5 items-center justify-center rounded border ${done ? 'border-[#9E1B24] bg-[#9E1B24] text-white' : 'border-[#DFB8BA]'}`}>
                 {done && <Check className="h-3 w-3" />}
               </span>
-              <span>{t}</span>
+              <span>{t.label}</span>
             </button>
           );
         })}
@@ -388,26 +393,32 @@ const BrainDumpPanel: React.FC<{ year: number }> = ({ year }) => {
 };
 
 const BucketListPanel: React.FC<{ year: number }> = ({ year }) => {
-  const { value, update } = useCloudRecord<Record<string, boolean>>('bucket-list:v1', {}, year);
+  const { value, update, ready } = useCloudRecord<Record<string, boolean>>('bucket-list:v1', {}, year);
   const items = [
     'Watch a sunrise', 'Take a solo day trip', 'Visit a new city', 'See a live show',
     'Swim in the ocean', 'Have a picnic', 'Visit a museum', 'Go to a farmers market',
     'Watch the stars', 'Walk or run a 5k', 'Read 12 books', 'Try a new hobby',
     'Master one recipe', 'Pick up a new language', 'Try a pottery class', 'Learn to play one song',
   ];
+  const {value:custom,update:updateCustom,ready:customReady}=useCloudRecord<{items:{id:string;label:string;archived?:boolean}[]}>('bucket-list-custom:v1',{items:[]},year);
+  const entries=custom.items.length?custom.items:items.map(label=>({id:label.toLowerCase(),label,archived:false}));
+  const [draft,setDraft]=useState('');
+  const [editing,setEditing]=useState(false);
   return (
     <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div>
         <h2 className="font-display text-lg font-semibold text-[#3A1518]">Bucket List</h2>
         <p className="text-xs text-[#8C6A6D]">Keep track of experiences you want to have.</p>
       </div>
+      <button type="button" disabled={!ready||!customReady} className="rounded-lg border px-3 py-2" onClick={()=>setEditing(!editing)}>{editing?'Finish editing':'Edit bucket list'}</button>
+      {editing&&<form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();if(!draft.trim())return;updateCustom(old=>({items:[...(old.items.length?old.items:entries),{id:crypto.randomUUID(),label:draft.trim()}]}));setDraft('');}}><input aria-label="New aspiration" value={draft} onChange={e=>setDraft(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2"/><button className="rounded-lg border px-3">Add</button></form>}
       <div className="grid gap-2 sm:grid-cols-2">
-        {items.map((item) => {
-          const k = item.toLowerCase();
+        {entries.filter(item=>!item.archived).map(item => {
+          const k = item.id;
           const done = !!value[k];
-          return (
+          return editing ? <div key={k} className="flex gap-2"><input aria-label={'Rename '+item.label} defaultValue={item.label} onBlur={e=>{const label=e.target.value.trim();if(label)updateCustom(old=>({items:(old.items.length?old.items:entries).map(x=>x.id===k?{...x,label}:x)}));}} className="min-w-0 flex-1 rounded-lg border p-2"/><button type="button" className="rounded-lg border px-2" onClick={()=>updateCustom(old=>({items:(old.items.length?old.items:entries).map(x=>x.id===k?{...x,archived:true}:x)}))}>Remove</button></div> : (
             <button
-              key={item}
+              key={k}
               type="button"
               onClick={() => update((old) => ({ ...old, [k]: !old[k] }))}
               className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm ${done ? 'border-[#9E1B24] bg-[#F9ECEB] text-[#7A1219] line-through' : 'border-[#EED8D9] text-[#3A1518]'}`}
@@ -415,7 +426,7 @@ const BucketListPanel: React.FC<{ year: number }> = ({ year }) => {
               <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${done ? 'border-[#9E1B24] bg-[#9E1B24] text-white' : 'border-[#DFB8BA]'}`}>
                 {done && <Check className="h-3 w-3" />}
               </span>
-              <span>{item}</span>
+              <span>{item.label}</span>
             </button>
           );
         })}
