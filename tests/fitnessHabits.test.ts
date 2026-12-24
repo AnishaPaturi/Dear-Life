@@ -20,7 +20,7 @@ test('edited and deleted workouts recalculate progress',()=>{
 test('manual and Booklynn rules retain stored progress',()=>{
  const manual={...habit,id:'manual',fitnessRule:undefined};
  const reading:Habit={...habit,id:'reading',integrationRule:{providerId:'booklynn',enabled:true,condition:'minutes',threshold:20}};
- const state={habits:[habit,manual,reading],workouts:[workout('a',15)],habitLogs:{[date]:{h:99,manual:2,reading:1}}} as PlannerState;
+ const state={habits:[habit,manual,reading],workouts:[workout('a',15)],habitLogs:{[date]:{h:99,manual:2,reading:1}}} satisfies Pick<PlannerState, 'habits' | 'workouts' | 'habitLogs'>;
  assert.equal(habitProgress(state,habit,date),15);
  assert.deepEqual(habitProgressLogs(state,date),{h:15,manual:2,reading:1});
 });
