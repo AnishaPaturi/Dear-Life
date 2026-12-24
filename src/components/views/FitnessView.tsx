@@ -544,21 +544,25 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
 
   const activeKey = 'dearlife:active-workout:v1:' + accountScope;
   const [storageError, setStorageError] = useState(false);
-  const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(() => {
+  const [activeWorkout, setActiveWorkoutState] = useState<ActiveWorkout | null>(() => {
     try {
       return restoreActiveWorkout(localStorage.getItem(activeKey), () => uid('wo'));
     } catch { /* Storage may be unavailable. */ }
     return null;
   });
-  useEffect(() => {
+  const activeWorkoutRef = useRef(activeWorkout);
+  const setActiveWorkout = (update: ActiveWorkout | null | ((previous: ActiveWorkout | null) => ActiveWorkout | null)) => {
+    const next = typeof update === 'function' ? update(activeWorkoutRef.current) : update;
     try {
-      if (activeWorkout) localStorage.setItem(activeKey, JSON.stringify(activeWorkout));
+      if (next) localStorage.setItem(activeKey, JSON.stringify(next));
       else localStorage.removeItem(activeKey);
       setStorageError(false);
     } catch {
       setStorageError(true);
     }
-  }, [activeKey, activeWorkout]);
+    activeWorkoutRef.current = next;
+    setActiveWorkoutState(next);
+  };
   useEffect(() => {
     if (activeWorkout && workoutCommitted(activeWorkout, persistedWorkoutIds)) {
       setActiveWorkout(null);
