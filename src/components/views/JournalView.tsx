@@ -1,3 +1,4 @@
+import { dailyActivity } from '../../lib/dailyWellness';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Edit3, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { DAILY_PROMPTS } from '../../store/defaults';
@@ -50,6 +51,7 @@ export const JournalView: React.FC = () => {
   const [draftNotice, setDraftNotice] = useState('');
 
   const activeMood = state.moodLogs[selectedDate];
+  const movement = useMemo(() => dailyActivity(state.workouts ?? [], selectedDate), [state.workouts, selectedDate]);
 
   // Restore draft when switching dates or starting a new entry
   useEffect(() => {
@@ -185,6 +187,12 @@ export const JournalView: React.FC = () => {
         </div>
       </div>
 
+      {movement.count > 0 && <section className="sheet-card mx-auto max-w-3xl space-y-2 p-4">
+        <h2 className="font-display text-lg font-medium text-[#2B1B1E]">Movement reflection</h2>
+        <p className="text-sm text-[#6C565A]">{formatReadableDate(selectedDate)} · {movement.count} recorded {movement.count === 1 ? 'workout' : 'workouts'} · {movement.minutes} active minutes</p>
+        <p className="text-sm italic text-[#4E7A61]">How did movement feel today? What would you like to remember about it?</p>
+        <p className="text-xs text-[#6C565A]">Optional inspiration for your journal below. Your entries and drafts are never changed by workout updates.</p>
+      </section>}
       {/* Calm Daily Check-in Composer (Frame 00:13) */}
       <form onSubmit={handleSave} className="sheet-card mx-auto max-w-3xl space-y-6 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F2E9EA] pb-3">
