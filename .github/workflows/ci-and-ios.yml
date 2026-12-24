@@ -31,7 +31,7 @@ jobs:
         if: github.ref == 'refs/heads/fix/dependency-security'
         run: |
           npm ls tar glob minimatch workbox-build vite-plugin-pwa --all || true
-          npm pkg set 'overrides.@capacitor/cli.tar=^8.0.2' 'overrides.workbox-build.glob=^15.0.9' 'overrides.workbox-build.glob.minimatch=^11.0.21'
+          node --input-type=commonjs -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...p.overrides,"@capacitor/cli":{tar:"^8.0.2"},"workbox-build":{glob:{".":"^15.0.9",minimatch:"^11.0.21"}}}; fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");'
           npm install --package-lock-only --ignore-scripts
           npm ci
           npm ls tar glob minimatch workbox-build vite-plugin-pwa --all || true
