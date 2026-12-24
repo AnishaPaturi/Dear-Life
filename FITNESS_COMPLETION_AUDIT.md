@@ -59,3 +59,13 @@ Audit existing weekly plan editor and defaults; validate plan data at the shared
 - Implemented and verified (pure calculations): daily activity and hydration deduplication, invalid value filtering, missing versus zero energy. CI 51517803205 passed.
 - Partially implemented: Home, Fitness, Kitty Bites, Wellness and widget totals use shared helpers where applicable. Weekly regression test added; latest CI and cross-device verification pending.
 - Missing or unverified: AI adaptive workout generation, onboarding completion, Journal and notification integration, durable event delivery, native WidgetKit packaging and physical iPhone end-to-end testing. Do not classify the overall Fitness module as complete.
+
+
+## Phase 7 — Adaptive and optional AI Fitness verification
+
+- Implemented and verified (CI): local adaptive planning, conservative duration adjustment and regression tests; AI response validation tests; optional Gemini preview frontend and stale-baseline guard. CI runs 51519455230, 51520544774, 51522349001, 51522463738 succeeded.
+- Partially implemented: gemini-fitness Edge Function deployed ACTIVE v2 with JWT verification, explicit server activation gate, authenticated user check, bounded schedule payload, 15-second upstream timeout and quota RPC. No live authenticated Gemini request verified.
+- Implemented and verified (database access checks only): private quota schema denies authenticated direct schema access; RLS enabled; anonymous execute denied; authenticated execute granted; reservation without user identity returns false.
+- Partially implemented: five requests per UTC day and 60-second cooldown; authenticated sequential and concurrent enforcement not tested. Project-wide spending cap not implemented.
+- Partially implemented: frontend explicit consent, local fallback and approval; actual offline, error and physical iOS behavior not verified.
+- Blocked by external infrastructure: authenticated end-to-end testing requires a test account/session; activation secret state and upstream Gemini availability not independently verified. Do not enable AI until verified and usage controls reviewed.
