@@ -619,3 +619,18 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-food :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
 [data-theme="night"] .dl-food-progress { background:#45476a; }
 @media(prefers-reduced-motion:reduce) { .dl-food-progress * { transition:none; } }
+
+/* Growth and reflections */
+.dl-growth-header { background:linear-gradient(125deg,#eee6fa,#faf3ec); border:1px solid #d8cce8; }
+[data-theme="night"] .dl-growth-header { background:linear-gradient(125deg,#393454,#20223b); border-color:#55577a; }
+[data-theme="night"] .dl-growth-tabs { background:#20223b; }
+[data-theme="night"] .dl-growth-tabs button { color:#c1bddb; }
+[data-theme="night"] .dl-growth-tabs button[class*="bg-white"] { background:#414363; color:#f3efff; }
+[data-theme="night"] .dl-growth-stat { background:linear-gradient(145deg,#343454,#242640); }
+[data-theme="night"] .dl-growth-badge, [data-theme="night"] .dl-growth-goal { border-color:#55577a; }
+[data-theme="night"] .dl-growth-day { border-color:#55577a; }
+[data-theme="night"] .dl-village-growth [class*="text-[#2B1B1E]"] { color:#f3efff; }
+[data-theme="night"] .dl-village-growth [class*="text-[#6C565A]"], [data-theme="night"] .dl-village-growth [class*="text-[#8C767A]"] { color:#c1bddb; }
+[data-theme="night"] .dl-village-growth [class*="text-[#A62435]"] { color:#c4b5fd; }
+[data-theme="night"] .dl-village-growth button[class*="bg-[#A62435]"] { background:#65558d; color:#fff; }
+[data-theme="night"] .dl-village-growth :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
