@@ -27,6 +27,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Dependency security audit
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e 'const a = require("./npm-audit.json"); if (a.error || !a.metadata || !a.vulnerabilities) { console.error(a.error || "Invalid audit report"); process.exit(1); } console.log(JSON.stringify(a.metadata.vulnerabilities)); for (const [name,v] of Object.entries(a.vulnerabilities)) console.log(JSON.stringify({name,severity:v.severity,isDirect:v.isDirect,via:v.via,fixAvailable:v.fixAvailable}));'
+
+      - name: Upload dependency audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-security-audit
+          path: npm-audit.json
+          if-no-files-found: warn
+
       - name: TypeScript verification
         run: npm run typecheck
 
