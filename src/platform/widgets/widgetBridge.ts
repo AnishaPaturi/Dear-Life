@@ -13,30 +13,30 @@ export interface DearLifeWidgetSnapshot {
     hideFinance: boolean;
     hideWellness: boolean;
   };
-  nutrition: {
+  nutrition?: {
     calories: number;
     calorieGoal: number;
     proteinG: number;
     carbsG: number;
     fatG: number;
   };
-  hydration: {
+  hydration?: {
     amountMl: number;
     goalMl: number;
   };
-  fasting: {
+  fasting?: {
     isActive: boolean;
     protocol: string;
     startedAt: string | null;
     targetHours: number;
   };
-  habits: {
+  habits?: {
     completedToday: number;
     totalToday: number;
     topStreak: number;
   };
   fitness?: { activeMinutes: number; activeGoal: number; steps: number; stepsGoal: number; weeklyWorkouts: number; weeklyGoal: number };
-  reading: {
+  reading?: {
     currentBookTitle: string | null;
     progressPct: number;
     dailyMinutes: number;
@@ -58,7 +58,12 @@ export const WIDGET_DEEP_LINKS = {
 export const APP_GROUP_ID = 'group.app.dearlife.unified';
 export const SNAPSHOT_STORAGE_KEY = 'dear_life_widget_snapshot_v1';
 
-export async function publishWidgetSnapshot(snapshot: DearLifeWidgetSnapshot): Promise<void> {
+let widgetQueue: Promise<void> = Promise.resolve();
+export function publishWidgetSnapshot(snapshot: DearLifeWidgetSnapshot): Promise<void> {
+  widgetQueue = widgetQueue.then(() => writeWidgetSnapshot(snapshot));
+  return widgetQueue;
+}
+async function writeWidgetSnapshot(snapshot: DearLifeWidgetSnapshot): Promise<void> {
   try {
     const safe = snapshot.privacy.hideWellness ? {...snapshot, fitness: undefined} : snapshot;
     localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(safe));
@@ -84,7 +89,11 @@ export async function publishWidgetSnapshot(snapshot: DearLifeWidgetSnapshot): P
   }
 }
 
-export async function clearWidgetSnapshot(): Promise<void> {
+export function clearWidgetSnapshot(): Promise<void> {
+  widgetQueue = widgetQueue.then(removeWidgetSnapshot);
+  return widgetQueue;
+}
+async function removeWidgetSnapshot(): Promise<void> {
   try {
     localStorage.removeItem(SNAPSHOT_STORAGE_KEY);
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { DearLifeWidgetBridge?: { clearSnapshot: (opts: {appGroupId: string}) => Promise<void> } } } }).Capacitor;
