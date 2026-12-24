@@ -234,7 +234,7 @@ const AppShell: React.FC = () => {
   return (
     <div className="dl-shell flex min-h-[100dvh] bg-[#FDFBF9] text-[#3A1518]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#EED8D9] lg:bg-white">
+      <aside className="dl-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#EED8D9] lg:bg-white">
         <div className="flex h-16 items-center gap-2.5 px-5 border-b border-[#F3E4E5]">
           <BrandMark />
           <span className="font-display text-xl font-semibold tracking-tight whitespace-nowrap">
@@ -253,10 +253,10 @@ const AppShell: React.FC = () => {
                 className={`flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap ${
                   active
                     ? isNight
-                      ? 'bg-[#48212A] text-[#E6C47F]'
+                      ? 'bg-[#414363] text-[#E0D5FF]'
                       : 'bg-[#F9ECEB] text-[#9E1B24]'
                     : isNight
-                      ? 'text-[#CDB59A] hover:bg-[#3A191D] hover:text-[#F6E9D8]'
+                      ? 'text-[#C1BDDB] hover:bg-[#303250] hover:text-[#F3EFFF]'
                       : 'text-[#6C4B4F] hover:bg-[#FDF4F5] hover:text-[#3A1518]'
                 }`}
                 aria-current={active ? 'page' : undefined}
@@ -295,7 +295,7 @@ const AppShell: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[240px]">
         {/* Mobile Top Bar (compact 52px + safe area) */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#EED8D9] bg-white/95 px-4 py-2.5 backdrop-blur-md pt-safe lg:hidden">
+        <header className="dl-mobile-header sticky top-0 z-30 flex items-center justify-between border-b border-[#EED8D9] bg-white/95 px-4 py-2.5 backdrop-blur-md pt-safe lg:hidden">
           <button type="button" onClick={() => setMoreOpen(true)} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center"><Menu className="h-5 w-5" /></button>
           <button
             type="button"
@@ -326,7 +326,7 @@ const AppShell: React.FC = () => {
         </header>
 
         {/* Desktop Subtle Top Bar */}
-        <header className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#EED8D9] lg:bg-[#FDFBF9]/92 lg:px-8 lg:backdrop-blur-md">
+        <header className="dl-desktop-header hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#EED8D9] lg:bg-[#FDFBF9]/92 lg:px-8 lg:backdrop-blur-md">
           <h2 className="font-display text-lg font-semibold whitespace-nowrap">
             {currentNav.label}
           </h2>
@@ -360,7 +360,7 @@ const AppShell: React.FC = () => {
               onClick={toggleTheme}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DFB8BA]/70 hover:border-[#9E1B24]"
               aria-label={isNight ? 'Switch to Day theme' : 'Switch to Night theme'}
-              title={isNight ? 'Candlelit Night theme active' : 'Warm Paper Day theme active'}
+              title={isNight ? 'Midnight village theme active' : 'Warm Paper Day theme active'}
             >
               {isNight ? <Sun className="h-4 w-4 text-[#E6C47F]" /> : <Moon className="h-4 w-4 text-[#7A1219]" />}
             </button>
@@ -383,7 +383,7 @@ const AppShell: React.FC = () => {
         </header>
 
         {/* Viewport */}
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
+        <main className="mx-auto w-full min-w-0 max-w-[1200px] flex-1 px-3 min-[380px]:px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
           {!ready ? (
             <ViewSkeleton />
           ) : (
@@ -417,11 +417,11 @@ const AppShell: React.FC = () => {
         </main>
       </div>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden" aria-label="Mobile navigation">
+      <nav className="dl-bottom-nav fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden" aria-label="Mobile navigation">
         {([{ id: 'today', label: 'Home', icon: Home }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
           <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === id ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
         ))}
-        <button type="button" onClick={() => setProfileOpen(true)} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
+        <button type="button" onClick={() => setProfileOpen(true)} aria-expanded={profileOpen} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
         <button type="button" onClick={() => navigate('settings')} aria-current={view === 'settings' ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === 'settings' ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Settings className="h-5 w-5"/><span>Settings</span></button>
       </nav>
       <Modal open={profileOpen} onClose={() => setProfileOpen(false)} title="Profile">
@@ -433,7 +433,7 @@ const AppShell: React.FC = () => {
         </div>
       </Modal>
       <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="Explore Dear, Life">
-        <div className="max-h-[60dvh] space-y-1 overflow-y-auto">
+        <div className="dl-more-menu max-h-[60dvh] space-y-1 overflow-y-auto">
           <button type="button" onClick={() => {setMoreOpen(false); setProfileOpen(true);}} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><UserRound className="h-5 w-5"/><span>Profile</span></button>
           {NAV_ITEMS.map(({id,label,icon: Icon}) => (
             <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${view === id ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]' : 'border-[#EED8D9]'}`}><Icon className="h-5 w-5"/><span>{id === 'today' ? 'Home' : label}</span></button>
