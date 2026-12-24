@@ -69,3 +69,9 @@ Audit existing weekly plan editor and defaults; validate plan data at the shared
 - Partially implemented: five requests per UTC day and 60-second cooldown; authenticated sequential and concurrent enforcement not tested. Project-wide spending cap not implemented.
 - Partially implemented: frontend explicit consent, local fallback and approval; actual offline, error and physical iOS behavior not verified.
 - Blocked by external infrastructure: authenticated end-to-end testing requires a test account/session; activation secret state and upstream Gemini availability not independently verified. Do not enable AI until verified and usage controls reviewed.
+
+
+## Phases 8–10: Habits, Journal and reminders
+- Habits: derived workout progress, activity filters, daily/weekly/monthly display, streaks, goals, achievements, Today and Growth integrated; regression CI 51566830283 passed. Widgets and physical cross-device verification remain partial.
+- Journal: read-only selected-date workout summary and optional reflection; CI 51566995549 passed. No automatic journal entries or draft mutation introduced.
+- Reminders: opt-in validated settings and foreground account-scoped scheduler, local time 60-minute window, rest-day and completed-workout suppression; CI 51568325346 passed. Eligibility regression tests added, awaiting CI. Local storage reservation and in-process lock are not atomic across tabs or devices. Closed-app Web Push/native scheduling and physical iOS delivery remain unverified. Notification API acceptance is not proof of user-visible delivery.
