@@ -214,7 +214,7 @@ const RestTimerCard: React.FC = () => {
   const secs = remaining % 60;
 
   return (
-    <section className="sheet-card flex flex-col justify-between p-5">
+    <section className="dl-fitness-rest sheet-card flex flex-col justify-between p-5">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-base font-semibold text-[#2B1B1E]">Rest timer</h2>
@@ -634,9 +634,9 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   const selectedDaySteps = stepLogs[selectedChartDay] ?? 0;
 
   return (
-    <div className="space-y-6 anim-fade-up">
+    <div className="dl-village-fitness space-y-6 anim-fade-up">
       {/* Header & view switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="dl-fitness-header flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div>
           <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">Fitness</h1>
           <p className="mt-0.5 text-sm text-[#6C565A]">
@@ -645,7 +645,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
+          <div className="dl-fitness-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
             {([
               ['overview', 'Overview'],
               ['workouts', 'Workouts'],
@@ -677,7 +677,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
         </div>
       </div>
 
-      <section className="sheet-card space-y-3 p-4">
+      <section className="dl-fitness-live sheet-card space-y-3 p-5">
         <h2 className="font-display text-base font-semibold">Live workout</h2>
         {storageError && <p role="alert" className="text-xs text-red-700">Unable to save the active timer on this device.</p>}
         {!activeWorkout ? <button type="button" className="rounded-xl bg-[#A62435] px-4 py-2 text-sm text-white" onClick={() => {
@@ -685,7 +685,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
           setClock(now);
           setActiveWorkout({ id: uid('wo'), startedAt: now, elapsedMs: 0 });
         }}>Start workout</button> : <>
-          <p role="timer" className="font-mono text-2xl tabular-nums">{Math.floor(activeElapsed / 60000)}:{String(Math.floor(activeElapsed / 1000) % 60).padStart(2, '0')}</p>
+          <p role="timer" className="dl-fitness-clock font-mono text-4xl tabular-nums">{Math.floor(activeElapsed / 60000)}:{String(Math.floor(activeElapsed / 1000) % 60).padStart(2, '0')}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="rounded-lg border px-3 py-2" onClick={() => {
               const now = Date.now();
@@ -798,7 +798,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
         <div className="space-y-5">
           {/* Hero row: Concentric Movement Ring + Today's Metrics & Steps */}
           <div className="grid gap-4 lg:grid-cols-12 anim-card-rise anim-stagger-1">
-            <section className="sheet-card flex flex-col items-center justify-between gap-6 p-6 sm:flex-row lg:col-span-7">
+            <section className="dl-fitness-rings sheet-card flex flex-col items-center justify-between gap-6 p-5 sm:flex-row lg:col-span-7">
               <div className="flex items-center justify-center">
                 <MovementRing
                   activeMinutes={todayActiveMins}
