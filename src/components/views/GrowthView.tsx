@@ -22,12 +22,13 @@ export const GrowthView: React.FC<GrowthViewProps> = ({
   const tab = standalone ? initialTab : selectedTab;
   const titles = {bookshelf:'Library',goals:'Goals',vision:'Vision Board',balance:'Life Balance',badges:'Badges'};
 
+  const descriptions = {bookshelf:'Your reading collection and connected Booklynn library.',goals:'Set intentions and track meaningful progress.',vision:'Collect images, quotes and intentions for your future.',balance:'Reflect on satisfaction across the areas of your life.',badges:'Celebrate milestones and recorded accomplishments.'};
   return (
     <div className="dl-village-growth space-y-6 anim-fade-up">
       <div className="dl-growth-header flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div>
           <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">{standalone ? titles[tab] : 'Growth & Reflections'}</h1>
-          <p className="mt-0.5 text-sm text-[#6C565A]">Your bookshelf, intentions, life balance, and quiet milestones.</p>
+          <p className="mt-0.5 text-sm text-[#6C565A]">{standalone ? descriptions[tab] : 'Your bookshelf, intentions, life balance, and quiet milestones.'}</p>
         </div>
         {!standalone && <div className="dl-growth-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           {([
