@@ -1,3 +1,4 @@
+import { fitnessHabitProgress } from '../../lib/fitnessHabits';
 import React, { useMemo, useState } from 'react';
 import { Archive, Check, ChevronLeft, ChevronRight, Edit2, Flame, Plus, Trash2 } from 'lucide-react';
 import { usePlanner } from '../../store/PlannerContext';
@@ -31,7 +32,8 @@ export const HabitsView: React.FC = () => {
   const weekDates = useMemo(() => getLastNDates(7, selectedDate), [selectedDate]);
   const monthDates = useMemo(() => getLastNDates(28, toLocalDateKey()), []);
 
-  const dayLogs = state.habitLogs[selectedDate] ?? {};
+  const progress = (h: Habit, date: string) => fitnessHabitProgress(h, state.workouts ?? [], date) ?? (state.habitLogs[date]?.[h.id] ?? 0);
+  const dayLogs = Object.fromEntries(activeHabits.map(h => [h.id, progress(h, selectedDate)]));
   const dueToday = activeHabits.filter((h) => isHabitDueOnDate(h.frequency, selectedDate, h.customDays));
   const completedToday = dueToday.filter((h) => (dayLogs[h.id] ?? 0) >= h.targetCount).length;
 
@@ -65,7 +67,8 @@ export const HabitsView: React.FC = () => {
       targetCount: Math.max(1, Number(editing.targetCount) || 1),
       reminderTime: editing.reminderTime || undefined,
       archived: editing.archived,
-      integrationRule: editing.integrationRule,
+      integrationRule: editing.fitnessRule ? undefined : editing.integrationRule,
+      fitnessRule: editing.integrationRule?.enabled ? undefined : editing.fitnessRule,
     });
     setEditing(null);
   };
@@ -94,7 +97,7 @@ export const HabitsView: React.FC = () => {
       <HabitGarden
         habits={activeHabits}
         todayLogs={dayLogs}
-        onToggle={(id) => toggleHabit(id, selectedDate)}
+        onToggle={(id) => { if (!activeHabits.find(h=>h.id===id)?.fitnessRule) toggleHabit(id, selectedDate); }}
       />
 
       {/* Controls: Date Navigation + Segmented View Tabs */}
@@ -172,7 +175,7 @@ export const HabitsView: React.FC = () => {
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => toggleHabit(habit.id, selectedDate)}
+                      disabled={!!habit.fitnessRule} onClick={() => toggleHabit(habit.id, selectedDate)}
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
                         done ? 'scale-105 text-white' : 'bg-white text-transparent hover:bg-[#FBF8F7]'
                       }`}
@@ -226,7 +229,7 @@ export const HabitsView: React.FC = () => {
                       <div className="flex items-center gap-1 rounded-lg border border-[#E8DDDE] px-1.5 py-1 text-xs tabular-nums">
                         <button
                           type="button"
-                          onClick={() => incrementHabit(habit.id, -1, selectedDate)}
+                          disabled={!!habit.fitnessRule} onClick={() => incrementHabit(habit.id, -1, selectedDate)}
                           className="h-6 w-6 rounded hover:bg-[#F5EFEE]"
                           aria-label="Decrease count"
                         >
@@ -237,7 +240,7 @@ export const HabitsView: React.FC = () => {
                         </span>
                         <button
                           type="button"
-                          onClick={() => incrementHabit(habit.id, 1, selectedDate)}
+                          disabled={!!habit.fitnessRule} onClick={() => incrementHabit(habit.id, 1, selectedDate)}
                           className="h-6 w-6 rounded hover:bg-[#F5EFEE]"
                           aria-label="Increase count"
                         >
@@ -310,12 +313,12 @@ export const HabitsView: React.FC = () => {
                   <tr key={h.id}>
                     <td className="py-3 pr-4 text-sm font-medium text-[#2B1B1E]">{h.name}</td>
                     {weekDates.map((dk) => {
-                      const done = (state.habitLogs[dk]?.[h.id] ?? 0) >= h.targetCount;
+                      const done = progress(h, dk) >= h.targetCount;
                       return (
                         <td key={dk} className="py-3 text-center">
                           <button
                             type="button"
-                            onClick={() => toggleHabit(h.id, dk)}
+                            disabled={!!h.fitnessRule} onClick={() => toggleHabit(h.id, dk)}
                             className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg border transition-all"
                             style={{
                               borderColor: done ? h.color : '#E3D5D7',
@@ -344,7 +347,7 @@ export const HabitsView: React.FC = () => {
       {tab === 'month' && (
         <div className="sheet-card space-y-5 p-4 sm:p-5">
           {activeHabits.map((h) => {
-            const doneCount = monthDates.filter((dk) => (state.habitLogs[dk]?.[h.id] ?? 0) >= h.targetCount).length;
+            const doneCount = monthDates.filter((dk) => progress(h, dk) >= h.targetCount).length;
             const pct = Math.round((doneCount / monthDates.length) * 100);
             return (
               <div key={h.id} className="space-y-2">
@@ -356,12 +359,12 @@ export const HabitsView: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-14 gap-1 sm:grid-cols-28">
                   {monthDates.map((dk) => {
-                    const done = (state.habitLogs[dk]?.[h.id] ?? 0) >= h.targetCount;
+                    const done = progress(h, dk) >= h.targetCount;
                     return (
                       <button
                         key={dk}
                         type="button"
-                        onClick={() => toggleHabit(h.id, dk)}
+                        disabled={!!h.fitnessRule} onClick={() => toggleHabit(h.id, dk)}
                         title={`${formatShortDate(dk)}${done ? ' — Completed' : ''}`}
                         className="aspect-square w-full rounded-[4px] border transition-colors"
                         style={{
@@ -496,7 +499,7 @@ export const HabitsView: React.FC = () => {
               <input
                 type="number"
                 min={1}
-                max={20}
+                max={editing?.fitnessRule?.metric === 'minutes' ? 1440 : 20}
                 value={editing?.targetCount ?? 1}
                 onChange={(e) => setEditing((prev) => ({ ...prev, targetCount: Number(e.target.value) }))}
                 className="w-full rounded-lg border border-[#E3D5D7] px-3 py-2.5 text-sm text-[#2B1B1E] tabular-nums"
@@ -531,13 +534,20 @@ export const HabitsView: React.FC = () => {
             </div>
           </div>
 
+          <div className="space-y-2 rounded-xl border p-3">
+            <label className="block text-xs font-medium">Fitness automatic progress</label>
+            <select className="w-full rounded-lg border p-2 text-sm" value={editing?.fitnessRule?.metric ?? ''} onChange={e=>{const metric=e.target.value;setEditing(prev=>({...prev,fitnessRule:metric==='minutes'||metric==='sessions'?{metric,activity:prev?.fitnessRule?.activity}:undefined,integrationRule:metric?undefined:prev?.integrationRule}));}}>
+              <option value="">Manual / Booklynn</option><option value="sessions">Workout sessions</option><option value="minutes">Active minutes</option>
+            </select>
+            {editing?.fitnessRule && <><select className="w-full rounded-lg border p-2 text-sm" value={editing.fitnessRule.activity ?? ''} onChange={e=>setEditing(prev=>({...prev,fitnessRule:{...prev!.fitnessRule!,activity:(e.target.value || undefined) as NonNullable<Habit['fitnessRule']>['activity']}}))}><option value="">All activities</option>{['strength','run','walk','yoga','cycling','hiit','stretch','swim'].map(t=><option key={t} value={t}>{t}</option>)}</select><p className="text-xs">Progress comes from recorded workouts. Set the daily target above in sessions or minutes.</p></>}
+          </div>
           {/* Optional Booklynn automatic completion rule */}
           <div className="space-y-2.5 rounded-xl border border-[#EFE5E4] bg-[#FBF8F7] p-3.5">
             <label className="flex cursor-pointer items-center justify-between gap-2 text-xs font-medium text-[#2B1B1E]">
               <span>Auto-complete from Booklynn</span>
               <input
                 type="checkbox"
-                checked={editing?.integrationRule?.enabled === true}
+                disabled={!!editing?.fitnessRule} checked={editing?.integrationRule?.enabled === true}
                 onChange={(e) =>
                   setEditing((prev) => ({
                     ...prev,
