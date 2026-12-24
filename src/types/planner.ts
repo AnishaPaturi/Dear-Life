@@ -304,6 +304,8 @@ export interface PlannerSettings {
   };
   environmentOverride: 'auto' | TimeOfDay;
   theme?: 'day' | 'night';
+  /** Explicit opt-in for Fitness widget data on this account. */
+  fitnessWidgetEnabled?: boolean;
   /** User choice: manage books directly inside Dear, Life or sync via Booklynn. */
   readingSource?: 'local' | 'booklynn';
 }
