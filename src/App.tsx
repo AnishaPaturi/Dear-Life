@@ -163,17 +163,18 @@ const AppShell: React.FC = () => {
 
   const isNight = state.settings.theme === 'night';
   const [visitDate, setVisitDate] = useState(() => toLocalDateKey(new Date()));
+  const [visitVisible, setVisitVisible] = useState(() => document.visibilityState === 'visible');
   useEffect(() => {
-    const refresh = () => setVisitDate(toLocalDateKey(new Date()));
+    const refresh = () => { setVisitDate(toLocalDateKey(new Date())); setVisitVisible(document.visibilityState === 'visible'); };
     const timer = window.setInterval(refresh, 30000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
   }, []);
   useEffect(() => {
-    if (!ready || !user || document.visibilityState !== 'visible' || state.settings.dailyVisits?.[visitDate]) return;
+    if (!ready || !user || !visitVisible || state.settings.dailyVisits?.[visitDate]) return;
     updateSettings({ dailyVisits: { ...state.settings.dailyVisits, [visitDate]: true } });
-  }, [ready, user?.id, visitDate, state.settings.dailyVisits, updateSettings]);
+  }, [ready, user?.id, visitDate, visitVisible, state.settings.dailyVisits, updateSettings]);
   const visitDays = Object.keys(state.settings.dailyVisits ?? {}).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= visitDate).sort();
   const previousDay = (key: string) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate()-1); return toLocalDateKey(d); };
   const visited = new Set(visitDays);
