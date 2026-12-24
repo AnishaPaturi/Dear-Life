@@ -360,7 +360,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
         const pulled = await pullRecord<PlannerState>(accountScope, REDESIGN_RECORD_KEY);
         if (!active) return;
-        if (pulled.fromCloud && pulled.payload && pulled.payload.habits && pulled.payload.settings) {
+        if (pulled.payload && pulled.payload.habits && pulled.payload.settings && (pulled.fromCloud || (await listQueuedMutations(accountScope)).some(m => m.recordKey === REDESIGN_RECORD_KEY))) {
+          if (!active) return;
           skipNextCloudSyncRef.current = true;
           baseState = mergeWithStarter(pulled.payload);
           setState(baseState);
@@ -1360,7 +1361,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
         },
         { entity: 'fitness', action: 'save', summary: workout.title },
       );
-      pushToast({ message: workout.id ? 'Workout updated' : 'Workout logged', tone: 'success' });
+      pushToast({ message: workout.id ? 'Workout update submitted' : 'Workout save submitted' });
     },
     [mutate, pushToast, accountScope],
   );
