@@ -1,4 +1,4 @@
-import { dailyHydration, dailyActivity } from '../../lib/dailyWellness';
+import { dailyHydration, dailyActivity, validWorkouts } from '../../lib/dailyWellness';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Apple,
@@ -161,9 +161,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
   const fitnessTodayPlan = (state.fitnessPlan ?? []).find(d => d.dayIndex === (new Date(today + 'T12:00:00').getDay() + 6) % 7);
   const fitnessWeekDates = useMemo(() => getWeekDates(today), [today]);
   const fitnessTodayMins = dailyActivity(fitnessWorkouts, today).minutes;
-  const fitnessWeekCount = fitnessWorkouts.filter((w) =>
-    fitnessWeekDates.includes(w.date),
-  ).length;
+  const fitnessWeekCount = validWorkouts(fitnessWorkouts, fitnessWeekDates).length;
   const fitnessStepsToday = state.stepLogs?.[today] ?? 0;
   const fitnessGoals = state.fitnessSettings ?? {
     dailyActiveMinutesGoal: 45,
