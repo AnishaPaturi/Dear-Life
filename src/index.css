@@ -713,3 +713,9 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-food button:focus-visible {outline:2px solid #c4b5fd;outline-offset:2px;}
 .dl-village-food :is(button,input,select,textarea) {transition:background-color .2s,color .2s,border-color .2s;}
 @media(prefers-reduced-motion:reduce){.dl-village-food :is(button,input,select,textarea){transition:none;}}
+
+[data-theme="night"] .dl-life-balance {--dl-balance-label:#e0d5ff;--dl-balance-grid:#55577a;--dl-balance-accent:#c4b5fd;}
+[data-theme="night"] :is(.dl-vision-board,.dl-life-balance) :is([class*="text-[#A62435]"],[class*="text-[#968184]"]) {color:#c4b5fd;}
+[data-theme="night"] :is(.dl-vision-board,.dl-life-balance) :is(.bg-white,[class*="bg-[#FDFBF9]"],[class*="bg-[#F3EAEB]"]) {background:#303250;color:#f3efff;}
+.dl-life-balance input[type="range"] {accent-color:#8970bc;}
+.dl-vision-board img {max-width:100%;}
