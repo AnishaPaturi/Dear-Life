@@ -24,6 +24,9 @@ Deno.serve(async (req: Request) => {
     const baseline = plan.map(d=>({dayIndex:d.dayIndex,type:d.type,targetMinutes:d.targetMinutes}));
     const key = Deno.env.get('GEMINI_API_KEY');
     if (!key) return reply({error:'AI unavailable',fallbackRequired:true},503);
+    const quota = await client.rpc('reserve_fitness_ai_request');
+    if (quota.error) return reply({error:'AI quota unavailable',fallbackRequired:true},503);
+    if (quota.data !== true) return reply({error:'AI request limit reached',fallbackRequired:true},429);
     const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:AbortSignal.timeout(15000),body:JSON.stringify({systemInstruction:{parts:[{text:'Review this general activity schedule conservatively. Return JSON array of seven objects with dayIndex and targetMinutes. Keep rest at zero, never increase duration, and keep active sessions at least five minutes. Leave durations unchanged unless shortening is warranted. No medical advice.'}]},contents:[{parts:[{text:JSON.stringify(baseline)}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:512,temperature:0.1}})});
     if (!res.ok) return reply({error:'AI unavailable',fallbackRequired:true},502);
     const result = await res.json();
