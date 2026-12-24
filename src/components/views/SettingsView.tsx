@@ -105,15 +105,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     : 'Not synced yet';
 
   return (
-    <div className="space-y-6 anim-fade-up max-w-3xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="dl-village-settings space-y-6 anim-fade-up max-w-3xl">
+      <div className="dl-settings-header flex flex-wrap items-end justify-between gap-3 rounded-3xl p-5">
         <div>
           <h1 className="font-display text-2xl font-semibold">Settings &amp; Account</h1>
           <p className="mt-0.5 text-sm opacity-75">
             Account security, connected apps, Day/Night theme, personal targets, and offline storage.
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
+        <div className="dl-settings-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           <button
             type="button"
             onClick={() => setTab('general')}
@@ -231,7 +231,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Appearance */}
       <section className="sheet-card space-y-3 p-5 sm:p-6">
         <h2 className="font-display text-base font-semibold">Appearance</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => updateSettings({ theme: 'day' })}
@@ -242,7 +242,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <Sun className="h-4 w-4 text-[#9E1B24]" />
             <div>
               <p className="text-xs font-semibold">Day paper</p>
-              <p className="text-[11px] opacity-75">Warm ivory &amp; crimson</p>
+              <p className="text-[11px] opacity-75">Warm ivory &amp; lavender</p>
             </div>
           </button>
           <button
@@ -254,8 +254,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           >
             <Moon className="h-4 w-4 text-[#C9A24B]" />
             <div>
-              <p className="text-xs font-semibold">Candlelit night</p>
-              <p className="text-[11px] opacity-75">Burgundy &amp; antique gold</p>
+              <p className="text-xs font-semibold">Midnight village</p>
+              <p className="text-[11px] opacity-75">Midnight blue &amp; lavender</p>
             </div>
           </button>
         </div>
