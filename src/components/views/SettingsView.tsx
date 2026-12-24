@@ -271,6 +271,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <p className="text-xs opacity-75">Off by default. Widgets may be visible to other people using your device. Native widget availability depends on the installed iOS build.</p>
       </section>
 
+      <section className="sheet-card space-y-3 p-5 sm:p-6">
+        <h2 className="font-display text-base font-semibold">Seasonal landscape</h2>
+        <label htmlFor="season-choice" className="block text-sm">Village season</label>
+        <select id="season-choice" value={state.settings.seasonOverride ?? 'auto'} onChange={e => updateSettings({seasonOverride: e.target.value as 'auto' | 'winter' | 'spring' | 'summer' | 'autumn'})} className="w-full rounded-lg border border-[#DFB8BA] bg-transparent px-3 py-2 text-sm">
+          <option value="auto">Automatic (calendar season)</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option>
+        </select>
+        <p className="text-xs opacity-75">Choose a favourite season or let your village change throughout the year.</p>
+      </section>
       {/* Personal preferences */}
       <section className="sheet-card space-y-4 p-5 sm:p-6">
         <h2 className="font-display text-base font-semibold">Daily targets &amp; profile</h2>
