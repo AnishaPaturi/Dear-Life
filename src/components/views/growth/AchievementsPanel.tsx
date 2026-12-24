@@ -44,15 +44,15 @@ export const AchievementsPanel: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="sheet-card p-5">
+        <div className="dl-growth-stat sheet-card p-5">
           <p className="text-xs text-[#6C565A]">Longest current habit streak</p>
           <p className="font-display mt-1 text-2xl font-semibold text-[#2B1B1E] tabular-nums">{bestStreak} days</p>
         </div>
-        <div className="sheet-card p-5">
+        <div className="dl-growth-stat sheet-card p-5">
           <p className="text-xs text-[#6C565A]">Total focus time</p>
           <p className="font-display mt-1 text-2xl font-semibold text-[#2B1B1E] tabular-nums">{totalFocusMins} min</p>
         </div>
-        <div className="sheet-card p-5">
+        <div className="dl-growth-stat sheet-card p-5">
           <p className="text-xs text-[#6C565A]">Badges unlocked</p>
           <p className="font-display mt-1 text-2xl font-semibold text-[#A62435] tabular-nums">
             {unlockedCount} / {ACHIEVEMENTS.length}
@@ -61,7 +61,7 @@ export const AchievementsPanel: React.FC = () => {
       </div>
 
       {/* 28-day consistency map */}
-      <div className="sheet-card p-5">
+      <div className="dl-growth-stat sheet-card p-5">
         <h3 className="font-display text-base font-semibold text-[#2B1B1E]">28-day gentle consistency</h3>
         <p className="mt-0.5 text-xs text-[#6C565A]">Every small habit, task, reflection, focus session, and day of logged movement leaves a mark.</p>
         <div className="mt-4 grid grid-cols-7 gap-2 sm:grid-cols-14">
@@ -78,7 +78,7 @@ export const AchievementsPanel: React.FC = () => {
               <div
                 key={dk}
                 title={`${formatShortDate(dk)}: ${score} recorded actions`}
-                className="flex aspect-square flex-col items-center justify-center rounded-lg border border-[#E8DDDE]/60 text-[10px] font-medium tabular-nums"
+                className="dl-growth-day flex aspect-square flex-col items-center justify-center rounded-lg border border-[#E8DDDE]/60 text-[10px] font-medium tabular-nums"
                 style={{
                   backgroundColor: bg,
                   color: score >= 3 ? '#FFFFFF' : '#6C565A',
@@ -98,12 +98,12 @@ export const AchievementsPanel: React.FC = () => {
           return (
             <div
               key={badge.id}
-              className={`sheet-card flex items-start gap-3.5 p-4 transition-opacity ${
+              className={`dl-growth-badge sheet-card flex items-start gap-3.5 p-4 transition-opacity ${
                 unlockedAt ? '' : 'opacity-60'
               }`}
             >
               <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${
                   unlockedAt
                     ? 'bg-[#FDF4F5] text-[#A62435]'
                     : 'bg-[#F5EFEE] text-[#968184]'
