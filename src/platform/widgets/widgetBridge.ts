@@ -1,3 +1,4 @@
+import { dailyActivity, validWorkouts } from '../../lib/dailyWellness';
 import type { PlannerState } from '../../types/planner';
 import { getWeekDates } from '../../utils/dates';
 
@@ -105,14 +106,14 @@ async function removeWidgetSnapshot(): Promise<void> {
 
 export function fitnessWidgetMetrics(state: Pick<PlannerState,'workouts'|'stepLogs'|'fitnessSettings'>, today: string): NonNullable<DearLifeWidgetSnapshot['fitness']> {
   const week = getWeekDates(today);
-  const valid = (state.workouts ?? []).filter(w => Number.isFinite(w.durationMinutes) && w.durationMinutes > 0);
+  const records = state.workouts ?? [];
   const nonnegative = (value: number | undefined, fallback: number) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
   return {
-    activeMinutes: valid.filter(w => w.date === today).reduce((sum,w) => sum+w.durationMinutes,0),
+    activeMinutes: dailyActivity(records, today).minutes,
     activeGoal: nonnegative(state.fitnessSettings?.dailyActiveMinutesGoal,45),
     steps: Math.round(nonnegative(state.stepLogs?.[today],0)),
     stepsGoal: Math.round(nonnegative(state.fitnessSettings?.dailyStepsGoal,8000)),
-    weeklyWorkouts: new Set(valid.filter(w => week.includes(w.date)).map(w=>w.id)).size,
+    weeklyWorkouts: validWorkouts(records, week).length,
     weeklyGoal: Math.round(nonnegative(state.fitnessSettings?.weeklyWorkoutsGoal,5)),
   };
 }
