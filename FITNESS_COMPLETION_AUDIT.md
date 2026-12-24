@@ -31,3 +31,10 @@ Audit existing weekly plan editor and defaults; validate plan data at the shared
 - Rule-based weekly plan preview and explicit approval: partially implemented; CI 51366099378 passed. Not AI generation.
 - Equipment-aware focus labels: partially implemented; no individual exercise prescription or equipment inventory.
 - Guided exercise progression: missing. FitnessView creates manual exercise/set drafts, while active session stores ID and timing only. A guided player would need a persisted exercise sequence, current exercise/set, completion/skip state and recovery behavior. Do not conflate timer recovery with guided progression.
+
+## Guided player and integration follow-up
+- Guided strength exercise selection, set progression, skip and device-local recovery: partially implemented; CI 51370370953 passed. Browser/iPhone lifecycle not verified.
+- History: stable completion ID and completed-only conversion; local persistence acknowledgment exists. Latest conversion tests pending CI. Cross-device duplicates and interrupted completion not end-to-end verified.
+- TodayDashboard directly reads workouts, steps and fitness goals: partially implemented, source verified only.
+- PlannerView, GrowthView, KittyBitesView and achievements utility: no direct workout/fitness references found in inspected files. Indirect integration not yet established.
+- Domain event type workout.completed exists; publication not established by this audit. Widget bridge inspected but no direct fitness references found; snapshot producer requires separate inspection.
