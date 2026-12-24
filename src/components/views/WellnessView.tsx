@@ -1,4 +1,4 @@
-import { dailyHydration } from '../../lib/dailyWellness';
+import { dailyHydration, dailyActivity } from '../../lib/dailyWellness';
 import React, { useMemo, useState } from 'react';
 import { Minus, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { usePlanner } from '../../store/PlannerContext';
@@ -37,6 +37,7 @@ export const WellnessView: React.FC = () => {
   // WATER
   const waterEntries = state.waterLogs[today] ?? [];
   const waterTotal = dailyHydration(waterEntries);
+  const movement = dailyActivity(state.workouts ?? [], today);
   const waterPct = Math.round((waterTotal / Math.max(1, state.settings.waterGoalMl)) * 100);
   const [customWater, setCustomWater] = useState(String(state.settings.servingSizeMl));
   const last7 = useMemo(() => getLastNDates(7, today), [today]);
@@ -94,6 +95,12 @@ export const WellnessView: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <section className="sheet-card p-4">
+        <h2 className="font-display text-base font-semibold text-[#2B1B1E]">Today's movement</h2>
+        <p className="text-sm text-[#6C565A]">{movement.count} logged workouts · {movement.minutes} active minutes</p>
+        <p className="text-xs text-[#6C565A]">From Fitness. Hydration, sleep and mood remain independently logged.</p>
+      </section>
 
       {/* HYDRATION */}
       {section === 'water' && (
