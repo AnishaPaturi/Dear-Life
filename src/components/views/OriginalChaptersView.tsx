@@ -16,9 +16,9 @@ type ChapterKey =
   | 'notes';
 
 const CHAPTER_TABS: { id: ChapterKey; label: string }[] = [
-  { id: 'period', label: 'Period' },
+  { id: 'period', label: 'Period Tracker' },
   { id: 'skincare', label: 'Skincare' },
-  { id: 'body', label: 'Body' },
+  { id: 'body', label: 'Body Tracker' },
   { id: 'eating', label: 'Healthy Eating' },
   { id: 'income', label: 'Income' },
   { id: 'brain', label: 'Brain Dump' },
@@ -50,7 +50,7 @@ const PeriodPanel: React.FC<{ year: number }> = ({ year }) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Period Tracker</h2>
-          <p className="text-xs text-[#8C6A6D]">Synced directly to original key <code>period-tracker:v1</code></p>
+          <p className="text-xs text-[#8C6A6D]">Record your cycle, symptoms and daily care.</p>
         </div>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-[#DFB8BA] px-3 py-1.5 text-xs" />
       </div>
@@ -136,7 +136,7 @@ const SkincarePanel: React.FC<{ year: number }> = ({ year }) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Skincare Tracker</h2>
-          <p className="text-xs text-[#8C6A6D]">Synced directly to original key <code>skincare:v1</code></p>
+          <p className="text-xs text-[#8C6A6D]">Track your morning and evening routine.</p>
         </div>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-[#DFB8BA] px-3 py-1.5 text-xs" />
       </div>
@@ -186,7 +186,7 @@ const BodyPanel: React.FC<{ year: number }> = ({ year }) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Body Tracker</h2>
-          <p className="text-xs text-[#8C6A6D]">Synced directly to original key <code>body-tracker:v1</code></p>
+          <p className="text-xs text-[#8C6A6D]">Record measurements and personal reflections.</p>
         </div>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-[#DFB8BA] px-3 py-1.5 text-xs" />
       </div>
@@ -361,7 +361,7 @@ const BrainDumpPanel: React.FC<{ year: number }> = ({ year }) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Brain Dump</h2>
-          <p className="text-xs text-[#8C6A6D]">Synced directly to original key <code>brain-dump:v1</code></p>
+          <p className="text-xs text-[#8C6A6D]">A quiet space to capture everything on your mind.</p>
         </div>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-[#DFB8BA] px-3 py-1.5 text-xs" />
       </div>
@@ -399,7 +399,7 @@ const BucketListPanel: React.FC<{ year: number }> = ({ year }) => {
     <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div>
         <h2 className="font-display text-lg font-semibold text-[#3A1518]">Bucket List</h2>
-        <p className="text-xs text-[#8C6A6D]">Synced directly to original key <code>bucket-list:v1</code></p>
+        <p className="text-xs text-[#8C6A6D]">Keep track of experiences you want to have.</p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {items.map((item) => {
@@ -435,7 +435,7 @@ const HomeRoutinePanel: React.FC<{ year: number }> = ({ year }) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Home &amp; Routine</h2>
-          <p className="text-xs text-[#8C6A6D]">Synced directly to original key <code>home-routine:v1</code></p>
+          <p className="text-xs text-[#8C6A6D]">Build a comfortable rhythm for your home.</p>
         </div>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-[#DFB8BA] px-3 py-1.5 text-xs" />
       </div>
@@ -541,21 +541,21 @@ export const OriginalChaptersView: React.FC<{ standalone?: ChapterKey }> = ({sta
   const [year, setYear] = useState(new Date().getFullYear());
 
   return (
-    <div className="space-y-6 anim-fade-up">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="dl-personal-trackers space-y-5 anim-fade-up">
+      <div className="dl-tracker-header flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div>
           <h1 className="font-display text-2xl font-semibold text-[#3A1518]">{standalone ? CHAPTER_TABS.find(t=>t.id===active)?.label : 'Original Chapters'}</h1>
           <p className="mt-0.5 text-sm text-[#8C6A6D]">
-            All classic Dear, Life trackers connected to their original Supabase record keys.
+            Your personal records, organized by year.
           </p>
         </div>
         <select
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
           className="rounded-lg border border-[#DFB8BA] bg-white px-3 py-2 text-xs font-medium text-[#3A1518]"
-          aria-label="Journal year"
+          aria-label="Tracker year"
         >
-          {[2025, 2026, 2027, 2028].map((y) => (
+          {Array.from({length:Math.max(4,new Date().getFullYear()-2025+2)},(_,i)=>2025+i).map((y) => (
             <option key={y} value={y}>Year {y}</option>
           ))}
         </select>
