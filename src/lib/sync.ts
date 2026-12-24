@@ -78,6 +78,7 @@ export async function queueRecordWrite(
   recordKey: string,
   payload: unknown,
   action: 'upsert' | 'delete' = 'upsert',
+  plannerState?: PlannerState,
 ): Promise<void> {
   const clientUpdatedAt = new Date(lastStamp = Math.max(Date.now(), lastStamp + 1)).toISOString();
   const id = `${userId}::${recordKey}`;
@@ -90,7 +91,7 @@ export async function queueRecordWrite(
     payload,
     clientUpdatedAt,
     attempts: 0,
-  });
+  }, plannerState);
 
   const queued = await listQueuedMutations(userId);
   if (!supabase || !isSupabaseConfigured || userId === 'local-preview') {
