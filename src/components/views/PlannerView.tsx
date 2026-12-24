@@ -187,9 +187,9 @@ export const PlannerView: React.FC = () => {
   const monthHeading = anchorParsed.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
   return (
-    <div className="space-y-6 anim-fade-up">
+    <div className="dl-village-planner space-y-6 anim-fade-up">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="dl-planner-header flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div>
           <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">Calendar &amp; Tasks</h1>
           <p className="mt-0.5 text-sm text-[#6C565A]">
@@ -230,7 +230,7 @@ export const PlannerView: React.FC = () => {
 
       {/* View Switcher & Date Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
+        <div className="dl-planner-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           {([
             ['day', 'Day'],
             ['week', 'Week'],
@@ -241,6 +241,7 @@ export const PlannerView: React.FC = () => {
               key={key}
               type="button"
               onClick={() => setView(key)}
+              aria-pressed={view === key}
               className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 view === key ? 'bg-white text-[#2B1B1E] shadow-xs' : 'text-[#6C565A] hover:text-[#2B1B1E]'
               }`}
@@ -417,7 +418,7 @@ export const PlannerView: React.FC = () => {
                 value={quickTaskTitle}
                 onChange={(e) => setQuickTaskTitle(e.target.value)}
                 placeholder="Quick add task..."
-                className="flex-1 rounded-lg border border-[#E3D5D7] px-3 py-2 text-xs"
+                className="min-w-0 flex-1 rounded-lg border border-[#E3D5D7] px-3 py-2 text-xs"
               />
               <button
                 type="submit"
@@ -579,7 +580,7 @@ export const PlannerView: React.FC = () => {
 
       {/* MONTH VIEW */}
       {view === 'month' && (
-        <div className="sheet-card overflow-hidden p-4">
+        <div className="sheet-card overflow-hidden p-2 sm:p-4">
           <div className="mb-2 grid grid-cols-7 text-center text-xs font-medium text-[#6C565A]">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
               <div key={d} className="py-1">{d}</div>
@@ -597,7 +598,8 @@ export const PlannerView: React.FC = () => {
                     setAnchorDate(dateKey);
                     setView('day');
                   }}
-                  className={`flex min-h-[76px] flex-col items-start rounded-lg border p-1.5 text-left transition-colors hover:bg-[#FDF4F5] ${
+                  aria-current={isToday ? "date" : undefined}
+                  className={`dl-planner-day flex min-w-0 min-h-[76px] flex-col items-start rounded-lg border p-1.5 text-left transition-colors hover:bg-[#FDF4F5] ${
                     isToday
                       ? 'border-[#A62435] bg-[#FDF4F5]'
                       : inMonth
@@ -633,7 +635,7 @@ export const PlannerView: React.FC = () => {
       {view === 'tasks' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1 rounded-lg bg-[#F3EAEB] p-1">
+            <div className="dl-planner-tabs flex flex-wrap gap-1 rounded-lg bg-[#F3EAEB] p-1">
               {([
                 ['today', 'Today'],
                 ['upcoming', 'Upcoming'],
@@ -644,6 +646,7 @@ export const PlannerView: React.FC = () => {
                   key={key}
                   type="button"
                   onClick={() => setTaskFilter(key)}
+                  aria-pressed={taskFilter === key}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium ${
                     taskFilter === key ? 'bg-white text-[#2B1B1E] shadow-xs' : 'text-[#6C565A]'
                   }`}
@@ -653,7 +656,7 @@ export const PlannerView: React.FC = () => {
               ))}
             </div>
 
-            <form onSubmit={handleQuickAddTask} className="flex flex-1 min-w-[240px] max-w-md gap-2">
+            <form onSubmit={handleQuickAddTask} className="flex flex-1 min-w-0 max-w-md gap-2">
               <input
                 type="text"
                 value={quickTaskTitle}
@@ -707,7 +710,7 @@ export const PlannerView: React.FC = () => {
                           <span aria-hidden="true"> · </span>
                           {task.category}
                           <span aria-hidden="true"> · </span>
-                          <span className="capitalize">{task.priority} priority</span>
+                          <span className="dl-task-priority capitalize" data-priority={task.priority}>{task.priority} priority</span>
                         </p>
                         {task.subtasks.length > 0 && (
                           <div className="mt-2 space-y-1">
