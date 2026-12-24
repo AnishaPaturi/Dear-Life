@@ -1,3 +1,4 @@
+import { dailyHydration } from '../../lib/dailyWellness';
 import React, { useMemo, useState } from 'react';
 import { Minus, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { usePlanner } from '../../store/PlannerContext';
@@ -35,7 +36,7 @@ export const WellnessView: React.FC = () => {
 
   // WATER
   const waterEntries = state.waterLogs[today] ?? [];
-  const waterTotal = waterEntries.reduce((s, e) => s + e.amountMl, 0);
+  const waterTotal = dailyHydration(waterEntries);
   const waterPct = Math.round((waterTotal / Math.max(1, state.settings.waterGoalMl)) * 100);
   const [customWater, setCustomWater] = useState(String(state.settings.servingSizeMl));
   const last7 = useMemo(() => getLastNDates(7, today), [today]);
@@ -173,7 +174,7 @@ export const WellnessView: React.FC = () => {
               </div>
               <div className="mt-5 grid grid-cols-7 items-end gap-2 h-40">
                 {last7.map((dk) => {
-                  const total = (state.waterLogs[dk] ?? []).reduce((s, e) => s + e.amountMl, 0);
+                  const total = dailyHydration(state.waterLogs[dk] ?? []);
                   const pct = Math.min(100, Math.round((total / Math.max(1, state.settings.waterGoalMl)) * 100));
                   return (
                     <div key={dk} className="flex h-full flex-col items-center justify-end gap-1.5">
