@@ -20,6 +20,7 @@ import {
   Trash2,
   Utensils,
 } from 'lucide-react';
+import { usePlanner } from '../../store/PlannerContext';
 import { useNutrition } from '../../modules/nutrition/NutritionContext';
 import { searchFoodCatalogue } from '../../modules/nutrition/foodCatalogue';
 import { portionEstimate, askKittyAssistant, type KittyAssistantResponse } from '../../modules/nutrition/kittyAssistant';
@@ -60,6 +61,7 @@ export const KittyBitesView: React.FC = () => {
     endFasting,
   } = useNutrition();
 
+  const { state: plannerState } = usePlanner();
   const [tab, setTab] = useState<KittyTab>('diary');
   const [selectedDate, setSelectedDate] = useState(toLocalDateKey(new Date()));
   const [selectedSlot, setSelectedSlot] = useState<MealSlot>('breakfast');
@@ -149,6 +151,13 @@ export const KittyBitesView: React.FC = () => {
     () => foodLogs.filter((l) => l.loggedDate === selectedDate),
     [foodLogs, selectedDate],
   );
+
+  const activity = useMemo(() => {
+    const unique = new Map((plannerState.workouts ?? []).filter(w => w.date === selectedDate && Number.isFinite(w.durationMinutes) && w.durationMinutes > 0).map(w => [w.id,w]));
+    const workouts = [...unique.values()];
+    const energy = workouts.filter(w => typeof w.calories === 'number' && Number.isFinite(w.calories) && w.calories >= 0);
+    return { count: workouts.length, minutes: workouts.reduce((n,w)=>n+w.durationMinutes,0), calories: energy.length ? energy.reduce((n,w)=>n+(w.calories ?? 0),0) : null, energyCount: energy.length };
+  }, [plannerState.workouts, selectedDate]);
 
   const summary = useMemo(() => summarizeDailyNutrition(dateLogs), [dateLogs]);
   const [portion, setPortion] = useState('1');
@@ -267,6 +276,13 @@ export const KittyBitesView: React.FC = () => {
             ))}
           </div>
         </div>
+
+        <section className="mt-4 rounded-2xl border border-[#E6D6D7] p-3 text-sm">
+          <h2 className="font-semibold">Recorded movement · {selectedDate}</h2>
+          <p>{activity.count} workouts · {activity.minutes} active minutes</p>
+          <p>{activity.calories === null ? 'No workout energy recorded' : activity.calories + ' kcal recorded for ' + activity.energyCount + ' workout(s)'}</p>
+          <p className="text-xs opacity-75">Workout energy is separate from food intake. Your nutrition targets are unchanged.</p>
+        </section>
 
         {/* Daily Macro Summary Strip */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
