@@ -91,7 +91,7 @@ export const SleepDial: React.FC<SleepDialProps> = ({
         viewBox="0 0 260 260"
         width={size}
         height={size}
-        className="touch-none select-none max-w-full"
+        className="dl-sleep-dial touch-none select-none max-w-full"
         onPointerMove={handlePointerMove}
         onPointerUp={stopDrag}
         onPointerCancel={stopDrag}
@@ -99,7 +99,7 @@ export const SleepDial: React.FC<SleepDialProps> = ({
         aria-label={`Circular sleep dial from ${formatMinutesToClock(bedtimeMinutes)} to ${formatMinutesToClock(wakeMinutes)}, duration ${formatDuration(durationMins)}`}
       >
         {/* Soft inner disc */}
-        <circle cx={CX} cy={CY} r={R - 14} fill={compact ? '#F8F7FB' : '#F8F3F4'} stroke="#ECE6EC" strokeWidth="1" />
+        <circle cx={CX} cy={CY} r={R - 14} className="dl-sleep-disc" fill={compact ? '#F8F7FB' : '#F8F3F4'} stroke="#ECE6EC" strokeWidth="1" />
 
         {/* Subtle twinkling decorative stars inside inner dial */}
         <circle cx="96" cy="96" r="1.8" fill="#5D64A8" opacity="0.24" className="anim-twinkle" />
@@ -107,7 +107,7 @@ export const SleepDial: React.FC<SleepDialProps> = ({
         <circle cx="152" cy="170" r="1.6" fill="#3F4B7A" opacity="0.25" className="anim-twinkle" style={{ animationDelay: '0.6s' }} />
 
         {/* Base track */}
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="#EFEAF2" strokeWidth={compact ? 18 : 22} />
+        <circle cx={CX} cy={CY} r={R} fill="none" className="dl-sleep-track" stroke="#EFEAF2" strokeWidth={compact ? 18 : 22} />
 
         {/* Clock ticks (24h, major every 6h) */}
         {[0, 3, 6, 9, 12, 15, 18, 21].map((hr) => {
@@ -128,24 +128,24 @@ export const SleepDial: React.FC<SleepDialProps> = ({
         })}
 
         {/* Cardinal labels */}
-        <text x={CX} y={CY - 58} textAnchor="middle" fill="#8C7B88" fontSize={compact ? '12' : '10'} fontWeight="600">
-          {compact ? '12' : '12 AM'}
+        <text x={CX} y={CY - 58} textAnchor="middle" fill="var(--dl-sleep-muted, #8C7B88)" fontSize={compact ? '12' : '10'} fontWeight="600">
+          12 AM
         </text>
-        <text x={CX + 58} y={CY + 4} textAnchor="middle" fill="#8C7B88" fontSize={compact ? '12' : '10'} fontWeight="600">
-          {compact ? '3' : '6 AM'}
+        <text x={CX + 58} y={CY + 4} textAnchor="middle" fill="var(--dl-sleep-muted, #8C7B88)" fontSize={compact ? '12' : '10'} fontWeight="600">
+          6 AM
         </text>
-        <text x={CX} y={CY + 66} textAnchor="middle" fill="#8C7B88" fontSize={compact ? '12' : '10'} fontWeight="600">
-          {compact ? '6' : '12 PM'}
+        <text x={CX} y={CY + 66} textAnchor="middle" fill="var(--dl-sleep-muted, #8C7B88)" fontSize={compact ? '12' : '10'} fontWeight="600">
+          12 PM
         </text>
-        <text x={CX - 58} y={CY + 4} textAnchor="middle" fill="#8C7B88" fontSize={compact ? '12' : '10'} fontWeight="600">
-          {compact ? '9' : '6 PM'}
+        <text x={CX - 58} y={CY + 4} textAnchor="middle" fill="var(--dl-sleep-muted, #8C7B88)" fontSize={compact ? '12' : '10'} fontWeight="600">
+          6 PM
         </text>
 
         {/* Sleep span arc */}
         <path
           d={describeArc(bedtimeMinutes, wakeMinutes)}
           fill="none"
-          stroke={compact ? '#6E72B0' : '#A62435'}
+          className="dl-sleep-arc" stroke={compact ? '#6E72B0' : '#A62435'}
           strokeWidth={compact ? 18 : 22}
           strokeLinecap="round"
           opacity="0.92"
@@ -157,7 +157,7 @@ export const SleepDial: React.FC<SleepDialProps> = ({
           y={CY - 6}
           textAnchor="middle"
           className="font-display font-semibold tabular-nums"
-          style={{ fontSize: '26px', fill: '#2B1B1E' }}
+          style={{ fontSize: '26px', fill: 'var(--dl-sleep-label, #2B1B1E)' }}
         >
           {formatDuration(durationMins)}
         </text>
@@ -165,7 +165,7 @@ export const SleepDial: React.FC<SleepDialProps> = ({
           x={CX}
           y={CY + 16}
           textAnchor="middle"
-          style={{ fontSize: '11.5px', fill: goalDiff >= 0 ? '#4E7A61' : '#6C565A' }}
+          style={{ fontSize: '11.5px', fill: goalDiff >= 0 ? 'var(--dl-sleep-success, #4E7A61)' : 'var(--dl-sleep-muted, #6C565A)' }}
         >
           {goalDiff >= 0 ? 'Goal reached' : `${formatDuration(Math.abs(goalDiff))} under goal`}
         </text>
