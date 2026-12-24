@@ -75,6 +75,8 @@ jobs:
     name: Generate iOS IPA
     runs-on: macos-15-intel
     needs: web-ci
+    permissions:
+      contents: write
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/fix/dependency-security'
     timeout-minutes: 30
 
@@ -148,3 +150,13 @@ jobs:
           path: build/ipa/DearLife.ipa
           retention-days: 14
           if-no-files-found: error
+
+      - name: Commit verified manifests to security branch
+        if: github.ref == 'refs/heads/fix/dependency-security'
+        run: |
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Pin verified security dependency manifests"
+          git push origin HEAD:refs/heads/fix/dependency-security
