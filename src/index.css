@@ -653,3 +653,17 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-focus :is(button,select)[class*="bg-white"] { background:#303250; border-color:#55577a; color:#f3efff; }
 [data-theme="night"] .dl-village-focus [class*="bg-[#F5EFEE]"] { background:#414363; }
 @media(prefers-reduced-motion:reduce) { .dl-focus-tree * { animation:none!important; } }
+
+/* Library and original chapters */
+[data-theme="night"] .dl-library-shelf { background:linear-gradient(180deg,#413751,#30283d 65%,#211b2d); border-color:#65558d; box-shadow:inset 0 8px 24px #17182e88; }
+[data-theme="night"] .dl-library-tabs { background:#20223b; }
+[data-theme="night"] .dl-library-tabs button { color:#c1bddb; }
+[data-theme="night"] .dl-library-tabs button[class*="bg-white"] { background:#414363; color:#f3efff; }
+[data-theme="night"] :is(.dl-village-library,.dl-village-reading,.dl-village-chapter) [class*="text-[#2B1B1E]"], [data-theme="night"] .dl-village-chapter [class*="text-[#3A1518]"] { color:#f3efff; }
+[data-theme="night"] :is(.dl-village-library,.dl-village-reading,.dl-village-chapter) :is([class*="text-[#6C565A]"],[class*="text-[#8C767A]"],[class*="text-[#8C6A6D]"],[class*="text-[#6C4B4F]"]) { color:#c1bddb; }
+[data-theme="night"] :is(.dl-village-library,.dl-village-reading) [class*="text-[#A62435]"] { color:#c4b5fd; }
+[data-theme="night"] :is(.dl-village-library,.dl-village-reading) button[class*="bg-[#A62435]"] { background:#65558d; color:#fff; }
+[data-theme="night"] .dl-village-reading [class*="bg-[#FBF9F7]"], [data-theme="night"] .dl-village-reading [class*="bg-[#F9ECEB]"] { background:#303250; border-color:#55577a; }
+[data-theme="night"] .dl-village-reading [class*="bg-[#FBF9F7]"]:hover { background:#414363; }
+[data-theme="night"] :is(.dl-village-library,.dl-village-chapter) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
+[data-theme="night"] .dl-village-chapter button[class*="bg-[#F9ECEB]"] { background:#51476f; color:#f3efff; border-color:#a99ae8; }
