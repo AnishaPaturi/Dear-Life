@@ -517,7 +517,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     cloudTimerRef.current = window.setTimeout(() => {
       dirtyRef.current = false;
       if (configured && user) {
-        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert').catch(error => {
+        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert', stateRef.current).catch(error => {
           dirtyRef.current = true;
           console.error('Planner outbox persistence failed', error);
           pushToast({ message: 'Changes could not be queued for cloud sync. Keep this app open and retry synchronization.' });
@@ -538,7 +538,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       void savePlannerState(stateRef.current, accountScope);
       if (dirtyRef.current && configured && user) {
         dirtyRef.current = false;
-        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert').catch(error => {
+        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert', stateRef.current).catch(error => {
           dirtyRef.current = true;
           console.error('Planner outbox persistence failed', error);
           pushToast({ message: 'Changes could not be queued for cloud sync. Keep this app open and retry synchronization.' });
@@ -1824,7 +1824,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
     if (dirtyRef.current) {
       dirtyRef.current = false;
-      await queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert');
+      await queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert', stateRef.current);
       await syncProfileToCloud(user.id, stateRef.current);
     }
     const ok = await flushOutbox(accountScope);
@@ -1873,7 +1873,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setState(fresh);
     await savePlannerState(fresh, accountScope);
     if (configured && user) {
-      await queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, fresh, 'upsert');
+      await queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, fresh, 'upsert', fresh);
     }
     pushToast({ message: 'Workspace reset to starter data for this account' });
   }, [accountScope, configured, user, pushToast]);
