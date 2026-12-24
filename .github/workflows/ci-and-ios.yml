@@ -75,7 +75,7 @@ jobs:
     name: Generate iOS IPA
     runs-on: macos-15-intel
     needs: web-ci
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/fix/dependency-security'
     timeout-minutes: 30
 
     steps:
@@ -87,6 +87,17 @@ jobs:
           cache: npm
 
       - name: Install dependencies
+        run: npm ci
+
+      - name: Download verified dependency manifests
+        if: github.ref == 'refs/heads/fix/dependency-security'
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-package-lock
+          path: .
+
+      - name: Install verified candidate dependencies
+        if: github.ref == 'refs/heads/fix/dependency-security'
         run: npm ci
 
       - name: Verify environment
