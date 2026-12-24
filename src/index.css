@@ -667,3 +667,18 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-reading [class*="bg-[#FBF9F7]"]:hover { background:#414363; }
 [data-theme="night"] :is(.dl-village-library,.dl-village-chapter) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
 [data-theme="night"] .dl-village-chapter button[class*="bg-[#F9ECEB]"] { background:#51476f; color:#f3efff; border-color:#a99ae8; }
+
+/* Settings and profile */
+.dl-settings-header { background:linear-gradient(125deg,#eee6fa,#faf3ec); border:1px solid #d8cce8; }
+.dl-profile-avatar { background:#eee6fa; color:#65558d; }
+[data-theme="night"] .dl-settings-header { background:linear-gradient(125deg,#393454,#20223b); border-color:#55577a; }
+[data-theme="night"] .dl-settings-tabs { background:#20223b; }
+[data-theme="night"] .dl-settings-tabs button { color:#c1bddb; }
+[data-theme="night"] .dl-settings-tabs button[class*="bg-white"] { background:#414363; color:#f3efff; }
+[data-theme="night"] .dl-profile-avatar { background:#414363; color:#e0d5ff; }
+[data-theme="night"] .dl-village-profile button { border-color:#55577a; }
+[data-theme="night"] .dl-village-profile button:hover { background:#414363; }
+[data-theme="night"] .dl-village-settings :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
+[data-theme="night"] .dl-village-settings [class*="text-[#9E1B24]"], [data-theme="night"] .dl-village-settings [class*="text-[#A62435]"] { color:#e7b2cb; }
+[data-theme="night"] .dl-village-settings [class*="bg-[#F9ECEB]"] { background:#414363; color:#f3efff; }
+[data-theme="night"] .dl-village-settings [class*="bg-[#FDF4F5]"] { background:#483044; color:#f3efff; }
