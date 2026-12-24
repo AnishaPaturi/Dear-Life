@@ -1,3 +1,4 @@
+import { dailyActivity } from '../../lib/dailyWellness';
 import { completedGuidedExercises, availableExercises, createGuidedSession, loadGuidedSession, persistGuidedSession, nextGuidedSet, recordGuidedSet, EXERCISE_LIBRARY, type GuidedSession } from '../../lib/guidedWorkout';
 import { suggestWeeklyPlan } from '../../lib/fitnessPlan';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -366,7 +367,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
     () => workouts.filter((w) => w.date === today),
     [workouts, today],
   );
-  const todayActiveMins = todayWorkouts.reduce((sum, w) => sum + w.durationMinutes, 0);
+  const todayActiveMins = dailyActivity(todayWorkouts, today).minutes;
   const todaySteps = stepLogs[today] ?? 0;
 
   const weekWorkouts = useMemo(
