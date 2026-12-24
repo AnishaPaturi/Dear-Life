@@ -120,3 +120,12 @@ Release gate: verify authenticated create/edit/delete and reload across web and 
 - Startup accepts pending cached snapshot and workout toast no longer claims immediate success: ea63ad6, CI 51571278178 passed.
 - Six workout-specific snapshot merge regression tests: 0c9ae0d, CI 51571391682 in progress at review time.
 - Classification: partially implemented. CI success is not proof of transaction rollback or authenticated runtime recovery. Lifecycle flush still saves separately, dirty flag and in-flight writes can race, stale cached startup payload may race queue changes, failed queue persistence lacks automatic retry, legacy unqueued edits can be lost, and completion events are not durable. Confirmed success feedback, physical restart and cross-device tests remain outstanding. No claim of crash-safe persistence.
+
+
+## Phase 11.3 — Timer and guided workout recovery
+- 6ad216c: synchronous active timer storage on transitions; CI 51571667808 passed.
+- e9b5117: stop expired rest intervals and refresh on visibility/focus; CI 51572046288 passed.
+- 3faa6f8: reject stale guided actions and mismatched workout IDs; CI 51572292291 passed.
+- 82d99be: show pending local completion acknowledgement; CI 51572393133 passed.
+- f81a979: interrupted guided recovery, replay rejection and simulated storage failure tests; workflow evidence at review: [{"id":51572744456,"conclusion":"success","status":"completed"}].
+- Classification: partially implemented. Pure timer and guided logic has automated coverage; actual iPhone termination, rapid taps, native storage failure, review draft recovery, automatic failed-save retry and multi-tab/device coordination are not verified or implemented. Pending status does not prevent manual discard. Timer uses wall-clock time and is vulnerable to clock adjustments. No claim of native background execution or crash-safe completion.
