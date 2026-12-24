@@ -33,7 +33,7 @@ import { Modal } from '../shared/Modal';
 const EVENT_COLORS = ['#A62435', '#4E7A61', '#C27B48', '#4A89AA', '#6E5A7E'];
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6:00 AM .. 9:00 PM
 
-export const PlannerView: React.FC = () => {
+export const PlannerView: React.FC<{tasksOnly?:boolean}> = ({tasksOnly=false}) => {
   const {
     state,
     saveEvent,
@@ -51,7 +51,7 @@ export const PlannerView: React.FC = () => {
     state.integrationState?.connections?.booklynn?.calendarLayerEnabled ?? false;
 
   const today = toLocalDateKey();
-  const [view, setView] = useState<'day' | 'week' | 'month' | 'tasks'>(() => window.matchMedia('(max-width: 767px)').matches ? 'day' : 'week');
+  const [view, setView] = useState<'day' | 'week' | 'month' | 'tasks'>(() => tasksOnly ? 'tasks' : window.matchMedia('(max-width: 767px)').matches ? 'day' : 'week');
   const [anchorDate, setAnchorDate] = useState(today);
   const [editingEvent, setEditingEvent] = useState<Partial<CalendarEvent> | null>(null);
   const [editingTask, setEditingTask] = useState<Partial<Task> | null>(null);
@@ -191,21 +191,21 @@ export const PlannerView: React.FC = () => {
       {/* Header */}
       <div className="dl-planner-header flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">Calendar &amp; Tasks</h1>
+          <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">{tasksOnly ? 'To-Do List' : 'Calendar & Tasks'}</h1>
           <p className="mt-0.5 text-sm text-[#6C565A]">
-            {view === 'month' ? monthHeading : `${formatShortDate(weekDates[0])} – ${formatShortDate(weekDates[6])}`}
+            {tasksOnly ? 'Organize your day, one task at a time.' : view === 'month' ? monthHeading : `${formatShortDate(weekDates[0])} – ${formatShortDate(weekDates[6])}`}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          {!tasksOnly && <button
             type="button"
             onClick={() => openNewEvent(anchorDate, 10 * 60)}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#A62435] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#8B1C2B]"
           >
             <Plus className="h-3.5 w-3.5" />
             New event
-          </button>
+          </button>}
           <button
             type="button"
             onClick={() =>
@@ -230,7 +230,7 @@ export const PlannerView: React.FC = () => {
 
       {/* View Switcher & Date Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="dl-planner-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
+        {!tasksOnly && <div className="dl-planner-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           {([
             ['day', 'Day'],
             ['week', 'Week'],
@@ -249,7 +249,7 @@ export const PlannerView: React.FC = () => {
               {label}
             </button>
           ))}
-        </div>
+        </div>}
 
         {view !== 'tasks' && (
           <div className="flex flex-wrap items-center gap-2">
