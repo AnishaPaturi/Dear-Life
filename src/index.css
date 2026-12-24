@@ -545,3 +545,14 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-journal-mood:hover { background:#343454; }
 [data-theme="night"] .dl-journal-note p[class*="text-[#4F3B3E]"] { color:#e0d5ff; }
 @media (prefers-reduced-motion:reduce) { .dl-journal-pages { animation:none; } }
+
+/* Immersive wellness calendar */
+.dl-mood-day[aria-pressed="true"] { outline:2px solid #a99ae8; outline-offset:1px; }
+[data-theme="night"] .dl-wellness-tabs, [data-theme="night"] .dl-mood-detail { background:#20223b; border-color:#414363; }
+[data-theme="night"] .dl-wellness-tabs button[aria-pressed="true"] { background:#414363; color:#f3efff; }
+[data-theme="night"] .dl-wellness-tabs button[aria-pressed="false"] { color:#c1bddb; }
+[data-theme="night"] .dl-mood-day, [data-theme="night"] .dl-wellness-mood { background:#303250; border-color:#55577a; }
+[data-theme="night"] .dl-wellness-mood[aria-pressed="true"] { background:#414363; border-color:#c4b5fd; box-shadow:0 0 12px #a99ae833; }
+[data-theme="night"] .dl-village-wellness :is(input:not([type="range"]),textarea) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
+[data-theme="night"] .dl-village-wellness :is(h1,h2,h3,p,span)[class*="text-[#2B1B1E]"] { color:#f3efff; }
+[data-theme="night"] .dl-village-wellness :is(p,span,label)[class*="text-[#6C565A]"] { color:#c1bddb; }
