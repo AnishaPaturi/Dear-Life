@@ -615,13 +615,15 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   const [actualWeight, setActualWeight] = useState('0');
   const currentGuided = guided?.workoutId === activeWorkout?.id ? guided : null;
   const currentSet = currentGuided ? nextGuidedSet(currentGuided) : undefined;
+  const guidedRef = useRef(guided);
   const saveGuided = (next: GuidedSession) => {
-    try { persistGuidedSession(localStorage, accountScope, next); setGuided(next); setGuidedError(''); return true; }
+    if (guidedRef.current !== guided || next.workoutId !== activeWorkoutRef.current?.id) return false;
+    try { persistGuidedSession(localStorage, accountScope, next); guidedRef.current = next; setGuided(next); setGuidedError(''); return true; }
     catch { setGuidedError('Could not save exercise progress. Retry before continuing.'); return false; }
   };
   useEffect(() => {
     if (!activeWorkout && guided) {
-      try { persistGuidedSession(localStorage, accountScope, null); setGuided(null); }
+      try { persistGuidedSession(localStorage, accountScope, null); guidedRef.current = null; setGuided(null); }
       catch { setGuidedError('Could not clear saved exercise progress.'); }
     }
   }, [activeWorkout, guided, accountScope]);
