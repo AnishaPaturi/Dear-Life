@@ -37,6 +37,7 @@ export interface Habit {
   archived: boolean;
   createdAt: string;
   integrationRule?: HabitIntegrationRule;
+  fitnessRule?: { metric: 'sessions' | 'minutes'; activity?: WorkoutType };
 }
 
 export interface WaterEntry {
