@@ -535,15 +535,16 @@ const NotesNotebookPanel: React.FC<{ year: number }> = ({ year }) => {
   );
 };
 
-export const OriginalChaptersView: React.FC = () => {
-  const [active, setActive] = useState<ChapterKey>('period');
-  const [year, setYear] = useState(2027);
+export const OriginalChaptersView: React.FC<{ standalone?: ChapterKey }> = ({standalone}) => {
+  const [selected, setActive] = useState<ChapterKey>('period');
+  const active = standalone ?? selected;
+  const [year, setYear] = useState(new Date().getFullYear());
 
   return (
     <div className="space-y-6 anim-fade-up">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#3A1518]">Original Chapters</h1>
+          <h1 className="font-display text-2xl font-semibold text-[#3A1518]">{standalone ? CHAPTER_TABS.find(t=>t.id===active)?.label : 'Original Chapters'}</h1>
           <p className="mt-0.5 text-sm text-[#8C6A6D]">
             All classic Dear, Life trackers connected to their original Supabase record keys.
           </p>
@@ -560,7 +561,7 @@ export const OriginalChaptersView: React.FC = () => {
         </select>
       </div>
 
-      <div className="flex flex-wrap gap-1 rounded-xl bg-[#F9ECEB] p-1.5">
+      {!standalone && <div className="flex flex-wrap gap-1 rounded-xl bg-[#F9ECEB] p-1.5">
         {CHAPTER_TABS.map((t) => (
           <button
             key={t.id}
@@ -573,7 +574,7 @@ export const OriginalChaptersView: React.FC = () => {
             {t.label}
           </button>
         ))}
-      </div>
+      </div>}
 
       {active === 'period' && <PeriodPanel year={year} />}
       {active === 'skincare' && <SkincarePanel year={year} />}
