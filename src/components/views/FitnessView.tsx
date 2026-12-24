@@ -1,6 +1,6 @@
 import { dailyActivity, validWorkouts } from '../../lib/dailyWellness';
 import { completedGuidedExercises, availableExercises, createGuidedSession, loadGuidedSession, persistGuidedSession, nextGuidedSet, recordGuidedSet, EXERCISE_LIBRARY, type GuidedSession } from '../../lib/guidedWorkout';
-import { suggestWeeklyPlan } from '../../lib/fitnessPlan';
+import { suggestAdaptivePlan } from '../../lib/fitnessPlan';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bike,
@@ -715,8 +715,8 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
 
       {savedPreferences && preferenceComplete && <section className="sheet-card space-y-3 p-4">
         <h2 className="font-display text-base font-semibold">Suggested weekly plan</h2>
-        <p className="text-xs">General activity suggestions, not a medical or individualized exercise prescription. Choose activities you can safely access.</p>
-        <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>{setPreviewBase({plan: [...plan], preferences: JSON.stringify(savedPreferences)}); setSuggestedPlan(suggestWeeklyPlan(savedPreferences));}}>Preview suggested plan</button>
+        <p className="text-xs">Local suggestions use your preferences and recent recorded session durations; they never increase the suggested duration based on history. Not a medical or individualized exercise prescription. Choose activities you can safely access.</p>
+        <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>{setPreviewBase({plan: [...plan], preferences: JSON.stringify(savedPreferences)}); setSuggestedPlan(suggestAdaptivePlan(savedPreferences, workouts, today));}}>Preview adaptive plan</button>
         {suggestedPlan.length > 0 && <>
           <div className="space-y-2">{suggestedPlan.map(day=><div key={day.dayIndex} className="flex flex-wrap justify-between gap-2 border-b py-2 text-sm"><span>{day.label}</span><span className="capitalize">{day.focus} · {day.targetMinutes} min</span></div>)}</div>
           <p className="text-xs">Preview only. Applying replaces the entire weekly schedule, not your workout history.</p>
