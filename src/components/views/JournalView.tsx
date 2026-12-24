@@ -161,11 +161,12 @@ export const JournalView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 anim-fade-up">
+    <div className="dl-village-journal space-y-8 anim-fade-up">
       {/* Top header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="dl-journal-cover flex flex-wrap items-end justify-between gap-4 rounded-3xl p-5 sm:p-8">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-[#8C767A]">Journal</p>
+          <BookOpen aria-hidden="true" className="mb-3 h-10 w-10 text-[#A99AE8]" />
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[#8C767A]">Journal · A little space for yourself</p>
           <h1 className="font-display text-3xl font-semibold text-[#2B1B1E] sm:text-4xl">How are you, really?</h1>
         </div>
         <div className="flex items-center gap-2">
@@ -194,7 +195,7 @@ export const JournalView: React.FC = () => {
         <p className="text-xs text-[#6C565A]">Optional inspiration for your journal below. Your entries and drafts are never changed by workout updates.</p>
       </section>}
       {/* Calm Daily Check-in Composer (Frame 00:13) */}
-      <form onSubmit={handleSave} className="sheet-card mx-auto max-w-3xl space-y-6 p-6 sm:p-8">
+      <form onSubmit={handleSave} className="dl-journal-pages sheet-card mx-auto max-w-3xl space-y-6 p-5 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F2E9EA] pb-3">
           <p className="font-display text-lg font-medium text-[#2B1B1E]">
             {editingId ? 'Editing entry' : formatReadableDate(selectedDate)}
@@ -220,7 +221,8 @@ export const JournalView: React.FC = () => {
                       note: activeMood?.note ?? '',
                     })
                   }
-                  className={`flex flex-col items-center gap-1.5 rounded-2xl px-3 py-2 transition-all ${
+                  aria-pressed={selected}
+                  className={`dl-journal-mood flex flex-col items-center gap-1.5 rounded-2xl px-2 py-2 sm:px-3 transition-all ${
                     selected ? 'bg-[#FDF4F5] ring-2 ring-[#A62435]/30' : 'hover:bg-[#FAF5F4]'
                   }`}
                 >
@@ -323,9 +325,9 @@ export const JournalView: React.FC = () => {
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            rows={5}
+            rows={8}
             placeholder="Write freely — Dear, Life..."
-            className="w-full resize-y rounded-xl border border-[#EFE6E7] bg-[#FBF8F7] p-4 text-[15px] leading-relaxed text-[#2B1B1E] placeholder:text-[#B09B9E] focus:border-[#A62435] focus:bg-white focus:outline-none"
+            className="dl-journal-writing w-full resize-y rounded-xl border border-[#EFE6E7] bg-[#FBF8F7] p-4 text-[15px] leading-relaxed text-[#2B1B1E] placeholder:text-[#B09B9E] focus:border-[#A62435] focus:bg-white focus:outline-none"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -412,7 +414,7 @@ export const JournalView: React.FC = () => {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {filteredEntries.map((entry) => (
-              <article key={entry.id} className="sheet-card flex flex-col justify-between p-5 transition-colors hover:border-[#DEC6C9]">
+              <article key={entry.id} className="dl-journal-note sheet-card flex flex-col justify-between p-5 transition-colors hover:border-[#DEC6C9]">
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
