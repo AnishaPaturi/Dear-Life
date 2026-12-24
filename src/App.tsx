@@ -91,6 +91,7 @@ const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ class
   { id: 'growth', label: 'Growth', icon: Compass },
   { id: 'finance', label: 'Finance', icon: Wallet },
   { id: 'chapters', label: 'Chapters', icon: BookOpen },
+  { id: 'profile', label: 'Profile', icon: UserRound },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -125,7 +126,6 @@ const AppShell: React.FC = () => {
   const [view, setView] = useState<NavView>('today');
   const [growthTab, setGrowthTab] = useState<GrowthTab>('bookshelf');
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
-  const [profileOpen, setProfileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickKind, setQuickKind] = useState<'task' | 'habit'>('task');
@@ -179,7 +179,6 @@ const AppShell: React.FC = () => {
     if (next === 'settings') {
       setSettingsTab((subTab as SettingsTab) || 'general');
     }
-    setProfileOpen(false);
     setView(next);
     setMoreOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -405,6 +404,25 @@ const AppShell: React.FC = () => {
                 )}
                 {view === 'finance' && <FinanceView />}
                 {view === 'chapters' && <OriginalChaptersView />}
+                {view === 'profile' && (
+                  <div className="dl-village-profile space-y-5">
+                    <section className="sheet-card space-y-3 p-6 text-center">
+                      <div className="dl-profile-avatar mx-auto flex h-20 w-20 items-center justify-center rounded-full"><UserRound className="h-10 w-10" aria-hidden="true" /></div>
+                      <h1 className="font-display text-3xl">{state.settings.displayName || 'My Profile'}</h1>
+                      <p className="break-all text-sm opacity-80">{user?.email ?? 'Local profile'}</p>
+                      <button type="button" className="rounded-xl border px-4 py-3 text-sm" onClick={() => navigate('settings')}>Edit profile and daily targets</button>
+                    </section>
+                    <section className="sheet-card space-y-3 p-5">
+                      <h2 className="font-display text-xl">My life at a glance</h2>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border p-3"><p className="text-xs opacity-75">Active habits</p><p className="text-2xl font-semibold">{state.habits.filter(h => !h.archived).length}</p></div>
+                        <div className="rounded-xl border p-3"><p className="text-xs opacity-75">Workout records</p><p className="text-2xl font-semibold">{(state.workouts ?? []).length}</p></div>
+                      </div>
+                      {NAV_ITEMS.filter(item => ['habits','fitness','wellness','journal','growth','planner','nutrition','finance'].includes(item.id)).map(({id,label,icon: Icon}) => <button key={id} type="button" onClick={() => navigate(id)} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Icon className="h-5 w-5"/>{label}</button>)}
+                    </section>
+                    {configured && user && <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => void signOut()}>Sign out</button>}
+                  </div>
+                )}
                 {view === 'settings' && (
                   <SettingsView
                     initialTab={settingsTab}
@@ -421,20 +439,11 @@ const AppShell: React.FC = () => {
         {([{ id: 'today', label: 'Home', icon: Home }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
           <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === id ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
         ))}
-        <button type="button" onClick={() => setProfileOpen(true)} aria-expanded={profileOpen} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
+        <button type="button" onClick={() => navigate('profile')} aria-current={view === 'profile' ? 'page' : undefined} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
         <button type="button" onClick={() => navigate('settings')} aria-current={view === 'settings' ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === 'settings' ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Settings className="h-5 w-5"/><span>Settings</span></button>
       </nav>
-      <Modal open={profileOpen} onClose={() => setProfileOpen(false)} title="Profile">
-        <div className="dl-village-profile space-y-4">
-          <div className="dl-profile-avatar mx-auto flex h-16 w-16 items-center justify-center rounded-full"><UserRound className="h-8 w-8" aria-hidden="true" /></div>
-          <p className="break-all text-sm">{user?.email ?? 'Local profile'}</p>
-          <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => navigate('settings')}>Edit profile and daily targets</button>
-          {configured && user && <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => void signOut()}>Sign out</button>}
-        </div>
-      </Modal>
       <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="Explore Dear, Life">
         <div className="dl-more-menu max-h-[60dvh] space-y-1 overflow-y-auto">
-          <button type="button" onClick={() => {setMoreOpen(false); setProfileOpen(true);}} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><UserRound className="h-5 w-5"/><span>Profile</span></button>
           {NAV_ITEMS.map(({id,label,icon: Icon}) => (
             <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${view === id ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]' : 'border-[#EED8D9]'}`}><Icon className="h-5 w-5"/><span>{id === 'today' ? 'Home' : label}</span></button>
           ))}
