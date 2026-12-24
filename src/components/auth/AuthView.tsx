@@ -70,6 +70,9 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMode = 'signin' }) =>
           ? 'Set a strong password for your private journal.'
           : 'Your little world awaits.';
 
+  const month = new Date().getMonth();
+  const season = month === 11 || month < 2 ? 'winter' : month < 5 ? 'spring' : month < 8 ? 'summer' : 'autumn';
+  const scenery = {winter:['#252643','#74658e','#b8b5d8','#ece8f6','#f1edf8','#ffffff'],spring:['#302b50','#79648c','#73917d','#dceecb','#e7b9d8','#f5b9d5'],summer:['#163c49','#3e7777','#65916b','#d9e9a2','#d8b779','#ffe6a0'],autumn:['#392c46','#825c68','#a47b58','#efd1a0','#d6a06b','#f5bd72']}[season];
   if (welcome) return (
     <main className="min-h-[100dvh] overflow-hidden bg-[#17182e] text-[#f3efff] px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] flex items-center justify-center">
       <div className="w-full max-w-3xl text-center">
@@ -77,13 +80,13 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMode = 'signin' }) =>
         <p className="mt-4 text-xs uppercase tracking-[0.3em] text-[#c4b5fd]">Your little world awaits</p>
         <h1 className="font-display mt-3 text-5xl sm:text-7xl">Dear, Life</h1>
         <svg viewBox="0 0 600 220" className="mx-auto my-6 w-full max-w-xl rounded-3xl" aria-hidden="true">
-          <defs><linearGradient id="welcome-sky" x2="0" y2="1"><stop stopColor="#252643"/><stop offset="1" stopColor="#74658e"/></linearGradient></defs>
+          <defs><linearGradient id="welcome-sky" x2="0" y2="1"><stop stopColor={scenery[0]}/><stop offset="1" stopColor={scenery[1]}/></linearGradient></defs>
           <rect width="600" height="220" fill="url(#welcome-sky)"/>
           <circle cx="470" cy="47" r="24" fill="#f9e9c8"/>
-          {Array.from({length:45},(_,i)=><circle key={i} cx={(i*137+19)%600} cy={(i*43+9)%155} r={i%3===0?2:1} fill="#fff" opacity=".65" className="motion-safe:animate-pulse" style={{animationDelay:(i%7)*.3+'s'}}/>)}
-          <path d="M0 160 Q130 115 270 170 T600 145 V220 H0Z" fill="#b8b5d8"/>
-          <path d="M0 195 Q180 150 350 200 T600 180 V220 H0Z" fill="#ece8f6"/>
-          {[65,195,325,455].map((x,i)=><g key={x} transform={'translate('+x+' '+(i%2?119:130)+')'}><rect width="75" height="62" rx="4" fill={['#b79ac9','#9bacc8','#cba7b7','#a9b5a9'][i]}/><path d="M-9 3 L37 -39 L84 3Z" fill="#f1edf8"/><rect x="12" y="17" width="16" height="20" rx="2" fill="#ffe0a0"/><rect x="47" y="17" width="16" height="20" rx="2" fill="#ffe0a0"/><rect x="31" y="40" width="14" height="22" rx="5" fill="#625575"/></g>)}
+          {Array.from({length:45},(_,i)=><circle key={i} cx={(i*137+19)%600} cy={(i*43+9)%155} r={i%3===0?2:1} fill={scenery[5]} opacity=".65" className="motion-safe:animate-pulse" style={{animationDelay:(i%7)*.3+'s'}}/>)}
+          <path d="M0 160 Q130 115 270 170 T600 145 V220 H0Z" fill={scenery[2]}/>
+          <path d="M0 195 Q180 150 350 200 T600 180 V220 H0Z" fill={scenery[3]}/>
+          {[65,195,325,455].map((x,i)=><g key={x} transform={'translate('+x+' '+(i%2?119:130)+')'}><rect width="75" height="62" rx="4" fill={['#b79ac9','#9bacc8','#cba7b7','#a9b5a9'][i]}/><path d="M-9 3 L37 -39 L84 3Z" fill={scenery[4]}/><rect x="12" y="17" width="16" height="20" rx="2" fill="#ffe0a0"/><rect x="47" y="17" width="16" height="20" rx="2" fill="#ffe0a0"/><rect x="31" y="40" width="14" height="22" rx="5" fill="#625575"/></g>)}
           <path d="M0 15 Q150 70 300 15 T600 15" fill="none" stroke="#a69aba" strokeWidth="2"/>
           {Array.from({length:20},(_,i)=><circle key={i} cx={i*31} cy={15+27*Math.sin(Math.PI*(i*31%300)/300)} r="3.5" fill="#ffe0a0"/>)}
         </svg>
