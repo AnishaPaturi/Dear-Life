@@ -11,6 +11,7 @@ interface AuthViewProps {
 export const AuthView: React.FC<AuthViewProps> = ({ initialMode = 'signin' }) => {
   const { signIn, signUp, sendPasswordReset, updatePassword, clearPasswordRecovery } = useAuth();
   const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [welcome, setWelcome] = useState(initialMode === 'signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -69,19 +70,39 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMode = 'signin' }) =>
           ? 'Set a strong password for your private journal.'
           : 'Your little world awaits.';
 
+  if (welcome) return (
+    <main className="min-h-[100dvh] overflow-hidden bg-[#17182e] text-[#f3efff] px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] flex items-center justify-center">
+      <div className="w-full max-w-3xl text-center">
+        <img src="/logo.png" alt="" className="mx-auto h-20 w-20 object-contain" />
+        <p className="mt-4 text-xs uppercase tracking-[0.3em] text-[#c4b5fd]">Your little world awaits</p>
+        <h1 className="font-display mt-3 text-5xl sm:text-7xl">Dear, Life</h1>
+        <svg viewBox="0 0 600 220" className="mx-auto my-6 w-full max-w-xl rounded-3xl" aria-hidden="true">
+          <defs><linearGradient id="welcome-sky" x2="0" y2="1"><stop stopColor="#252643"/><stop offset="1" stopColor="#74658e"/></linearGradient></defs>
+          <rect width="600" height="220" fill="url(#welcome-sky)"/>
+          <circle cx="470" cy="47" r="24" fill="#f9e9c8"/>
+          {Array.from({length:45},(_,i)=><circle key={i} cx={(i*137+19)%600} cy={(i*43+9)%155} r={i%3===0?2:1} fill="#fff" opacity=".65" className="motion-safe:animate-pulse" style={{animationDelay:(i%7)*.3+'s'}}/>)}
+          <path d="M0 160 Q130 115 270 170 T600 145 V220 H0Z" fill="#b8b5d8"/>
+          <path d="M0 195 Q180 150 350 200 T600 180 V220 H0Z" fill="#ece8f6"/>
+          {[65,195,325,455].map((x,i)=><g key={x} transform={'translate('+x+' '+(i%2?119:130)+')'}><rect width="75" height="62" rx="4" fill={['#b79ac9','#9bacc8','#cba7b7','#a9b5a9'][i]}/><path d="M-9 3 L37 -39 L84 3Z" fill="#f1edf8"/><rect x="12" y="17" width="16" height="20" rx="2" fill="#ffe0a0"/><rect x="47" y="17" width="16" height="20" rx="2" fill="#ffe0a0"/><rect x="31" y="40" width="14" height="22" rx="5" fill="#625575"/></g>)}
+          <path d="M0 15 Q150 70 300 15 T600 15" fill="none" stroke="#a69aba" strokeWidth="2"/>
+          {Array.from({length:20},(_,i)=><circle key={i} cx={i*31} cy={15+27*Math.sin(Math.PI*(i*31%300)/300)} r="3.5" fill="#ffe0a0"/>)}
+        </svg>
+        <h2 className="font-display text-2xl sm:text-3xl">A little better, a little brighter, every day.</h2>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#c1bddb]">Make space for your habits, wellbeing, dreams, reading and everyday moments — all in one little sanctuary.</p>
+        <div className="mx-auto mt-7 grid max-w-md gap-3 sm:grid-cols-2">
+          <button type="button" onClick={()=>{setMode('signup');setWelcome(false);}} className="min-h-[48px] rounded-xl bg-[#c4b5fd] px-5 font-semibold text-[#242640]">Get started</button>
+          <button type="button" onClick={()=>{setMode('signin');setWelcome(false);}} className="min-h-[48px] rounded-xl border border-[#a99ae8] px-5 font-semibold text-[#f3efff]">Sign in</button>
+        </div>
+      </div>
+    </main>
+  );
+
   return (
     <main className="flex min-h-[100dvh] items-center justify-center bg-[#FDFBF9] px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-[#DFB8BA] bg-white p-7 sm:p-9 shadow-[0_4px_0_#F4E2E3]">
-        {/* Original Dear, Life diary mark */}
+        <button type="button" onClick={() => { setFeedback(null); setWelcome(true); }} className="mb-4 text-sm text-[#6C4B4F]" hidden={mode === 'reset'}>← Back to welcome</button>
         <div className="flex flex-col items-center text-center">
-          <svg viewBox="0 0 48 48" className="h-12 w-12" aria-hidden="true">
-            <rect width="48" height="48" rx="12" fill="#9E1B24" />
-            <path d="M12.5 16c0-1.8 1.5-3.2 3.3-3.2h6c1.2 0 2 .8 2 1.8v19.2c-1.6-1.2-3.7-1.7-6-1.7h-2c-1.8 0-3.3-1.5-3.3-3.3V16z" fill="#FDFBF9" />
-            <path d="M35.5 16c0-1.8-1.5-3.2-3.3-3.2h-6c-1.2 0-2 .8-2 1.8v19.2c1.6-1.2 3.7-1.7 6-1.7h2c1.8 0 3.3-1.5 3.3-3.3V16z" fill="#F3D8D6" />
-            <path d="M24 14.8c0-2.6 2.2-4.8 4.8-4.8-.2 2.8-2.2 5-4.8 4.8z" fill="#FDFBF9" />
-            <path d="M24 14.8c0-2.6-2.2-4.8-4.8-4.8.2 2.8 2.2 5 4.8 4.8z" fill="#E8B3BB" />
-            <path d="M24 14.6v19.4" stroke="#9E1B24" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
+          <img src="/logo.png" alt="" className="h-14 w-14 object-contain" />
           <p className="mt-3 text-xs font-semibold tracking-[0.2em] text-[#9E1B24] uppercase">
             Dear, Life
           </p>
