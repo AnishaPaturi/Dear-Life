@@ -43,3 +43,11 @@ Audit existing weekly plan editor and defaults; validate plan data at the shared
 - Planner now reads the shared recurring fitness plan in day/week views and selected-date summary in month view. No calendar records are generated; no timed scheduling or completion inference. Partially implemented, CI and runtime pending.
 - Today now shows the approved daily target separately from logged activity. Partially implemented, runtime pending.
 - Previous completion safeguards CI 51489143649 passed.
+
+
+## Fitness widget and domain event follow-up
+
+- Partially implemented: workout.completed emitted after local IndexedDB acknowledgement for newly logged workouts. In-memory pending IDs are not a durable event outbox; no cross-device exactly-once guarantee.
+- Partially implemented: Fitness-only widget snapshot, opt-in settings, serialized publishing/clearing, authenticated Planner publisher, Swift reference optional decoder. Web CI run 51515348348 passed. Native extension compilation, registration, deep-link handling and physical device testing remain unverified.
+- Partially implemented: widget metrics and isolated snapshot regression tests added; latest CI pending. These do not exercise native refresh or logout races.
+- Partially implemented: Growth fitness achievements and consistency heatmap; web CI run 51505015572 passed, no dedicated achievement regression tests.
