@@ -719,3 +719,14 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] :is(.dl-vision-board,.dl-life-balance) :is(.bg-white,[class*="bg-[#FDFBF9]"],[class*="bg-[#F3EAEB]"]) {background:#303250;color:#f3efff;}
 .dl-life-balance input[type="range"] {accent-color:#8970bc;}
 .dl-vision-board img {max-width:100%;}
+
+.dl-tracker-header {background:linear-gradient(125deg,#eee6fa,#faf3ec);}
+.dl-personal-trackers :is(input,textarea,select) {max-width:100%;}
+.dl-personal-trackers button {min-height:40px;overflow-wrap:anywhere;}
+[data-theme="night"] .dl-tracker-header {background:linear-gradient(125deg,#393454,#20223b);}
+[data-theme="night"] .dl-personal-trackers :is([class*="text-[#3A1518]"],[class*="text-[#6C4B4F]"],[class*="text-[#8C6A6D]"]) {color:#e0d5ff;}
+[data-theme="night"] .dl-personal-trackers :is([class*="bg-[#F9ECEB]"],[class*="bg-[#FDFBF9]"],.bg-white) {background:#303250;color:#f3efff;}
+[data-theme="night"] .dl-personal-trackers :is([class*="border-[#DFB8BA]"],[class*="border-[#EED8D9]"]) {border-color:#55577a;}
+[data-theme="night"] .dl-personal-trackers :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select) {background:#20223b;color:#f3efff;color-scheme:dark;}
+[data-theme="night"] .dl-personal-trackers button[class*="bg-[#9E1B24]"] {background:#65558d;color:#fff;}
+[data-theme="night"] .dl-personal-trackers [class*="text-[#9E1B24]"] {color:#c4b5fd;}
