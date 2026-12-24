@@ -305,6 +305,7 @@ export interface PlannerSettings {
   };
   environmentOverride: 'auto' | TimeOfDay;
   theme?: 'day' | 'night';
+  seasonOverride?: 'auto' | 'winter' | 'spring' | 'summer' | 'autumn';
   /** Explicit opt-in for Fitness widget data on this account. */
   fitnessWidgetEnabled?: boolean;
   /** User choice: manage books directly inside Dear, Life or sync via Booklynn. */
