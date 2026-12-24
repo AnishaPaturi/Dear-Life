@@ -38,3 +38,8 @@ Audit existing weekly plan editor and defaults; validate plan data at the shared
 - TodayDashboard directly reads workouts, steps and fitness goals: partially implemented, source verified only.
 - PlannerView, GrowthView, KittyBitesView and achievements utility: no direct workout/fitness references found in inspected files. Indirect integration not yet established.
 - Domain event type workout.completed exists; publication not established by this audit. Widget bridge inspected but no direct fitness references found; snapshot producer requires separate inspection.
+
+## Planner and Today integration
+- Planner now reads the shared recurring fitness plan in day/week views and selected-date summary in month view. No calendar records are generated; no timed scheduling or completion inference. Partially implemented, CI and runtime pending.
+- Today now shows the approved daily target separately from logged activity. Partially implemented, runtime pending.
+- Previous completion safeguards CI 51489143649 passed.
