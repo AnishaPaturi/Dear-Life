@@ -294,7 +294,6 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [remoteRecordCount, setRemoteRecordCount] = useState(0);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const cloudTimerRef = useRef<number | null>(null);
   const isOnlineRef = useRef(isOnline);
   const dirtyRef = useRef(false);
   const skipNextCloudSyncRef = useRef(false);
@@ -504,7 +503,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => { active = false; };
   }, [state, ready, accountScope]);
 
-  // Debounced two-way Supabase cloud write when user mutates state
+  // Persist the outbox immediately; network upload remains asynchronous.
   useEffect(() => {
     if (!ready) return;
     if (skipNextCloudSyncRef.current) {
@@ -513,8 +512,6 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
     if (!dirtyRef.current) return;
 
-    if (cloudTimerRef.current) window.clearTimeout(cloudTimerRef.current);
-    cloudTimerRef.current = window.setTimeout(() => {
       dirtyRef.current = false;
       if (configured && user) {
         void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert', stateRef.current).catch(error => {
@@ -524,11 +521,6 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
         });
         void syncProfileToCloud(user.id, stateRef.current);
       }
-    }, 450);
-
-    return () => {
-      if (cloudTimerRef.current) window.clearTimeout(cloudTimerRef.current);
-    };
   }, [state, ready, configured, user, accountScope, pushToast]);
 
   // Flush local state immediately on tab close/background
