@@ -284,12 +284,12 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
   };
 
   return (
-    <div className="space-y-5 anim-fade-up">
+    <div className="dl-village-dashboard space-y-5 anim-fade-up">
       {/* Scenic Hero Meadow Banner (Frames 00:01–00:03) */}
       <LivingLandscape
         period={period}
         userName={resolvedUserName}
-        habits={activeHabits}
+        habits={dueHabits}
         todayLogs={dayHabitLogs}
         habitsDone={habitsDone}
         habitsTotal={dueHabits.length}
@@ -320,17 +320,18 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
               {dueHabits.slice(0, 15).map((h) => {
                 const done = (dayHabitLogs[h.id] ?? 0) >= h.targetCount;
                 return (
                   <button
                     key={h.id}
                     type="button"
-                    disabled={!!h.fitnessRule} onClick={() => toggleHabit(h.id, today)}
-                    className="bento-pastel-tile group relative flex min-h-[88px] flex-col justify-between rounded-[16px] border p-2.5 text-left transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
+                    disabled={!!h.fitnessRule || !!h.integrationRule?.enabled} onClick={() => toggleHabit(h.id, today)}
+                    className="dl-village-habit bento-pastel-tile group relative flex min-h-[112px] flex-col justify-between rounded-[16px] border p-2.5 text-left transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
                     style={{
                       backgroundColor: pastelBgFor(h.color),
+                      ['--habit-accent' as string]: h.color,
                       borderColor: done ? `${h.color}55` : 'rgba(43,27,30,0.06)',
                     }}
                     aria-pressed={done}
@@ -338,10 +339,10 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
                   >
                     <div className="flex w-full items-start justify-between">
                       <span
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/75"
+                        className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/75"
                         style={{ color: h.color }}
                       >
-                        {renderHabitIcon(h.icon, 'h-4 w-4')}
+                        {renderHabitIcon(h.icon, 'h-6 w-6')}
                       </span>
                       <span
                         key={done ? 'checked' : 'unchecked'}
@@ -356,11 +357,11 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
                       </span>
                     </div>
                     <div className="mt-2 min-w-0">
-                      <p className="truncate text-[11.5px] font-semibold leading-tight text-[#2B1B1E]">
+                      <p className="break-words text-xs font-semibold leading-tight text-[#2B1B1E]">
                         {h.name}
                       </p>
                       <p className="mt-0.5 text-[10px] text-[#6C565A] tabular-nums">
-                        {done ? 'Done' : h.reminderTime || h.category}
+                        {done ? 'Done' : `${dayHabitLogs[h.id] ?? 0}/${h.targetCount} · ${h.category}`}
                       </p>
                     </div>
                   </button>
@@ -372,7 +373,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
 
         {/* Drink water tall glass */}
         {isVisible('water') && (
-          <section className="sheet-card flex flex-col items-center justify-between p-5 lg:col-span-2">
+          <section className="dl-village-water sheet-card flex flex-col items-center justify-between p-5 lg:col-span-2">
             <div className="w-full text-left">
               <h2 className="font-display text-base font-semibold text-[#2B1B1E]">Drink water</h2>
               <p className="text-[11px] text-[#6C565A] tabular-nums">
