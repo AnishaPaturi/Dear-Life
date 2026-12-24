@@ -487,7 +487,21 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     if (!ready) return;
     let active = true;
-    void savePlannerState(state, accountScope).then(ok => {
+    const persist = async () => {
+      const needsQueue = configured && user && dirtyRef.current;
+      if (!needsQueue) return savePlannerState(state, accountScope);
+      try {
+        await queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, state, 'upsert', state);
+        if (active && stateRef.current === state) dirtyRef.current = false;
+        if (active) void syncProfileToCloud(user.id, state);
+        return true;
+      } catch (error) {
+        console.error('Planner outbox persistence failed', error);
+        if (active) pushToast({ message: 'Changes could not be queued for cloud sync. Keep this app open and retry synchronization.' });
+        return false;
+      }
+    };
+    void persist().then(ok => {
       if (active && ok) {
         const workouts = state.workouts ?? [];
         setPersistedWorkouts({ scope: accountScope, ids: new Set(workouts.map(w => w.id)) });
@@ -501,27 +515,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     });
     return () => { active = false; };
-  }, [state, ready, accountScope]);
-
-  // Persist the outbox immediately; network upload remains asynchronous.
-  useEffect(() => {
-    if (!ready) return;
-    if (skipNextCloudSyncRef.current) {
-      skipNextCloudSyncRef.current = false;
-      return;
-    }
-    if (!dirtyRef.current) return;
-
-      dirtyRef.current = false;
-      if (configured && user) {
-        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert', stateRef.current).catch(error => {
-          dirtyRef.current = true;
-          console.error('Planner outbox persistence failed', error);
-          pushToast({ message: 'Changes could not be queued for cloud sync. Keep this app open and retry synchronization.' });
-        });
-        void syncProfileToCloud(user.id, stateRef.current);
-      }
-  }, [state, ready, configured, user, accountScope, pushToast]);
+  }, [state, ready, accountScope, configured, user, pushToast]);
 
   // Flush local state immediately on tab close/background
   useEffect(() => {
