@@ -232,7 +232,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
   };
 
   return (
-    <div className="space-y-6">
+    <div className="dl-village-library space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-semibold text-[#2B1B1E]">Library</h2>
@@ -283,7 +283,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
       {syncError && <p role="alert" className="text-xs text-[#A62435]">{syncError}</p>}
       {snapshot?.link && <p className="text-xs">Booklynn connected · {remoteBooks.length} synced books · {Math.round(remoteBooks.reduce((n, b) => n + b.minutesRead, 0))} min read · {Math.round(remoteBooks.reduce((n, b) => n + (b.audioDurationMinutes ?? 0), 0))} min listened</p>}
       {/* Hybrid shelf: every book can independently face forward or show its spine. */}
-      <div className="overflow-hidden rounded-[24px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
+      <div className="dl-library-shelf overflow-hidden rounded-[24px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
         <div className="px-4 pt-5 sm:px-6">
           <p className="mb-3 text-xs text-[#DFC7B2]">My bookshelf · Tap a book to switch cover or spine</p>
           <div className="flex min-h-[208px] items-end gap-2 overflow-x-auto">
@@ -312,7 +312,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
       </div>
 
       {/* Filter tabs */}
-      <div className="flex flex-wrap gap-1 rounded-lg bg-[#F3EAEB] p-1 w-fit">
+      <div className="dl-library-tabs flex flex-wrap gap-1 rounded-lg bg-[#F3EAEB] p-1 w-fit">
         {([
           ['all', 'All'],
           ['reading', 'Reading'],
@@ -349,7 +349,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
                   style={{ backgroundColor: book.spineColor }}
                 >
                   {book.coverUrl && isSafeImageUrl(book.coverUrl) ? (
-                    <img src={book.coverUrl} alt="" className="h-full w-full object-cover" />
+                    <img loading="lazy" decoding="async" src={book.coverUrl} alt="" className="h-full w-full object-cover" />
                   ) : (
                     <BookOpen className="h-4 w-4 opacity-85" />
                   )}
