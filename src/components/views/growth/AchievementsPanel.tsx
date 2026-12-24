@@ -1,3 +1,4 @@
+import { habitProgressLogs } from '../../../lib/fitnessHabits';
 import React, { useMemo } from 'react';
 import { Award, BookOpen, CheckCircle2, Clock, Droplets, Feather, Flame, Flower2, Moon, Trees } from 'lucide-react';
 import { usePlanner } from '../../../store/PlannerContext';
@@ -23,14 +24,14 @@ export const AchievementsPanel: React.FC = () => {
 
   const heatmap = useMemo(() => {
     return last28.map((dk) => {
-      const hCount = Object.values(state.habitLogs[dk] ?? {}).filter((v) => v > 0).length;
+      const hCount = Object.values(habitProgressLogs(state, dk)).filter((v) => v > 0).length;
       const tCount = state.tasks.filter((t) => t.completedAt?.startsWith(dk)).length;
       const fCount = state.focusSessions.filter((f) => f.date === dk && f.mode === 'focus').length;
       const jCount = state.journalEntries.filter((j) => j.date === dk).length;
       const movement = (state.workouts ?? []).some(w => w.date === dk && Number.isFinite(w.durationMinutes) && w.durationMinutes > 0) ? 1 : 0;
       return { dk, score: hCount + tCount + fCount + jCount + movement };
     });
-  }, [last28, state.habitLogs, state.tasks, state.focusSessions, state.journalEntries, state.workouts]);
+  }, [last28, state.habits, state.habitLogs, state.tasks, state.focusSessions, state.journalEntries, state.workouts]);
 
   const unlockedCount = Object.keys(state.achievementsUnlocked).length;
   const bestStreak = state.habits.reduce((best, h) => Math.max(best, computeHabitStreak(state, h.id)), 0);
