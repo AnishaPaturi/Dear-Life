@@ -1,4 +1,4 @@
-import type { FitnessPlanDay, FitnessPreferences } from '../types/planner';
+import type { FitnessPlanDay, FitnessPreferences, WorkoutSession } from '../types/planner';
 
 const labels = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const types = ['strength', 'run', 'walk', 'yoga', 'cycling', 'hiit', 'stretch', 'swim', 'rest'];
@@ -47,4 +47,19 @@ export function approveWeeklyPlan(current: FitnessPlanDay[], expected: FitnessPl
   const valid = normalized as FitnessPlanDay[];
   if (new Set(valid.map(d => d.dayIndex)).size !== 7) return current;
   return valid.sort((a,b) => a.dayIndex-b.dayIndex);
+}
+
+/** Conservative, local adaptation: recent recorded sessions can shorten, never increase, suggestions. */
+export function suggestAdaptivePlan(p: FitnessPreferences, history: WorkoutSession[], today: string): FitnessPlanDay[] {
+  const end = new Date(today + 'T12:00:00Z');
+  if (!Number.isFinite(end.getTime())) return suggestWeeklyPlan(p);
+  const start = new Date(end.getTime() - 14 * 86400000).toISOString().slice(0,10);
+  const recent = [...new Map(history.filter(w => w.date >= start && w.date < today && Number.isFinite(w.durationMinutes) && w.durationMinutes > 0).map(w => [w.id,w])).values()];
+  return suggestWeeklyPlan(p).map(day => {
+    if (day.type === 'rest') return day;
+    const durations = recent.filter(w => w.type === day.type).map(w => w.durationMinutes).sort((a,b)=>a-b);
+    if (durations.length < 2) return day;
+    const typical = durations[Math.floor((durations.length-1)/2)];
+    return {...day,targetMinutes: Math.min(day.targetMinutes,Math.max(5,Math.floor(typical)))};
+  });
 }
