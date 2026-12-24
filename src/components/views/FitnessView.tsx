@@ -1266,6 +1266,12 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       {/* WEEKLY SCHEDULE & GOALS */}
       {section === 'schedule' && (
         <div className="grid gap-5 lg:grid-cols-12">
+          <section className="sheet-card space-y-3 p-5 lg:col-span-12">
+            <h2 className="font-display text-lg font-semibold">Gentle movement reminders</h2>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={state.fitnessSettings?.reminder?.enabled === true} onChange={e=>updateFitnessSettings({reminder:{enabled:e.target.checked,time:state.fitnessSettings?.reminder?.time ?? '07:00'}})}/> Enable workout reminders</label>
+            <label className="block text-sm">Local reminder time <input type="time" className="ml-2 rounded-lg border p-2" value={state.fitnessSettings?.reminder?.time ?? '07:00'} onChange={e=>updateFitnessSettings({reminder:{enabled:state.fitnessSettings?.reminder?.enabled === true,time:e.target.value}})}/></label>
+            <p className="text-xs text-[#6C565A]">Follows your weekly movement plan. Browser notification permission is required in Settings. Reminders work while Dear, Life is open.</p>
+          </section>
           <section className="sheet-card p-5 lg:col-span-8">
             <div className="mb-4">
               <h2 className="font-display text-lg font-semibold text-[#2B1B1E]">
