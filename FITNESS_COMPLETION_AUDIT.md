@@ -51,3 +51,11 @@ Audit existing weekly plan editor and defaults; validate plan data at the shared
 - Partially implemented: Fitness-only widget snapshot, opt-in settings, serialized publishing/clearing, authenticated Planner publisher, Swift reference optional decoder. Web CI run 51515348348 passed. Native extension compilation, registration, deep-link handling and physical device testing remain unverified.
 - Partially implemented: widget metrics and isolated snapshot regression tests added; latest CI pending. These do not exercise native refresh or logout races.
 - Partially implemented: Growth fitness achievements and consistency heatmap; web CI run 51505015572 passed, no dedicated achievement regression tests.
+
+
+## Fitness, Kitty Bites and Wellness integration
+
+- Partially implemented: Kitty Bites reads date-matched workout history and recorded energy without adjusting nutrition targets or duplicating records. Shared hydration logging uses PlannerContext and saved serving size.
+- Implemented and verified (pure calculations): daily activity and hydration deduplication, invalid value filtering, missing versus zero energy. CI 51517803205 passed.
+- Partially implemented: Home, Fitness, Kitty Bites, Wellness and widget totals use shared helpers where applicable. Weekly regression test added; latest CI and cross-device verification pending.
+- Missing or unverified: AI adaptive workout generation, onboarding completion, Journal and notification integration, durable event delivery, native WidgetKit packaging and physical iPhone end-to-end testing. Do not classify the overall Fitness module as complete.
