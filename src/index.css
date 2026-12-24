@@ -54,55 +54,55 @@
 
 /* Candlelit burgundy / espresso / antique gold Night theme from original Dear, Life */
 [data-theme="night"] {
-  --bg-canvas: #2A1013;
-  --bg-card: #3A191D;
-  --bg-tint: #48212A;
-  --brand-primary: #D9B26A;
-  --brand-deep: #B88F45;
-  --brand-accent: #E6C47F;
+  --bg-canvas: #17182e;
+  --bg-card: #242640;
+  --bg-tint: #343454;
+  --brand-primary: #c4b5fd;
+  --brand-deep: #a99ae8;
+  --brand-accent: #e0d5ff;
   --accent-leaf: #8FA85E;
-  --text-primary: #F6E9D8;
-  --text-muted: #CDB59A;
-  --border-subtle: #7A4A3A;
-  --border-ruled: #573235;
-  --gold: #E6C47F;
+  --text-primary: #f3efff;
+  --text-muted: #c1bddb;
+  --border-subtle: #55577a;
+  --border-ruled: #414363;
+  --gold: #e0d5ff;
 }
 
 [data-theme="night"] body,
 [data-theme="night"] .dl-shell {
-  background-color: #2A1013;
-  color: #F6E9D8;
+  background-color: #17182e;
+  color: #f3efff;
 }
 
 [data-theme="night"] .sheet-card {
-  background-color: #3A191D;
-  border-color: #6B3F39;
-  color: #F6E9D8;
+  background-color: #242640;
+  border-color: #45476a;
+  color: #f3efff;
 }
 
 [data-theme="night"] .sheet-card h1,
 [data-theme="night"] .sheet-card h2,
 [data-theme="night"] .sheet-card h3,
 [data-theme="night"] .sheet-card h4 {
-  color: #F6E9D8;
+  color: #f3efff;
 }
 
 [data-theme="night"] aside,
 [data-theme="night"] header {
-  background-color: #321418 !important;
-  border-color: #573235 !important;
-  color: #F6E9D8 !important;
+  background-color: #20223b !important;
+  border-color: #414363 !important;
+  color: #f3efff !important;
 }
 
 [data-theme="night"] .bento-pastel-tile {
-  background-color: #462228 !important;
-  border-color: #6B3F39 !important;
-  color: #F6E9D8 !important;
+  background-color: #303250 !important;
+  border-color: #45476a !important;
+  color: #f3efff !important;
 }
 
 [data-theme="night"] .bento-pastel-tile p,
 [data-theme="night"] .bento-pastel-tile span {
-  color: #F6E9D8;
+  color: #f3efff;
 }
 
 @layer base {
@@ -503,3 +503,12 @@ input[type="range"].dl-slider::-moz-range-thumb {
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Immersive village shared surfaces: preserve semantic status colors. */
+[data-theme="night"] .dl-shell { background: radial-gradient(ellipse at 65% 0%, #30334f 0%, #17182e 60%); }
+[data-theme="night"] .sheet-card { background: linear-gradient(145deg,#2c2d49,#242640); box-shadow: 0 6px 24px #10112555; }
+[data-theme="night"] .dl-shell nav.pb-safe { background: #20223b !important; border-color: #414363 !important; }
+[data-theme="night"] .dl-shell :focus-visible { outline-color: #c4b5fd; }
+[data-theme="night"] .bento-pastel-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #b8a9ef, 0 0 12px #a99ae82b; }
+[data-theme="night"] .dl-shell main .sheet-card :is(p,span,div)[class*="text-[#6C565A]"] { color:#c1bddb; }
+[data-theme="night"] .dl-shell main .sheet-card :is(p,span,div)[class*="text-[#2B1B1E]"] { color:#f3efff; }
