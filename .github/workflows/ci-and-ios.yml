@@ -13,8 +13,6 @@ permissions:
 
 jobs:
   web-ci:
-    permissions:
-      contents: write
     name: Verify Web Application
     runs-on: ubuntu-latest
 
@@ -25,12 +23,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-
-      - name: Prepare security candidate manifests
-        if: github.ref == 'refs/heads/design/immersive-village' && github.event_name == 'push'
-        run: |
-          node --input-type=commonjs -e 'const fs=require("fs");const p=require("./package.json");p.overrides={...p.overrides,"@capacitor/cli":{tar:"^8.0.2"},"workbox-build":{glob:{".":"^15.0.9",minimatch:"^11.0.21"}}};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");'
-          npm install --package-lock-only --ignore-scripts
 
       - name: Install dependencies
         run: npm ci
@@ -60,23 +52,11 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
-      - name: Persist verified security manifests
-        if: github.ref == 'refs/heads/design/immersive-village' && github.event_name == 'push'
-        run: |
-          node -e 'const a=require("./npm-audit.json");if(a.metadata.vulnerabilities.total!==0)process.exit(1)'
-          git add package.json package-lock.json
-          if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Pin verified redesign security manifests'
-            git push origin HEAD:refs/heads/design/immersive-village
-          fi
-
   ios-build:
     name: Generate iOS IPA
     runs-on: macos-15-intel
     needs: web-ci
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/design/immersive-village'
     timeout-minutes: 30
 
     steps:
