@@ -102,3 +102,11 @@ Latest inspected CI: 51568640156 succeeded (TypeScript, automated tests and web 
 | Dependency security review | Partially implemented | Prior npm ci reported four moderate and one high vulnerability; package-specific audit and remediation pending. |
 
 Release gate: verify authenticated create/edit/delete and reload across web and iOS, timer interruption and recovery, account isolation, native widget availability, actual reminder delivery, and dependency findings. Do not mark the overall module fully verified on CI evidence alone.
+
+
+## Phase 11.2 — Persistence source review
+- saveWorkout uses stable completion IDs and rejects duplicate completion IDs; edit maps by ID, delete filters by ID, undo avoids duplicate IDs.
+- savePlannerState awaits IndexedDB transaction completion and writes account-scoped fallback; only IndexedDB success acknowledges live completion. Success toast is emitted before persistence confirmation.
+- Cloud mutation queue is separate from local planner persistence and debounced 450 ms. Dirty flag clears before queue persistence succeeds; pagehide/beforeunload async flush is best effort. Abrupt termination and queue failure can leave local history without a durable cloud mutation. Do not claim crash-safe synchronization.
+- queueRecordWrite persists mutation before network flush and flushOutbox verifies session ownership. Authenticated cloud round trip, conflict resolution and restart recovery remain unverified.
+- Next gate: review startup reconciliation and atomic local/outbox persistence before changing shared synchronization; test workout create/edit/delete, independent IDs and concurrent conflicts. No production changes made in this review.
