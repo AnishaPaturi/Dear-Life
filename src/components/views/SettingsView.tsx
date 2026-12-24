@@ -261,6 +261,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </section>
 
+      <section className="sheet-card space-y-3 p-5 sm:p-6">
+        <h2 className="font-display text-base font-semibold">Widget privacy</h2>
+        <label className="flex items-center gap-3 text-sm">
+          <input type="checkbox" checked={state.settings.fitnessWidgetEnabled === true}
+            onChange={e => updateSettings({ fitnessWidgetEnabled: e.target.checked })} />
+          Allow Fitness activity and goals on widgets
+        </label>
+        <p className="text-xs opacity-75">Off by default. Widgets may be visible to other people using your device. Live publishing is not yet available.</p>
+      </section>
+
       {/* Personal preferences */}
       <section className="sheet-card space-y-4 p-5 sm:p-6">
         <h2 className="font-display text-base font-semibold">Daily targets &amp; profile</h2>
