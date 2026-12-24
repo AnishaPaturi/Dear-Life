@@ -18,6 +18,8 @@ export type NavView =
   | 'growth'
   | 'finance'
   | 'chapters'
+  | 'library' | 'goals' | 'vision' | 'balance' | 'badges'
+  | 'period' | 'skincare' | 'body' | 'brain' | 'bucket' | 'homeRoutine' | 'todo'
   | 'profile'
   | 'settings';
 
