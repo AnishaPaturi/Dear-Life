@@ -1,3 +1,4 @@
+import { clearWidgetSnapshot } from './platform/widgets/widgetBridge';
 import { listRecoveryCopies, type ArchivedMutation } from './store/idb';
 import { inspectSyncConflicts, keepReviewedLocal } from './lib/sync';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
@@ -608,6 +609,8 @@ const AppShell: React.FC = () => {
 
 const AuthGate: React.FC = () => {
   const { configured, ready, session, isPasswordRecovery } = useAuth();
+  const widgetAccount = session?.user.id;
+  useEffect(() => { void clearWidgetSnapshot(); }, [widgetAccount, isPasswordRecovery]);
 
   if (!ready) {
     return (
