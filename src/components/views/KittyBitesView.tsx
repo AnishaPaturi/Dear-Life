@@ -237,9 +237,9 @@ export const KittyBitesView: React.FC = () => {
   const elapsedSecs = Math.floor((elapsedMs % 60000) / 1000);
 
   return (
-    <div className="space-y-6">
+    <div className="dl-village-food space-y-6">
       {/* Header */}
-      <div className="rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-6 shadow-sm">
+      <div className="dl-food-header rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-4 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E1B24]">
@@ -287,29 +287,33 @@ export const KittyBitesView: React.FC = () => {
 
         {/* Daily Macro Summary Strip */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl bg-[#F8F2EE] p-3">
+          <div className="dl-food-macro rounded-2xl bg-[#F8F2EE] p-3">
             <p className="text-xs text-[#6E5658]">Calories</p>
             <p className="mt-1 text-lg font-semibold text-[#2C181A]">
               {summary.calories} <span className="text-xs font-normal text-[#6E5658]">/ {goals.calorieGoal} kcal</span>
             </p>
+            <div className="dl-food-progress mt-3 h-2 overflow-hidden rounded-full" role="progressbar" aria-label="Calorie goal progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, Math.round(summary.calories / Math.max(1, goals.calorieGoal) * 100)))}><div className="h-full rounded-full transition-all duration-500" style={{backgroundColor:'#a99ae8',width: Math.min(100, Math.max(0, summary.calories / Math.max(1, goals.calorieGoal) * 100)) + '%'}} /></div>
           </div>
-          <div className="rounded-2xl bg-[#F8F2EE] p-3">
+          <div className="dl-food-macro rounded-2xl bg-[#F8F2EE] p-3">
             <p className="text-xs text-[#6E5658]">Protein</p>
             <p className="mt-1 text-lg font-semibold text-[#2C181A]">
               {summary.proteinG}g <span className="text-xs font-normal text-[#6E5658]">/ {goals.proteinGoalG}g</span>
             </p>
+            <div className="dl-food-progress mt-3 h-2 overflow-hidden rounded-full" role="progressbar" aria-label="protein goal progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, Math.round(summary.proteinG / Math.max(1, goals.proteinGoalG) * 100)))}><div className="h-full rounded-full transition-all duration-500" style={{backgroundColor:'#a9d7b7',width: Math.min(100, Math.max(0, summary.proteinG / Math.max(1, goals.proteinGoalG) * 100)) + '%'}} /></div>
           </div>
-          <div className="rounded-2xl bg-[#F8F2EE] p-3">
+          <div className="dl-food-macro rounded-2xl bg-[#F8F2EE] p-3">
             <p className="text-xs text-[#6E5658]">Carbs</p>
             <p className="mt-1 text-lg font-semibold text-[#2C181A]">
               {summary.carbsG}g <span className="text-xs font-normal text-[#6E5658]">/ {goals.carbsGoalG}g</span>
             </p>
+            <div className="dl-food-progress mt-3 h-2 overflow-hidden rounded-full" role="progressbar" aria-label="carbs goal progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, Math.round(summary.carbsG / Math.max(1, goals.carbsGoalG) * 100)))}><div className="h-full rounded-full transition-all duration-500" style={{backgroundColor:'#e7c6a5',width: Math.min(100, Math.max(0, summary.carbsG / Math.max(1, goals.carbsGoalG) * 100)) + '%'}} /></div>
           </div>
-          <div className="rounded-2xl bg-[#F8F2EE] p-3">
+          <div className="dl-food-macro rounded-2xl bg-[#F8F2EE] p-3">
             <p className="text-xs text-[#6E5658]">Fat</p>
             <p className="mt-1 text-lg font-semibold text-[#2C181A]">
               {summary.fatG}g <span className="text-xs font-normal text-[#6E5658]">/ {goals.fatGoalG}g</span>
             </p>
+            <div className="dl-food-progress mt-3 h-2 overflow-hidden rounded-full" role="progressbar" aria-label="fat goal progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, Math.round(summary.fatG / Math.max(1, goals.fatGoalG) * 100)))}><div className="h-full rounded-full transition-all duration-500" style={{backgroundColor:'#e7b2cb',width: Math.min(100, Math.max(0, summary.fatG / Math.max(1, goals.fatGoalG) * 100)) + '%'}} /></div>
           </div>
         </div>
       </div>
@@ -364,7 +368,7 @@ export const KittyBitesView: React.FC = () => {
               {catalogueResults.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between rounded-2xl border border-[#EFE6E7] bg-[#F8F2EE] p-3"
+                  className="dl-food-entry flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#EFE6E7] bg-[#F8F2EE] p-3"
                 >
                   <div>
                     <p className="text-sm font-medium text-[#2C181A]">{item.name}</p>
@@ -406,7 +410,7 @@ export const KittyBitesView: React.FC = () => {
                 dateLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center justify-between rounded-2xl border border-[#EFE6E7] bg-[#F8F2EE] p-3"
+                    className="dl-food-entry flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#EFE6E7] bg-[#F8F2EE] p-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -464,7 +468,7 @@ export const KittyBitesView: React.FC = () => {
               maxLength={2000} value={aiPrompt}
               onChange={(e) => { setAiPrompt(e.target.value); setAiResponse(null); }}
               placeholder='e.g. "150 g brown rice and 1 plain dosa"'
-              className="min-w-[240px] flex-1 rounded-xl border border-[#E6D6D7] bg-[#F8F2EE] px-4 py-2.5 text-sm text-[#2C181A]"
+              className="min-w-0 flex-1 rounded-xl border border-[#E6D6D7] bg-[#F8F2EE] px-4 py-2.5 text-sm text-[#2C181A]"
             />
             <button
               disabled={aiLoading}
