@@ -1,4 +1,4 @@
-import { clearWidgetSnapshot } from './platform/widgets/widgetBridge';
+import { clearWidgetSnapshot, publishWidgetSnapshot, fitnessWidgetMetrics } from './platform/widgets/widgetBridge';
 import { listRecoveryCopies, type ArchivedMutation } from './store/idb';
 import { inspectSyncConflicts, keepReviewedLocal } from './lib/sync';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
@@ -607,6 +607,36 @@ const AppShell: React.FC = () => {
   );
 };
 
+function FitnessWidgetPublisher() {
+  const { state, ready } = usePlanner();
+  const { user } = useAuth();
+  useEffect(() => {
+    if (!ready || !user || state.settings.fitnessWidgetEnabled !== true) {
+      void clearWidgetSnapshot();
+      return;
+    }
+    const publish = () => {
+      void publishWidgetSnapshot({
+        schemaVersion: 1,
+        generatedAt: new Date().toISOString(),
+        theme: state.settings.theme === 'night' ? 'night' : 'day',
+        privacy: { hideNutrition: true, hideFinance: true, hideWellness: false },
+        fitness: fitnessWidgetMetrics(state, toLocalDateKey(new Date())),
+      });
+    };
+    // Defer until parent authentication cleanup has been queued.
+    const initial = window.setTimeout(publish, 0);
+    const timer = window.setInterval(publish, 60000);
+    window.addEventListener('focus', publish);
+    return () => {
+      window.clearTimeout(initial);
+      window.clearInterval(timer);
+      window.removeEventListener('focus', publish);
+    };
+  }, [ready, user?.id, state.workouts, state.stepLogs, state.fitnessSettings, state.settings.fitnessWidgetEnabled, state.settings.theme]);
+  return null;
+}
+
 const AuthGate: React.FC = () => {
   const { configured, ready, session, isPasswordRecovery } = useAuth();
   const widgetAccount = session?.user.id;
@@ -634,6 +664,7 @@ const AuthGate: React.FC = () => {
   return (
     <PlannerProvider key={session?.user.id ?? 'local-preview'}>
       <NutritionProvider>
+        <FitnessWidgetPublisher />
         <AppShell />
       </NutritionProvider>
     </PlannerProvider>
