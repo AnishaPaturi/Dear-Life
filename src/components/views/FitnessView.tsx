@@ -1,4 +1,4 @@
-import { availableExercises, createGuidedSession, loadGuidedSession, persistGuidedSession, nextGuidedSet, recordGuidedSet, EXERCISE_LIBRARY, type GuidedSession } from '../../lib/guidedWorkout';
+import { completedGuidedExercises, availableExercises, createGuidedSession, loadGuidedSession, persistGuidedSession, nextGuidedSet, recordGuidedSet, EXERCISE_LIBRARY, type GuidedSession } from '../../lib/guidedWorkout';
 import { suggestWeeklyPlan } from '../../lib/fitnessPlan';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -467,7 +467,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
 
   const handleSaveWorkout = (e: React.FormEvent) => {
     e.preventDefault();
-    if (submittedWorkout.current) return;
+    if (submittedWorkout.current || (reviewingLiveWorkout.current && !activeWorkout)) return;
     submittedWorkout.current = true;
     const cleanedExercises = draft.exercises
       .filter((ex) => ex.name.trim().length > 0)
@@ -667,8 +667,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
               setActiveWorkout({ ...activeWorkout, startedAt: null, elapsedMs: elapsed });
               openNewWorkout({ type: 'strength', minutes: Math.max(1, Math.round(elapsed / 60000)) });
               if (currentGuided) {
-                const completed = currentGuided.sets.filter(s => s.status === 'completed');
-                setDraft(prev => ({...prev, exercises: [...new Set(completed.map(s=>s.exerciseId))].map(id=>({id:uid('ex'), name: EXERCISE_LIBRARY.find(e=>e.id===id)?.name ?? id, sets: completed.filter(s=>s.exerciseId===id).map(s=>({id:s.id,reps:s.actualReps!,weight:s.weight!}))}))}));
+                setDraft(prev => ({...prev, exercises: completedGuidedExercises(currentGuided, () => uid('ex'))}));
               }
               reviewingLiveWorkout.current = true;
             }}>Review and log</button>
