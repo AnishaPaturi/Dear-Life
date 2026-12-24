@@ -713,7 +713,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // WATER
   const addWater = useCallback(
     (amountMl: number, dateKey = toLocalDateKey()) => {
-      if (amountMl <= 0) return;
+      if (!Number.isFinite(amountMl) || amountMl <= 0) return;
       const entryId = uid('w');
       mutate(
         (prev) => ({
