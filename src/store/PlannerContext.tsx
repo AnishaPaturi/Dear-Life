@@ -517,7 +517,11 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     cloudTimerRef.current = window.setTimeout(() => {
       dirtyRef.current = false;
       if (configured && user) {
-        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert');
+        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert').catch(error => {
+          dirtyRef.current = true;
+          console.error('Planner outbox persistence failed', error);
+          pushToast({ message: 'Changes could not be queued for cloud sync. Keep this app open and retry synchronization.' });
+        });
         void syncProfileToCloud(user.id, stateRef.current);
       }
     }, 450);
@@ -525,7 +529,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => {
       if (cloudTimerRef.current) window.clearTimeout(cloudTimerRef.current);
     };
-  }, [state, ready, configured, user, accountScope]);
+  }, [state, ready, configured, user, accountScope, pushToast]);
 
   // Flush local state immediately on tab close/background
   useEffect(() => {
@@ -534,7 +538,11 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       void savePlannerState(stateRef.current, accountScope);
       if (dirtyRef.current && configured && user) {
         dirtyRef.current = false;
-        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert');
+        void queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, stateRef.current, 'upsert').catch(error => {
+          dirtyRef.current = true;
+          console.error('Planner outbox persistence failed', error);
+          pushToast({ message: 'Changes could not be queued for cloud sync. Keep this app open and retry synchronization.' });
+        });
       }
     };
     window.addEventListener('dearlife:before-signout', flush);
@@ -545,7 +553,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       window.removeEventListener('pagehide', flush);
       window.removeEventListener('beforeunload', flush);
     };
-  }, [ready, accountScope, configured, user]);
+  }, [ready, accountScope, configured, user, pushToast]);
 
   const mutate = useCallback(
     (
