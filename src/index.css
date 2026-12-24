@@ -521,3 +521,11 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-habit[aria-pressed="true"] { border-color:var(--habit-accent) !important; box-shadow:0 0 14px #b8a9ef33; }
 [data-theme="night"] .dl-village-water { background:radial-gradient(ellipse at 50% 55%,#304c68,#242640 75%); }
 [data-theme="night"] .dl-village-dashboard .sheet-card button[class*="text-[#A62435]"]:not([class*="bg-white"]) { color:#c4b5fd; }
+
+[data-theme="night"] .dl-water-glass { --dl-glass-label:#f3efff; filter:drop-shadow(0 0 10px #6dc8f52b); }
+[data-theme="night"] .dl-glass-interior { fill:#233b57; }
+[data-theme="night"] .dl-sleep-dial { --dl-sleep-label:#f3efff; --dl-sleep-muted:#c1bddb; --dl-sleep-success:#b5e5c4; }
+[data-theme="night"] .dl-sleep-disc { fill:#252741; stroke:#414363; }
+[data-theme="night"] .dl-sleep-track { stroke:#414363; }
+[data-theme="night"] .dl-sleep-arc { stroke:#a99ae8; filter:drop-shadow(0 0 4px #a99ae855); }
+@media (prefers-reduced-motion:reduce) { .dl-water-glass *, .dl-sleep-dial * { animation:none !important; transition:none !important; } }
