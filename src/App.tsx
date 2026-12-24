@@ -79,6 +79,8 @@ const SettingsView = lazy(() =>
   import('./components/views/SettingsView').then((m) => ({ default: m.SettingsView })),
 );
 
+const growthPages = {library:'bookshelf',goals:'goals',vision:'vision',balance:'balance',badges:'badges'} as const;
+const chapterPages = {period:'period',skincare:'skincare',body:'body',brain:'brain',bucket:'bucket',homeRoutine:'home'} as const;
 const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'Today', icon: Home },
   { id: 'habits', label: 'Habits', icon: Flower2 },
@@ -88,9 +90,19 @@ const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ class
   { id: 'focus', label: 'Focus', icon: Timer },
   { id: 'journal', label: 'Journal', icon: BookHeart },
   { id: 'planner', label: 'Planner', icon: CalendarDays },
-  { id: 'growth', label: 'Growth', icon: Compass },
+  { id: 'todo', label: 'To-Do List', icon: CalendarDays },
+  { id: 'library', label: 'Library', icon: BookOpen },
+  { id: 'goals', label: 'Goals', icon: Compass },
+  { id: 'vision', label: 'Vision Board', icon: Compass },
+  { id: 'balance', label: 'Life Balance', icon: Compass },
+  { id: 'badges', label: 'Badges', icon: Compass },
+  { id: 'period', label: 'Period Tracker', icon: CalendarDays },
+  { id: 'skincare', label: 'Skincare', icon: Flower2 },
+  { id: 'body', label: 'Body Tracker', icon: UserRound },
   { id: 'finance', label: 'Finance', icon: Wallet },
-  { id: 'chapters', label: 'Chapters', icon: BookOpen },
+  { id: 'brain', label: 'Brain Dump', icon: BookHeart },
+  { id: 'bucket', label: 'Bucket List', icon: Compass },
+  { id: 'homeRoutine', label: 'Home Routine', icon: Home },
   { id: 'profile', label: 'Profile', icon: UserRound },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -200,7 +212,7 @@ const AppShell: React.FC = () => {
     if (next === 'settings') {
       setSettingsTab((subTab as SettingsTab) || 'general');
     }
-    setView(next);
+    setView(next === 'growth' ? ({bookshelf:'library',goals:'goals',vision:'vision',balance:'balance',badges:'badges'} as const)[(subTab as GrowthTab) || 'bookshelf'] ?? 'library' : next);
     setMoreOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -423,6 +435,9 @@ const AppShell: React.FC = () => {
                     onOpenConnectedApps={() => navigate('settings', 'connected_apps')}
                   />
                 )}
+                {view in growthPages && <GrowthView standalone initialTab={growthPages[view as keyof typeof growthPages]} onOpenConnectedApps={() => navigate('settings','connected_apps')} />}
+                {view in chapterPages && <OriginalChaptersView key={view} standalone={chapterPages[view as keyof typeof chapterPages]} />}
+                {view === 'todo' && <PlannerView />}
                 {view === 'finance' && <FinanceView />}
                 {view === 'chapters' && <OriginalChaptersView />}
                 {view === 'profile' && (
@@ -450,7 +465,7 @@ const AppShell: React.FC = () => {
                         <div className="rounded-xl border p-3"><p className="text-xs opacity-75">Active habits</p><p className="text-2xl font-semibold">{state.habits.filter(h => !h.archived).length}</p></div>
                         <div className="rounded-xl border p-3"><p className="text-xs opacity-75">Workout records</p><p className="text-2xl font-semibold">{(state.workouts ?? []).length}</p></div>
                       </div>
-                      {NAV_ITEMS.filter(item => ['habits','fitness','wellness','journal','growth','planner','nutrition','finance'].includes(item.id)).map(({id,label,icon: Icon}) => <button key={id} type="button" onClick={() => navigate(id)} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Icon className="h-5 w-5"/>{label}</button>)}
+                      {NAV_ITEMS.filter(item => ['habits','fitness','wellness','journal','library','goals','badges','planner','nutrition','finance'].includes(item.id)).map(({id,label,icon: Icon}) => <button key={id} type="button" onClick={() => navigate(id)} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Icon className="h-5 w-5"/>{label}</button>)}
                     </section>
                     {configured && user && <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => void signOut()}>Sign out</button>}
                   </div>
