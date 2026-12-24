@@ -29,3 +29,26 @@ test('incompatible reordering is flagged', () => {
 test('unkeyed arrays with concurrent edits conflict', () => {
   assert.deepEqual(mergeSnapshots([1],[2],[3]).conflicts,['/']);
 });
+
+const workout = {id:'wo-a',title:'Walk',durationMinutes:20,date:'2026-12-24'};
+test('offline workout and independent remote workout both survive reconciliation', () => {
+  const remote = {...workout,id:'wo-b'};
+  const result = mergeSnapshots({workouts:[]},{workouts:[workout]},{workouts:[remote]});
+  assert.deepEqual(result,{value:{workouts:[remote,workout]},conflicts:[]});
+});
+test('identical completion ID and payload reconcile to one workout', () => {
+  assert.deepEqual(mergeSnapshots({workouts:[]},{workouts:[workout]},{workouts:[{...workout}]}),{value:{workouts:[workout]},conflicts:[]});
+});
+test('independent edits to a workout merge', () => {
+  assert.deepEqual(mergeSnapshots({workouts:[workout]},{workouts:[{...workout,title:'Morning walk'}]},{workouts:[{...workout,durationMinutes:30}]}),{value:{workouts:[{...workout,title:'Morning walk',durationMinutes:30}]},conflicts:[]});
+});
+test('concurrent workout duration edits conflict', () => {
+  assert.deepEqual(mergeSnapshots({workouts:[workout]},{workouts:[{...workout,durationMinutes:25}]},{workouts:[{...workout,durationMinutes:30}]}).conflicts,['/workouts/wo-a/durationMinutes']);
+});
+test('workout deletion versus remote edit conflicts', () => {
+  assert.deepEqual(mergeSnapshots({workouts:[workout]},{workouts:[]},{workouts:[{...workout,durationMinutes:30}]}).conflicts,['/workouts/wo-a']);
+});
+test('workout deletion survives unrelated remote addition', () => {
+  const remote = {...workout,id:'wo-b'};
+  assert.deepEqual(mergeSnapshots({workouts:[workout]},{workouts:[]},{workouts:[remote,workout]}),{value:{workouts:[remote]},conflicts:[]});
+});
