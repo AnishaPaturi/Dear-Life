@@ -33,6 +33,6 @@ test('DearLifeWidgetSnapshot schema v1 serializes cleanly without secrets', () =
   assert.ok(!json.includes('journal'));
   const parsed = JSON.parse(json) as DearLifeWidgetSnapshot;
   assert.equal(parsed.schemaVersion, 1);
-  assert.equal(parsed.nutrition.calories, 1450);
+  assert.equal(parsed.nutrition?.calories, 1450);
   assert.equal(parsed.fitness?.activeMinutes, 30);
 });
