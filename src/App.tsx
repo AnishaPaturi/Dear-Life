@@ -437,7 +437,7 @@ const AppShell: React.FC = () => {
                 )}
                 {view in growthPages && <GrowthView standalone initialTab={growthPages[view as keyof typeof growthPages]} onOpenConnectedApps={() => navigate('settings','connected_apps')} />}
                 {view in chapterPages && <OriginalChaptersView key={view} standalone={chapterPages[view as keyof typeof chapterPages]} />}
-                {view === 'todo' && <PlannerView />}
+                {view === 'todo' && <PlannerView key="todo" tasksOnly />}
                 {view === 'finance' && <FinanceView />}
                 {view === 'chapters' && <OriginalChaptersView />}
                 {view === 'profile' && (
