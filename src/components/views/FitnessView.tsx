@@ -1,3 +1,5 @@
+import { validateAIPlan } from '../../lib/fitnessAI';
+import { supabase } from '../../lib/supabase';
 import { dailyActivity, validWorkouts } from '../../lib/dailyWellness';
 import { completedGuidedExercises, availableExercises, createGuidedSession, loadGuidedSession, persistGuidedSession, nextGuidedSet, recordGuidedSet, EXERCISE_LIBRARY, type GuidedSession } from '../../lib/guidedWorkout';
 import { suggestAdaptivePlan } from '../../lib/fitnessPlan';
@@ -328,6 +330,9 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   };
 
   const [previewBase, setPreviewBase] = useState<{plan: FitnessPlanDay[]; preferences: string} | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const aiLock = useRef(false);
+  const [aiMessage, setAiMessage] = useState('');
   const [suggestedPlan, setSuggestedPlan] = useState<FitnessPlanDay[]>([]);
   const [preferenceDraft, setPreferenceDraft] = useState<FitnessPreferences | null>(null);
   const savedPreferences = state.fitnessSettings?.preferences;
@@ -716,7 +721,24 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       {savedPreferences && preferenceComplete && <section className="sheet-card space-y-3 p-4">
         <h2 className="font-display text-base font-semibold">Suggested weekly plan</h2>
         <p className="text-xs">Local suggestions use your preferences and recent recorded session durations; they never increase the suggested duration based on history. Not a medical or individualized exercise prescription. Choose activities you can safely access.</p>
-        <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>{setPreviewBase({plan: [...plan], preferences: JSON.stringify(savedPreferences)}); setSuggestedPlan(suggestAdaptivePlan(savedPreferences, workouts, today));}}>Preview adaptive plan</button>
+        <button type="button" disabled={aiBusy} className="rounded-lg border px-3 py-2 text-sm" onClick={()=>{setAiMessage(''); setPreviewBase({plan: [...plan], preferences: JSON.stringify(savedPreferences)}); setSuggestedPlan(suggestAdaptivePlan(savedPreferences, workouts, today));}}>Preview adaptive plan</button>
+        <button type="button" disabled={aiBusy} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50" onClick={async ()=>{
+          if (aiLock.current || !window.confirm('Send proposed activity types and durations to Gemini for optional adjustments?')) return;
+          aiLock.current = true; setAiBusy(true); setAiMessage('');
+          const baseline = suggestAdaptivePlan(savedPreferences, workouts, today);
+          setPreviewBase({plan:[...plan],preferences:JSON.stringify(savedPreferences)});
+          setSuggestedPlan([]);
+          try {
+            if (!supabase || !navigator.onLine || baseline.length !== 7) throw new Error('Unavailable');
+            const {data,error} = await supabase.functions.invoke('gemini-fitness',{body:{plan:baseline.map(({dayIndex,type,targetMinutes})=>({dayIndex,type,targetMinutes}))}});
+            const validated = error ? null : validateAIPlan(baseline,data?.plan);
+            if (!validated) throw new Error('Unavailable');
+            setSuggestedPlan(validated); setAiMessage('AI-assisted preview. Review before applying.');
+          } catch {
+            setSuggestedPlan(baseline); setAiMessage('AI unavailable or limit reached. Showing your local adaptive plan instead.');
+          } finally {aiLock.current=false;setAiBusy(false);}
+        }}>{aiBusy?'Preparing AI preview…':'Preview with Gemini'}</button>
+        {aiMessage && <p role="status" className="text-xs">{aiMessage}</p>}
         {suggestedPlan.length > 0 && <>
           <div className="space-y-2">{suggestedPlan.map(day=><div key={day.dayIndex} className="flex flex-wrap justify-between gap-2 border-b py-2 text-sm"><span>{day.label}</span><span className="capitalize">{day.focus} · {day.targetMinutes} min</span></div>)}</div>
           <p className="text-xs">Preview only. Applying replaces the entire weekly schedule, not your workout history.</p>
