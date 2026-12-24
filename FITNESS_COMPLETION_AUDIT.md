@@ -110,3 +110,13 @@ Release gate: verify authenticated create/edit/delete and reload across web and 
 - Cloud mutation queue is separate from local planner persistence and debounced 450 ms. Dirty flag clears before queue persistence succeeds; pagehide/beforeunload async flush is best effort. Abrupt termination and queue failure can leave local history without a durable cloud mutation. Do not claim crash-safe synchronization.
 - queueRecordWrite persists mutation before network flush and flushOutbox verifies session ownership. Authenticated cloud round trip, conflict resolution and restart recovery remain unverified.
 - Next gate: review startup reconciliation and atomic local/outbox persistence before changing shared synchronization; test workout create/edit/delete, independent IDs and concurrent conflicts. No production changes made in this review.
+
+
+## Phase 11.2.1–11.2.8 — Persistence corrections and verification
+- Queue failure warnings and dirty-state restoration: ccc6786, CI 51569409732 passed.
+- Optional atomic Planner state/cache/outbox transaction: 60d721a, CI 51569626674 passed; connected sync API and Planner callers in 003b74a/f12451e, CI 51569796659 passed.
+- Removed 450ms pre-queue debounce: 3101887, CI 51570181159 passed.
+- Authenticated dirty-state completion acknowledgement awaits queue persistence: 18d4370, CI 51570528774 passed.
+- Startup accepts pending cached snapshot and workout toast no longer claims immediate success: ea63ad6, CI 51571278178 passed.
+- Six workout-specific snapshot merge regression tests: 0c9ae0d, CI 51571391682 in progress at review time.
+- Classification: partially implemented. CI success is not proof of transaction rollback or authenticated runtime recovery. Lifecycle flush still saves separately, dirty flag and in-flight writes can race, stale cached startup payload may race queue changes, failed queue persistence lacks automatic retry, legacy unqueued edits can be lost, and completion events are not durable. Confirmed success feedback, physical restart and cross-device tests remain outstanding. No claim of crash-safe persistence.
