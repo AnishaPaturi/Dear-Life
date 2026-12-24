@@ -1,3 +1,4 @@
+import { dailyActivity } from '../../lib/dailyWellness';
 import React, { useMemo, useState } from 'react';
 import {
   Archive,
@@ -294,16 +295,18 @@ export const PlannerView: React.FC = () => {
       {view !== 'tasks' && (state.fitnessPlan ?? []).length > 0 && (
         <section className="sheet-card space-y-3 p-4">
           <h2 className="font-display text-base font-semibold text-[#2B1B1E]">Fitness schedule</h2>
-          <p className="text-xs text-[#6C565A]">Recurring weekly targets from Fitness. These are planned activities, not completed workouts or timed calendar events.</p>
+          <p className="text-xs text-[#6C565A]">Recurring weekly targets from Fitness. Planned activities are separate from logged workouts and timed calendar events.</p>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {(view === 'day' ? [anchorDate] : view === 'week' ? weekDates : [anchorDate]).map(date => {
               const dayIndex = (parseDateKey(date).getDay() + 6) % 7;
               const plan = (state.fitnessPlan ?? []).find(d => d.dayIndex === dayIndex);
               if (!plan) return null;
+              const activity = dailyActivity(state.workouts ?? [], date);
               return <div key={date} className="rounded-lg border border-[#E8DDDE] p-3">
                 <p className="text-xs text-[#6C565A]">{formatShortDate(date)} · {plan.label}</p>
                 <p className="text-sm font-medium text-[#2B1B1E]">{plan.focus}</p>
                 <p className="text-xs text-[#6C565A]">{plan.type === 'rest' ? 'Rest day' : plan.targetMinutes + ' min planned'}</p>
+                <p className="text-xs text-[#6C565A]">{activity.count ? `${activity.count} logged · ${activity.minutes} min actual` : 'No workouts logged'}</p>
               </div>;
             })}
           </div>
