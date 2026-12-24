@@ -1474,6 +1474,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
             fitnessSettings: {
               ...current,
               preferences,
+              reminder: partial.reminder && typeof partial.reminder.enabled === 'boolean' && /^([01]\d|2[0-3]):[0-5]\d$/.test(partial.reminder.time) ? { enabled: partial.reminder.enabled, time: partial.reminder.time } : current?.reminder,
               dailyActiveMinutesGoal: goal(partial.dailyActiveMinutesGoal, current?.dailyActiveMinutesGoal, 45, 10, 1440),
               dailyStepsGoal: goal(partial.dailyStepsGoal, current?.dailyStepsGoal, 8000, 1000, Number.MAX_SAFE_INTEGER),
               weeklyWorkoutsGoal: goal(partial.weeklyWorkoutsGoal, current?.weeklyWorkoutsGoal, 5, 1, 14),
