@@ -577,3 +577,20 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-task-priority[data-priority="high"] { background:#613c52; color:#ffd1e0; }
 [data-theme="night"] .dl-task-priority[data-priority="low"] { background:#304e46; color:#c4e9d3; }
 @media(max-width:480px) { .dl-planner-day { min-height:64px; padding:3px; } }
+
+/* Fitness dashboard: shared theme, unchanged workout state */
+.dl-fitness-header { background:linear-gradient(125deg,#eee6fa,#faf3ec); border:1px solid #d8cce8; }
+.dl-fitness-clock { letter-spacing:.06em; font-variant-numeric:tabular-nums; }
+[data-theme="night"] .dl-fitness-header { background:linear-gradient(125deg,#393454,#20223b); border-color:#55577a; }
+[data-theme="night"] .dl-fitness-tabs { background:#20223b; }
+[data-theme="night"] .dl-fitness-tabs button { color:#c1bddb; }
+[data-theme="night"] .dl-fitness-tabs button[class*="bg-white"] { background:#414363; color:#f3efff; }
+[data-theme="night"] .dl-fitness-live { background:radial-gradient(ellipse at top right,#454363,#242640 70%); border-color:#55577a; }
+[data-theme="night"] .dl-fitness-clock { color:#e0d5ff; text-shadow:0 0 18px #a99ae855; }
+[data-theme="night"] .dl-fitness-rings { background:radial-gradient(ellipse at 25% 50%,#393958,#242640 75%); }
+[data-theme="night"] .dl-fitness-rest { background:linear-gradient(145deg,#343454,#242640); }
+[data-theme="night"] .dl-village-fitness :is(h1,h2,h3,p,span,div)[class*="text-[#2B1B1E]"] { color:#f3efff; }
+[data-theme="night"] .dl-village-fitness :is(p,span,label,div)[class*="text-[#6C565A]"], [data-theme="night"] .dl-village-fitness [class*="text-[#5A4548]"] { color:#c1bddb; }
+[data-theme="night"] .dl-village-fitness :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
+[data-theme="night"] .dl-village-fitness button[class*="bg-[#A62435]"] { background:#65558d; color:#fff; }
+[data-theme="night"] .dl-village-fitness button[class*="bg-[#A62435]"]:hover { background:#7564a0; }
