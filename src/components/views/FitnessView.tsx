@@ -1,4 +1,4 @@
-import { dailyActivity } from '../../lib/dailyWellness';
+import { dailyActivity, validWorkouts } from '../../lib/dailyWellness';
 import { completedGuidedExercises, availableExercises, createGuidedSession, loadGuidedSession, persistGuidedSession, nextGuidedSet, recordGuidedSet, EXERCISE_LIBRARY, type GuidedSession } from '../../lib/guidedWorkout';
 import { suggestWeeklyPlan } from '../../lib/fitnessPlan';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -371,11 +371,11 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   const todaySteps = stepLogs[today] ?? 0;
 
   const weekWorkouts = useMemo(
-    () => workouts.filter((w) => weekDates.includes(w.date)),
+    () => validWorkouts(workouts, weekDates),
     [workouts, weekDates],
   );
   const weekMinutes = weekWorkouts.reduce((sum, w) => sum + w.durationMinutes, 0);
-  const weekCalories = weekWorkouts.reduce((sum, w) => sum + (w.calories ?? 0), 0);
+  const weekCalories = weekWorkouts.reduce((sum, w) => sum + (typeof w.calories === 'number' && Number.isFinite(w.calories) && w.calories >= 0 ? w.calories : 0), 0);
 
   // Consecutive days with at least one logged workout
   const streakDays = useMemo(() => {
