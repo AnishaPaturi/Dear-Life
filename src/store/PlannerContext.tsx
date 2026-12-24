@@ -585,7 +585,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const toggleHabit = useCallback(
     (habitId: string, dateKey = toLocalDateKey()) => {
       const targetHabit = state.habits.find((h) => h.id === habitId);
-      if (!targetHabit) return;
+      if (!targetHabit || targetHabit.fitnessRule) return;
       const prevCount = state.habitLogs[dateKey]?.[habitId] ?? 0;
       const nextCount = prevCount >= targetHabit.targetCount ? 0 : targetHabit.targetCount;
       mutate(
@@ -635,7 +635,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       mutate(
         (prev) => {
           const habit = prev.habits.find((h) => h.id === habitId);
-          if (!habit) return prev;
+          if (!habit || habit.fitnessRule) return prev;
           const cur = prev.habitLogs[dateKey]?.[habitId] ?? 0;
           const next = Math.max(0, Math.min(habit.targetCount + 5, cur + delta));
           return {
