@@ -286,6 +286,7 @@ export interface DashboardWidgetConfig {
 }
 
 export interface PlannerSettings {
+  dailyVisits?: Record<string, true>;
   displayName: string;
   waterGoalMl: number;
   servingSizeMl: number;
