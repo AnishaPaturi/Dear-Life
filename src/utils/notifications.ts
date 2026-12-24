@@ -87,3 +87,21 @@ export async function sendConfirmedLocalNotification(title: string, body: string
     return false;
   }
 }
+
+export const usesNativeNotifications = native;
+let reminderQueue = Promise.resolve();
+export function reconcileNativeReminders(items:{id:string;body:string;at:Date}[], active:()=>boolean = ()=>true):Promise<void> {
+ if(!native()) return Promise.resolve();
+ const run=async()=>{
+  if(!active())return;
+  const key='dearlife:native-reminders:v1';
+  let previous:string[];
+  try{previous=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(previous))return;}catch{return;}
+  const desired=new Set(items.map(i=>i.id));
+  const remaining=new Set(previous);
+  for(const id of previous){if(!active())return;if(!desired.has(id)&&await cancelNativeNotification(id)){remaining.delete(id);localStorage.setItem(key,JSON.stringify([...remaining]));}}
+  for(const item of items){if(!active())return;remaining.add(item.id);localStorage.setItem(key,JSON.stringify([...remaining]));await scheduleNativeNotification(item.id,'Dear, Life',item.body,item.at);}
+ };
+ reminderQueue=reminderQueue.then(run,run).catch(()=>{});
+ return reminderQueue;
+}
