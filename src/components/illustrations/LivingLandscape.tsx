@@ -3,6 +3,7 @@ import { Habit, NavView, TimeOfDay } from '../../types/planner';
 
 interface LivingLandscapeProps {
   period: TimeOfDay;
+  seasonOverride?: 'auto' | 'winter' | 'spring' | 'summer' | 'autumn';
   userName?: string;
   habits?: Habit[];
   todayLogs?: Record<string, number>;
@@ -30,6 +31,7 @@ function getHeroGreeting(period: TimeOfDay, userName?: string): string {
 
 export const LivingLandscape: React.FC<LivingLandscapeProps> = ({
   period,
+  seasonOverride,
   userName,
   habits = [],
   todayLogs = {},
@@ -40,7 +42,7 @@ export const LivingLandscape: React.FC<LivingLandscapeProps> = ({
   onToggleHabit,
 }) => {
   const [month, setMonth] = useState(() => new Date().getMonth());
-  const season = month === 11 || month < 2 ? 'winter' : month < 5 ? 'spring' : month < 8 ? 'summer' : 'autumn';
+  const season = seasonOverride && seasonOverride !== 'auto' ? seasonOverride : month === 11 || month < 2 ? 'winter' : month < 5 ? 'spring' : month < 8 ? 'summer' : 'autumn';
   const palette = {winter:['#102b40','#79b9df','#477b94','#e4f3fc','#406780','#bdd8e9','#719ab4','#f1f8fc','#183e49','#42766f','#d9edf5','#e9f5fa','#ffffff'],spring:['#302b50','#e7b9d8','#79648c','#fff1f5','#516a67','#b6d6b0','#73917d','#dceecb','#526b64','#719b69','#f5b9d5','#e7b9d8','#f5c0db'],summer:['#163c49','#76c9e9','#3e7777','#fff0ba','#386e60','#a8d393','#65916b','#d9e9a2','#245b48','#4d9257','#91c86e','#d8b779','#ffe6a0'],autumn:['#392c46','#e9a878','#825c68','#ffe4b7','#795c60','#d6a36b','#a47b58','#efd1a0','#8a5849','#b47743','#e9a45f','#d6a06b','#f5bd72']}[season];
   const night = period === 'evening' || period === 'night';
   const [clockLabel, setClockLabel] = useState(() => new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}));
@@ -57,7 +59,7 @@ export const LivingLandscape: React.FC<LivingLandscapeProps> = ({
         </defs>
         <rect width="1020" height="320" fill="url(#villageSky)"/>
         <circle cx="845" cy="65" r="48" fill="url(#villageGlow)"/><circle cx="845" cy="65" r="19" fill={night?'#fff8dc':'#fff3ad'}/>
-        {Array.from({length:90},(_,i)=><circle key={i} cx={(i*137+17)%1020} cy={(i*73+9)%310} r={1+i%3*.35} fill={palette[12]} opacity={night?.55:.8} className="anim-twinkle" style={{animationDelay:(i%9)*.4+'s'}}/>)}
+        {Array.from({length:season==='summer'?35:90},(_,i)=><circle key={i} cx={(i*137+17)%1020} cy={(i*73+9)%310} r={season==='summer'?1.8:1+i%3*.35} fill={palette[12]} opacity={night?.55:.8} className="anim-twinkle" style={{animationDelay:(i%9)*.4+'s'}}/>)}
         <path d="M0 190 Q150 100 310 182 T650 170 T1020 160 V320 H0Z" fill={night?palette[4]:palette[5]}/>
         <path d="M0 226 Q220 170 460 218 T1020 205 V320 H0Z" fill={night?palette[6]:palette[7]}/>
         {Array.from({length:17},(_,i)=>{const x=(i*139+20)%1020,y=225+(i*17)%70,h=40+(i*13)%55;return <g key={i} transform={`translate(${x} ${y})`}><rect x="-3" y="-12" width="6" height="15" fill="#624b50"/>{[0,1,2].map(j=><g key={j}><path d={`M0 ${-h+j*h*.22} L${-h*.24-j*3} ${-h*.43+j*h*.22} H${h*.24+j*3}Z`} fill={night?palette[8]:palette[9]}/><path d={`M0 ${-h+j*h*.22} L${-h*.15} ${-h*.65+j*h*.22} L0 ${-h*.72+j*h*.22} L${h*.15} ${-h*.65+j*h*.22}Z`} fill={palette[10]}/></g>)}</g>})}
