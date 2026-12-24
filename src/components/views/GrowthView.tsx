@@ -9,23 +9,27 @@ export type GrowthTab = 'bookshelf' | 'goals' | 'vision' | 'balance' | 'badges';
 
 interface GrowthViewProps {
   initialTab?: GrowthTab;
+  standalone?: boolean;
   onOpenConnectedApps?: () => void;
 }
 
 export const GrowthView: React.FC<GrowthViewProps> = ({
   initialTab = 'bookshelf',
+  standalone = false,
   onOpenConnectedApps,
 }) => {
-  const [tab, setTab] = useState<GrowthTab>(initialTab);
+  const [selectedTab, setTab] = useState<GrowthTab>(initialTab);
+  const tab = standalone ? initialTab : selectedTab;
+  const titles = {bookshelf:'Library',goals:'Goals',vision:'Vision Board',balance:'Life Balance',badges:'Badges'};
 
   return (
     <div className="dl-village-growth space-y-6 anim-fade-up">
       <div className="dl-growth-header flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">Growth &amp; Reflections</h1>
+          <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">{standalone ? titles[tab] : 'Growth & Reflections'}</h1>
           <p className="mt-0.5 text-sm text-[#6C565A]">Your bookshelf, intentions, life balance, and quiet milestones.</p>
         </div>
-        <div className="dl-growth-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
+        {!standalone && <div className="dl-growth-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           {([
             ['bookshelf', 'Bookshelf'],
             ['goals', 'Goals'],
@@ -44,7 +48,7 @@ export const GrowthView: React.FC<GrowthViewProps> = ({
               {label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
 
       {tab === 'bookshelf' && <BookshelfPanel onOpenConnectedApps={onOpenConnectedApps} />}
