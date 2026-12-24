@@ -42,3 +42,21 @@ export function sendLocalNotification(title: string, body: string, tag?: string)
     return false;
   }
 }
+
+/** Await actual notification API acceptance before recording a reminder as delivered. */
+export async function sendConfirmedLocalNotification(title: string, body: string, tag: string): Promise<boolean> {
+  if (!isNotificationSupported() || Notification.permission !== 'granted') return false;
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (registration?.active) {
+        await registration.showNotification(title, { body, icon: '/pwa-192x192.png', badge: '/pwa-192x192.png', tag });
+        return true;
+      }
+    }
+    new Notification(title, { body, icon: '/pwa-192x192.png', tag });
+    return true;
+  } catch {
+    return false;
+  }
+}
