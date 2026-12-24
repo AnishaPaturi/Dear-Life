@@ -1,3 +1,4 @@
+import { dailyActivity } from '../../../lib/dailyWellness';
 import { habitProgressLogs } from '../../../lib/fitnessHabits';
 import React, { useMemo } from 'react';
 import { Award, BookOpen, CheckCircle2, Clock, Droplets, Feather, Flame, Flower2, Moon, Trees } from 'lucide-react';
@@ -20,7 +21,8 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 
 export const AchievementsPanel: React.FC = () => {
   const { state } = usePlanner();
-  const last28 = useMemo(() => getLastNDates(28, toLocalDateKey()), []);
+  const today = toLocalDateKey();
+  const last28 = useMemo(() => getLastNDates(28, today), [today]);
 
   const heatmap = useMemo(() => {
     return last28.map((dk) => {
@@ -28,7 +30,7 @@ export const AchievementsPanel: React.FC = () => {
       const tCount = state.tasks.filter((t) => t.completedAt?.startsWith(dk)).length;
       const fCount = state.focusSessions.filter((f) => f.date === dk && f.mode === 'focus').length;
       const jCount = state.journalEntries.filter((j) => j.date === dk).length;
-      const movement = (state.workouts ?? []).some(w => w.date === dk && Number.isFinite(w.durationMinutes) && w.durationMinutes > 0) ? 1 : 0;
+      const movement = dailyActivity(state.workouts ?? [], dk).count > 0 ? 1 : 0;
       return { dk, score: hCount + tCount + fCount + jCount + movement };
     });
   }, [last28, state.habits, state.habitLogs, state.tasks, state.focusSessions, state.journalEntries, state.workouts]);
@@ -43,7 +45,7 @@ export const AchievementsPanel: React.FC = () => {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sheet-card p-5">
-          <p className="text-xs text-[#6C565A]">Longest active streak</p>
+          <p className="text-xs text-[#6C565A]">Longest current habit streak</p>
           <p className="font-display mt-1 text-2xl font-semibold text-[#2B1B1E] tabular-nums">{bestStreak} days</p>
         </div>
         <div className="sheet-card p-5">
