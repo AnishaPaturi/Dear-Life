@@ -62,7 +62,7 @@ export const KittyBitesView: React.FC = () => {
     endFasting,
   } = useNutrition();
 
-  const { state: plannerState } = usePlanner();
+  const { state: plannerState, addWater } = usePlanner();
   const [tab, setTab] = useState<KittyTab>('diary');
   const [selectedDate, setSelectedDate] = useState(toLocalDateKey(new Date()));
   const [selectedSlot, setSelectedSlot] = useState<MealSlot>('breakfast');
@@ -280,6 +280,7 @@ export const KittyBitesView: React.FC = () => {
           <p>{activity.calories === null ? 'No workout energy recorded' : activity.calories + ' kcal recorded for ' + activity.energyCount + ' workout(s)'}</p>
           <p className="mt-2">Hydration: {waterMl} / {plannerState.settings.waterGoalMl} ml</p>
           <p className="text-xs opacity-75">Shared with your Wellness water log.</p>
+          <button type="button" className="mt-2 rounded-lg border border-[#E6D6D7] px-3 py-2 text-[#9E1B24]" disabled={!Number.isFinite(plannerState.settings.servingSizeMl) || plannerState.settings.servingSizeMl <= 0} onClick={() => addWater(plannerState.settings.servingSizeMl, selectedDate)}>Log {plannerState.settings.servingSizeMl} ml for {selectedDate}</button>
           <p className="text-xs opacity-75">Workout energy is separate from food intake. Your nutrition targets are unchanged.</p>
         </section>
 
