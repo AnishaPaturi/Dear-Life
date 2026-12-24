@@ -704,7 +704,9 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
             }}>Review and log</button>
             <button type="button" className="rounded-lg border px-3 py-2" onClick={() => { if (window.confirm('Discard this active workout timer?')) setActiveWorkout(null); }}>Discard</button>
           </div>
-          <p className="text-xs">Review and save your workout to add it to history. The timer is saved on this device.</p>
+          {(workouts ?? []).some(w => w.id === activeWorkout.id) && !persistedWorkoutIds.has(activeWorkout.id)
+            ? <p role="status" className="text-xs text-[#9E1B24]">Workout submitted. Waiting for local storage confirmation. Keep the app open; your timer and completed sets are retained until confirmation.</p>
+            : <p className="text-xs">Review and save your workout to add it to history. The timer is saved on this device.</p>}
         </>}
       </section>
 
