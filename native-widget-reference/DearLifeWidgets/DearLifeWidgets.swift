@@ -4,11 +4,11 @@ import SwiftUI
 struct DearLifeSnapshot: Codable {
     let schemaVersion: Int
     let generatedAt: String
-    let nutrition: NutritionData
-    let hydration: HydrationData
-    let fasting: FastingData
-    let habits: HabitsData
-    let reading: ReadingData
+    let nutrition: NutritionData?
+    let hydration: HydrationData?
+    let fasting: FastingData?
+    let habits: HabitsData?
+    let reading: ReadingData?
     let fitness: FitnessData?
     struct FitnessData: Codable {
         let activeMinutes: Double
@@ -95,18 +95,21 @@ struct DearLifeWidgetView: View {
                 .fontWeight(.semibold)
                 .foregroundColor(Color(red: 0.62, green: 0.11, blue: 0.14))
             if let s = entry.snapshot {
-                Text("\(s.nutrition.calories) / \(s.nutrition.calorieGoal) kcal")
-                    .font(.headline)
-                Text("Water: \(s.hydration.amountMl) / \(s.hydration.goalMl) ml")
-                    .font(.caption)
+                if let n = s.nutrition {
+                    Text("\(n.calories) / \(n.calorieGoal) kcal").font(.headline)
+                }
+                if let h = s.hydration {
+                    Text("Water: \(h.amountMl) / \(h.goalMl) ml").font(.caption)
+                }
                 if let f = s.fitness {
                     Link(destination: URL(string: "dearlife://fitness")!) {
                         Text("Movement: \(Int(f.activeMinutes)) / \(Int(f.activeGoal)) min")
                             .font(.caption2)
                     }
                 }
-                Text("Habits: \(s.habits.completedToday)/\(s.habits.totalToday)")
-                    .font(.caption2)
+                if let h = s.habits {
+                    Text("Habits: \(h.completedToday)/\(h.totalToday)").font(.caption2)
+                }
             } else {
                 Text("Open Dear, Life to sync")
                     .font(.caption)
