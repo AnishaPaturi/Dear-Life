@@ -3,6 +3,9 @@ import { AchievementDef, Goal, PlannerState } from '../types/planner';
 import { addDays, isHabitDueOnDate, toLocalDateKey } from './dates';
 
 export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: 'fitness-first-workout', title: 'First Steps', description: 'Log your first workout.', category: 'wellness', icon: 'check' },
+  { id: 'fitness-five-days', title: 'Growing Strong', description: 'Log workouts on five different days.', category: 'wellness', icon: 'flower' },
+  { id: 'fitness-ten-days', title: 'Steady Movement', description: 'Log workouts on ten different days.', category: 'wellness', icon: 'award' },
   {
     id: 'first-bloom',
     title: 'First Bloom',
@@ -176,5 +179,9 @@ export function evaluateNewAchievements(state: PlannerState): string[] {
     state.goals.some((g) => g.completed || computeGoalProgress(state, g) >= 100),
   );
 
+  const workoutDays = new Set((state.workouts ?? []).filter(w => Number.isFinite(w.durationMinutes) && w.durationMinutes > 0).map(w => w.date));
+  check('fitness-first-workout', workoutDays.size >= 1);
+  check('fitness-five-days', workoutDays.size >= 5);
+  check('fitness-ten-days', workoutDays.size >= 10);
   return newly;
 }
