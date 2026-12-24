@@ -605,3 +605,17 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-finance button[class*="bg-[#A62435]"] { background:#65558d; color:#fff; }
 [data-theme="night"] .dl-village-finance button[class*="bg-[#EEF5F0]"] { background:#304e46; color:#c4e9d3; border-color:#52756a; }
 [data-theme="night"] .dl-village-finance :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
+
+/* Kitty Bites: shared nutrition surfaces and real goal progress. */
+.dl-food-header { background:linear-gradient(125deg,#eee6fa,#faf3ec); }
+.dl-food-progress { background:#ded5e9; }
+[data-theme="night"] .dl-village-food [class*="bg-[#FDFBF9]"] { background:#242640; border-color:#55577a; }
+[data-theme="night"] .dl-village-food .dl-food-header { background:linear-gradient(125deg,#393454,#20223b); }
+[data-theme="night"] .dl-village-food [class*="bg-[#F8F2EE]"] { background:#303250; border-color:#414363; }
+[data-theme="night"] .dl-village-food [class*="text-[#2C181A]"] { color:#f3efff; }
+[data-theme="night"] .dl-village-food [class*="text-[#6E5658]"] { color:#c1bddb; }
+[data-theme="night"] .dl-village-food [class*="text-[#9E1B24]"] { color:#c4b5fd; }
+[data-theme="night"] .dl-village-food button[class*="bg-[#9E1B24]"] { background:#65558d; color:#fff; }
+[data-theme="night"] .dl-village-food :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
+[data-theme="night"] .dl-food-progress { background:#45476a; }
+@media(prefers-reduced-motion:reduce) { .dl-food-progress * { transition:none; } }
