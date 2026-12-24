@@ -32,6 +32,7 @@ export interface DearLifeWidgetSnapshot {
     totalToday: number;
     topStreak: number;
   };
+  fitness?: { activeMinutes: number; activeGoal: number; steps: number; stepsGoal: number; weeklyWorkouts: number; weeklyGoal: number };
   reading: {
     currentBookTitle: string | null;
     progressPct: number;
@@ -48,6 +49,7 @@ export const WIDGET_DEEP_LINKS = {
   finance: 'dearlife://finance',
   reading: 'dearlife://chapters',
   planner: 'dearlife://planner',
+  fitness: 'dearlife://fitness',
 } as const;
 
 export const APP_GROUP_ID = 'group.app.dearlife.unified';
