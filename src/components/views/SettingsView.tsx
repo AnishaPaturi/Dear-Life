@@ -268,7 +268,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             onChange={e => updateSettings({ fitnessWidgetEnabled: e.target.checked })} />
           Allow Fitness activity and goals on widgets
         </label>
-        <p className="text-xs opacity-75">Off by default. Widgets may be visible to other people using your device. Live publishing is not yet available.</p>
+        <p className="text-xs opacity-75">Off by default. Widgets may be visible to other people using your device. Native widget availability depends on the installed iOS build.</p>
       </section>
 
       {/* Personal preferences */}
