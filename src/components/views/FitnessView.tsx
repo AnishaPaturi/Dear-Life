@@ -332,6 +332,8 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   const [preferenceDraft, setPreferenceDraft] = useState<FitnessPreferences | null>(null);
   const savedPreferences = state.fitnessSettings?.preferences;
   const preferenceInputClass = 'mt-1 w-full rounded-lg border border-[#E3D5D7] bg-transparent px-3 py-2 text-sm';
+  const preferenceComplete = !!savedPreferences && savedPreferences.activities.length > 0 && savedPreferences.trainingDays.length > 0 && (savedPreferences.experience !== 'beginner' || savedPreferences.activities.some(t => t !== 'hiit'));
+  const draftComplete = !!preferenceDraft && preferenceDraft.activities.length > 0 && preferenceDraft.trainingDays.length > 0 && Number.isInteger(preferenceDraft.sessionMinutes) && preferenceDraft.sessionMinutes >= 5 && preferenceDraft.sessionMinutes <= 180 && (preferenceDraft.experience !== 'beginner' || preferenceDraft.activities.some(t => t !== 'hiit'));
   const editPreferences = () => setPreferenceDraft(savedPreferences ? {
     ...savedPreferences, activities: [...savedPreferences.activities], trainingDays: [...savedPreferences.trainingDays],
   } : { experience: 'beginner', equipment: 'none', activities: [], trainingDays: [], sessionMinutes: 30 });
@@ -682,10 +684,11 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div><h2 className="font-display text-base font-semibold">Fitness preferences</h2>
           <p className="text-xs">Personalize future workout suggestions without changing your existing plan.</p></div>
-          {!preferenceDraft && <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={editPreferences}>{savedPreferences ? 'Edit preferences' : 'Set up preferences'}</button>}
+          {!preferenceDraft && <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={editPreferences}>{preferenceComplete ? 'Edit preferences' : 'Complete Fitness setup'}</button>}
         </div>
         {preferenceDraft ? <form className="space-y-4" onSubmit={e => {
           e.preventDefault();
+          if (!draftComplete) return;
           updateFitnessSettings({ preferences: preferenceDraft });
           setSuggestedPlan([]);
           setPreferenceDraft(null);
@@ -705,11 +708,12 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
           <fieldset><legend className="mb-2 text-sm font-medium">Available training days</legend><div className="flex flex-wrap gap-2">
             {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day,i) => <label key={day} className="flex items-center gap-2 rounded-lg border p-2 text-sm"><input type="checkbox" checked={preferenceDraft.trainingDays.includes(i)} onChange={e => setPreferenceDraft({...preferenceDraft, trainingDays: e.target.checked ? [...preferenceDraft.trainingDays,i] : preferenceDraft.trainingDays.filter(d=>d!==i)})}/>{day}</label>)}
           </div></fieldset>
-          <div className="flex flex-wrap gap-2"><button type="submit" className="rounded-lg bg-[#A62435] px-4 py-2 text-sm text-white">Save preferences</button><button type="button" className="rounded-lg border px-4 py-2 text-sm" onClick={()=>setPreferenceDraft(null)}>Cancel</button></div>
+          {!draftComplete && <p className="text-xs">Choose at least one suitable activity and training day, and enter a whole-number session duration between 5 and 180 minutes. Beginners should include an activity other than HIIT.</p>}
+          <div className="flex flex-wrap gap-2"><button type="submit" disabled={!draftComplete} className="rounded-lg bg-[#A62435] px-4 py-2 text-sm text-white disabled:opacity-50">Save preferences</button><button type="button" className="rounded-lg border px-4 py-2 text-sm" onClick={()=>setPreferenceDraft(null)}>Cancel</button></div>
         </form> : savedPreferences ? <p className="text-sm capitalize">{savedPreferences.experience} · {savedPreferences.sessionMinutes} min · {savedPreferences.trainingDays.length} available days</p> : <p className="text-sm">No preferences set yet. Manual workouts remain available.</p>}
       </section>
 
-      {savedPreferences && <section className="sheet-card space-y-3 p-4">
+      {savedPreferences && preferenceComplete && <section className="sheet-card space-y-3 p-4">
         <h2 className="font-display text-base font-semibold">Suggested weekly plan</h2>
         <p className="text-xs">General activity suggestions, not a medical or individualized exercise prescription. Choose activities you can safely access.</p>
         <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>{setPreviewBase({plan: [...plan], preferences: JSON.stringify(savedPreferences)}); setSuggestedPlan(suggestWeeklyPlan(savedPreferences));}}>Preview suggested plan</button>
