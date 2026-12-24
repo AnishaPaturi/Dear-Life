@@ -288,6 +288,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
       {/* Scenic Hero Meadow Banner (Frames 00:01–00:03) */}
       <LivingLandscape
         period={period}
+        seasonOverride={state.settings.seasonOverride}
         userName={resolvedUserName}
         habits={dueHabits}
         todayLogs={dayHabitLogs}
