@@ -82,7 +82,7 @@ const SettingsView = lazy(() =>
 const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'Today', icon: Home },
   { id: 'habits', label: 'Habits', icon: Flower2 },
-  { id: 'nutrition', label: 'Kitty Bites', icon: Utensils },
+  { id: 'nutrition', label: 'Nourishment', icon: Utensils },
   { id: 'wellness', label: 'Wellness', icon: Droplets },
   { id: 'fitness', label: 'Fitness', icon: Dumbbell },
   { id: 'focus', label: 'Focus', icon: Timer },
