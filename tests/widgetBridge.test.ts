@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   APP_GROUP_ID,
+  fitnessWidgetMetrics,
   WIDGET_DEEP_LINKS,
   type DearLifeWidgetSnapshot,
 } from '../src/platform/widgets/widgetBridge';
@@ -35,4 +36,28 @@ test('DearLifeWidgetSnapshot schema v1 serializes cleanly without secrets', () =
   assert.equal(parsed.schemaVersion, 1);
   assert.equal(parsed.nutrition?.calories, 1450);
   assert.equal(parsed.fitness?.activeMinutes, 30);
+});
+
+test('fitness metrics use recorded workouts and Monday-based week', () => {
+  const workout = (id: string, date: string, durationMinutes: number) => ({
+    id, date, durationMinutes, title: 'Walk', type: 'walk' as const, effort: 3 as const,
+    notes: '', exercises: [], createdAt: date + 'T12:00:00Z',
+  });
+  const result = fitnessWidgetMetrics({
+    workouts: [workout('a','2026-12-24',30), workout('b','2026-12-21',20),
+      workout('c','2026-12-20',60), workout('d','2026-12-24',-5), workout('e','2026-12-24',NaN)],
+    stepLogs: {'2026-12-24': 5000},
+    fitnessSettings: {dailyActiveMinutesGoal:45,dailyStepsGoal:8000,weeklyWorkoutsGoal:5,weightUnit:'kg',distanceUnit:'km'},
+  }, '2026-12-24');
+  assert.deepEqual(result,{activeMinutes:30,activeGoal:45,steps:5000,stepsGoal:8000,weeklyWorkouts:2,weeklyGoal:5});
+});
+
+test('fitness-only snapshot excludes unrelated personal domains', () => {
+  const snapshot: DearLifeWidgetSnapshot = {
+    schemaVersion:1, generatedAt:'2026-12-24T08:00:00Z', theme:'day',
+    privacy:{hideNutrition:true,hideFinance:true,hideWellness:false},
+    fitness:{activeMinutes:30,activeGoal:45,steps:5000,stepsGoal:8000,weeklyWorkouts:2,weeklyGoal:5},
+  };
+  const parsed = JSON.parse(JSON.stringify(snapshot));
+  for (const key of ['nutrition','hydration','fasting','habits','reading']) assert.equal(key in parsed,false);
 });
