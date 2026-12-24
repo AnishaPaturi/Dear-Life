@@ -629,7 +629,7 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   }, [activeWorkout, guided, accountScope]);
   const activeElapsed = activeWorkout ? workoutElapsed(activeWorkout, clock) : 0;
 
-  const selectedDayWorkouts = workouts.filter((w) => w.date === selectedChartDay);
+  const selectedDayWorkouts = validWorkouts(workouts, [selectedChartDay]);
   const selectedDayMinutes = selectedDayWorkouts.reduce((s, w) => s + w.durationMinutes, 0);
   const selectedDaySteps = stepLogs[selectedChartDay] ?? 0;
 
