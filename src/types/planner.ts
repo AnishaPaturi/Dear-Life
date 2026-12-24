@@ -372,6 +372,7 @@ export interface FitnessPreferences {
 }
 
 export interface FitnessSettings {
+  reminder?: { enabled: boolean; time: string };
   preferences?: FitnessPreferences;
   dailyActiveMinutesGoal: number;
   dailyStepsGoal: number;
