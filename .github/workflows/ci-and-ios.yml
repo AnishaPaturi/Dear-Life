@@ -31,7 +31,8 @@ jobs:
         if: github.ref == 'refs/heads/fix/dependency-security'
         run: |
           npm ls tar glob minimatch workbox-build vite-plugin-pwa --all || true
-          npm audit fix --package-lock-only --ignore-scripts || true
+          npm pkg set 'overrides.@capacitor/cli.tar=^8.0.2' 'overrides.workbox-build.glob=^13.0.7'
+          npm install --package-lock-only --ignore-scripts
           npm ci
           npm ls tar glob minimatch workbox-build vite-plugin-pwa --all || true
 
@@ -40,7 +41,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: candidate-package-lock
-          path: package-lock.json
+          path: |
+            package.json
+            package-lock.json
           if-no-files-found: error
 
       - name: Dependency security audit
