@@ -3,7 +3,7 @@ name: Dear Life CI and iOS IPA
 
 on:
   push:
-    branches: [main, integration-final]
+    branches: [main, integration-final, fix/native-widget-bridge]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -43,7 +43,7 @@ jobs:
     name: Generate iOS IPA
     runs-on: macos-15-intel
     needs: web-ci
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/fix/native-widget-bridge'
     timeout-minutes: 30
 
     steps:
@@ -90,6 +90,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             build
+
+      - name: Verify embedded WidgetKit extension
+        run: |
+          test -d build/ios/Build/Products/Release-iphoneos/App.app/PlugIns/DearLifeWidgets.appex
+          /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' build/ios/Build/Products/Release-iphoneos/App.app/PlugIns/DearLifeWidgets.appex/Info.plist | grep -Fx com.apple.widgetkit-extension
 
       - name: Generate IPA
         run: |
