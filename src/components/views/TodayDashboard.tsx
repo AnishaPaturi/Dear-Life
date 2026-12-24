@@ -1,3 +1,4 @@
+import { dailyHydration } from '../../lib/dailyWellness';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Apple,
@@ -149,7 +150,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
   const dayHabitLogs = state.habitLogs[today] ?? {};
   const habitsDone = dueHabits.filter((h) => (dayHabitLogs[h.id] ?? 0) >= h.targetCount).length;
 
-  const waterTotal = (state.waterLogs[today] ?? []).reduce((s, e) => s + e.amountMl, 0);
+  const waterTotal = dailyHydration(state.waterLogs[today] ?? []);
   const waterPct = Math.round((waterTotal / Math.max(1, state.settings.waterGoalMl)) * 100);
 
   const focusTodayMins = state.focusSessions
