@@ -46,7 +46,7 @@ const PeriodPanel: React.FC<{ year: number }> = ({ year }) => {
   };
 
   return (
-    <div className="sheet-card space-y-5 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-5 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Period Tracker</h2>
@@ -132,7 +132,7 @@ const SkincarePanel: React.FC<{ year: number }> = ({ year }) => {
     'Drink water', 'Get enough sleep', 'Eat well & stay active',
   ];
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Skincare Tracker</h2>
@@ -182,7 +182,7 @@ const BodyPanel: React.FC<{ year: number }> = ({ year }) => {
     ['chest', 'Chest'], ['energy', 'Energy note'], ['notes', 'Reflection'],
   ];
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Body Tracker</h2>
@@ -222,7 +222,7 @@ const HealthyEatingPanel: React.FC<{ year: number }> = ({ year }) => {
   };
 
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Healthy Eating</h2>
@@ -296,7 +296,7 @@ const IncomePanel: React.FC<{ year: number }> = ({ year }) => {
   const rec = value[mKey] || {};
   const cats = ['Needs', 'Wants', 'Savings', 'Investments', 'Giving / Charity', 'Other'];
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Income Planner</h2>
@@ -357,7 +357,7 @@ const BrainDumpPanel: React.FC<{ year: number }> = ({ year }) => {
   const d = value[date] || {};
   const setF = (k: string, v: string) => update((old) => ({ ...old, [date]: { ...old[date], [k]: v } }));
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Brain Dump</h2>
@@ -396,7 +396,7 @@ const BucketListPanel: React.FC<{ year: number }> = ({ year }) => {
     'Master one recipe', 'Pick up a new language', 'Try a pottery class', 'Learn to play one song',
   ];
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div>
         <h2 className="font-display text-lg font-semibold text-[#3A1518]">Bucket List</h2>
         <p className="text-xs text-[#8C6A6D]">Synced directly to original key <code>bucket-list:v1</code></p>
@@ -431,7 +431,7 @@ const HomeRoutinePanel: React.FC<{ year: number }> = ({ year }) => {
   const routines = ['Morning Routine', 'Work / Study', 'Meals', 'Home & Chores', 'Exercise / Movement', 'Personal Time', 'Night Routine'];
   const dayMap = value[date] || {};
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Home &amp; Routine</h2>
@@ -469,7 +469,7 @@ const FitnessPanel: React.FC<{ year: number }> = ({ year }) => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   });
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div>
         <h2 className="font-display text-lg font-semibold text-[#3A1518]">Monthly Fitness</h2>
         <p className="text-xs text-[#8C6A6D]">Synced directly to original key <code>fitness:exercised:v1</code></p>
@@ -501,7 +501,7 @@ const NotesNotebookPanel: React.FC<{ year: number }> = ({ year }) => {
   const [slug, setSlug] = useState<'notes' | 'academics' | 'entertainment'>('notes');
   const { value, update } = useCloudRecord<NotebookData>(`nb:${slug}`, { text: '', items: [] }, year);
   return (
-    <div className="sheet-card space-y-4 p-5 sm:p-6">
+    <div className="dl-village-chapter sheet-card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#3A1518]">Chapter Notebooks</h2>
