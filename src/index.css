@@ -594,3 +594,14 @@ input[type="range"].dl-slider::-moz-range-thumb {
 [data-theme="night"] .dl-village-fitness :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
 [data-theme="night"] .dl-village-fitness button[class*="bg-[#A62435]"] { background:#65558d; color:#fff; }
 [data-theme="night"] .dl-village-fitness button[class*="bg-[#A62435]"]:hover { background:#7564a0; }
+
+/* Finance: retain income and expense semantic colors. */
+.dl-finance-header { background:linear-gradient(125deg,#eee6fa,#faf3ec); border:1px solid #d8cce8; }
+[data-theme="night"] .dl-finance-header { background:linear-gradient(125deg,#393454,#20223b); border-color:#55577a; }
+[data-theme="night"] .dl-finance-balance { background:radial-gradient(ellipse at top right,#454363,#242640 75%); }
+[data-theme="night"] .dl-finance-savings { background:radial-gradient(ellipse at top right,#304e46,#242640 75%); }
+[data-theme="night"] .dl-village-finance [class*="text-[#4E7A61]"] { color:#b5e5c4; }
+[data-theme="night"] .dl-village-finance [class*="text-[#C8323B]"], [data-theme="night"] .dl-village-finance [class*="text-[#A62435]"] { color:#f2b5c4; }
+[data-theme="night"] .dl-village-finance button[class*="bg-[#A62435]"] { background:#65558d; color:#fff; }
+[data-theme="night"] .dl-village-finance button[class*="bg-[#EEF5F0]"] { background:#304e46; color:#c4e9d3; border-color:#52756a; }
+[data-theme="night"] .dl-village-finance :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:#20223b; color:#f3efff; border-color:#55577a; color-scheme:dark; }
