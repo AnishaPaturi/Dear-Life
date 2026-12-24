@@ -329,13 +329,15 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
     distanceUnit: 'km' as const,
   };
 
-  const [previewBase, setPreviewBase] = useState<{plan: FitnessPlanDay[]; preferences: string} | null>(null);
+  const [previewBase, setPreviewBase] = useState<{plan: FitnessPlanDay[]; preferences: string; baseline: string} | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const aiLock = useRef(false);
   const [aiMessage, setAiMessage] = useState('');
   const [suggestedPlan, setSuggestedPlan] = useState<FitnessPlanDay[]>([]);
   const [preferenceDraft, setPreferenceDraft] = useState<FitnessPreferences | null>(null);
   const savedPreferences = state.fitnessSettings?.preferences;
+  const previewBaseline = savedPreferences ? JSON.stringify(suggestAdaptivePlan(savedPreferences, workouts, today)) : '';
+  const previewStale = !previewBase || JSON.stringify(plan) !== JSON.stringify(previewBase.plan) || JSON.stringify(savedPreferences) !== previewBase.preferences || previewBaseline !== previewBase.baseline;
   const preferenceInputClass = 'mt-1 w-full rounded-lg border border-[#E3D5D7] bg-transparent px-3 py-2 text-sm';
   const preferenceComplete = !!savedPreferences && savedPreferences.activities.length > 0 && savedPreferences.trainingDays.length > 0 && (savedPreferences.experience !== 'beginner' || savedPreferences.activities.some(t => t !== 'hiit'));
   const draftComplete = !!preferenceDraft && preferenceDraft.activities.length > 0 && preferenceDraft.trainingDays.length > 0 && Number.isInteger(preferenceDraft.sessionMinutes) && preferenceDraft.sessionMinutes >= 5 && preferenceDraft.sessionMinutes <= 180 && (preferenceDraft.experience !== 'beginner' || preferenceDraft.activities.some(t => t !== 'hiit'));
@@ -721,12 +723,12 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
       {savedPreferences && preferenceComplete && <section className="sheet-card space-y-3 p-4">
         <h2 className="font-display text-base font-semibold">Suggested weekly plan</h2>
         <p className="text-xs">Local suggestions use your preferences and recent recorded session durations; they never increase the suggested duration based on history. Not a medical or individualized exercise prescription. Choose activities you can safely access.</p>
-        <button type="button" disabled={aiBusy} className="rounded-lg border px-3 py-2 text-sm" onClick={()=>{setAiMessage(''); setPreviewBase({plan: [...plan], preferences: JSON.stringify(savedPreferences)}); setSuggestedPlan(suggestAdaptivePlan(savedPreferences, workouts, today));}}>Preview adaptive plan</button>
+        <button type="button" disabled={aiBusy} className="rounded-lg border px-3 py-2 text-sm" onClick={()=>{setAiMessage(''); setPreviewBase({plan: [...plan], preferences: JSON.stringify(savedPreferences), baseline: previewBaseline}); setSuggestedPlan(suggestAdaptivePlan(savedPreferences, workouts, today));}}>Preview adaptive plan</button>
         <button type="button" disabled={aiBusy} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50" onClick={async ()=>{
           if (aiLock.current || !window.confirm('Send proposed activity types and durations to Gemini for optional adjustments?')) return;
           aiLock.current = true; setAiBusy(true); setAiMessage('');
           const baseline = suggestAdaptivePlan(savedPreferences, workouts, today);
-          setPreviewBase({plan:[...plan],preferences:JSON.stringify(savedPreferences)});
+          setPreviewBase({plan:[...plan],preferences:JSON.stringify(savedPreferences),baseline:JSON.stringify(baseline)});
           setSuggestedPlan([]);
           try {
             if (!supabase || !navigator.onLine || baseline.length !== 7) throw new Error('Unavailable');
@@ -742,8 +744,8 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
         {suggestedPlan.length > 0 && <>
           <div className="space-y-2">{suggestedPlan.map(day=><div key={day.dayIndex} className="flex flex-wrap justify-between gap-2 border-b py-2 text-sm"><span>{day.label}</span><span className="capitalize">{day.focus} · {day.targetMinutes} min</span></div>)}</div>
           <p className="text-xs">Preview only. Applying replaces the entire weekly schedule, not your workout history.</p>
-          <button type="button" disabled={!previewBase || JSON.stringify(plan) !== JSON.stringify(previewBase.plan) || JSON.stringify(savedPreferences) !== previewBase.preferences} className="rounded-lg bg-[#A62435] px-3 py-2 text-sm text-white disabled:opacity-50" onClick={()=>{if (previewBase && JSON.stringify(savedPreferences) === previewBase.preferences && window.confirm('Replace your entire weekly workout schedule? Your workout history will be kept.')) {applyFitnessPlan(previewBase.plan, suggestedPlan); setSuggestedPlan([]);}}}>Apply weekly plan</button>
-          {previewBase && (JSON.stringify(plan) !== JSON.stringify(previewBase.plan) || JSON.stringify(savedPreferences) !== previewBase.preferences) && <p className="text-xs">Your settings or schedule changed. Generate a new preview before applying.</p>}
+          <button type="button" disabled={aiBusy || previewStale} className="rounded-lg bg-[#A62435] px-3 py-2 text-sm text-white disabled:opacity-50" onClick={()=>{if (previewBase && !previewStale && !aiBusy && window.confirm('Replace your entire weekly workout schedule? Your workout history will be kept.')) {applyFitnessPlan(previewBase.plan, suggestedPlan); setSuggestedPlan([]);}}}>Apply weekly plan</button>
+          {previewBase && previewStale && <p className="text-xs">Your settings, schedule or adaptive baseline changed. Generate a new preview before applying.</p>}
           <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={()=>setSuggestedPlan([])}>Dismiss preview</button>
         </>}
         {(!savedPreferences.activities.length || !savedPreferences.trainingDays.length || (savedPreferences.experience === 'beginner' && savedPreferences.activities.every(t=>t==='hiit'))) && <p className="text-xs">Choose available days and suitable activities in preferences first.</p>}
