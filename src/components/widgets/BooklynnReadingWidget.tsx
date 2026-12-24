@@ -98,7 +98,7 @@ export const BooklynnReadingWidget: React.FC<BooklynnReadingWidgetProps> = ({
 
   if (loading || !ready) {
     return (
-      <section className="sheet-card animate-pulse p-5">
+      <section className="dl-village-reading sheet-card animate-pulse p-5">
         <div className="flex items-center justify-between">
           <div className="h-5 w-40 rounded-md bg-[#EFE6E7]" />
           <div className="h-4 w-24 rounded-md bg-[#F3EAEB]" />
@@ -124,7 +124,7 @@ export const BooklynnReadingWidget: React.FC<BooklynnReadingWidgetProps> = ({
   // Choice state: user hasn't picked a preference yet (and Booklynn isn't connected)
   if (effectiveSource === 'choice') {
     return (
-      <section className="sheet-card space-y-4 p-5">
+      <section className="dl-village-reading sheet-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             {headerEmblem}
@@ -192,7 +192,7 @@ export const BooklynnReadingWidget: React.FC<BooklynnReadingWidgetProps> = ({
   // Local mode: directly manage and track books right inside Dear, Life
   if (effectiveSource === 'local') {
     return (
-      <section className="sheet-card space-y-4 p-5">
+      <section className="dl-village-reading sheet-card space-y-4 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3.5">
             {headerEmblem}
@@ -440,7 +440,7 @@ export const BooklynnReadingWidget: React.FC<BooklynnReadingWidgetProps> = ({
 
   // Connected with real activity & multiple currently reading books
   return (
-    <section className="sheet-card space-y-4 p-5">
+    <section className="dl-village-reading sheet-card space-y-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3.5">
           {headerEmblem}
