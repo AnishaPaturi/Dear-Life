@@ -1,3 +1,4 @@
+import { completedGuidedExercises } from '../src/lib/guidedWorkout';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { availableExercises, createGuidedSession, nextGuidedSet, recordGuidedSet, restoreGuidedSession, loadGuidedSession, persistGuidedSession } from '../src/lib/guidedWorkout';
@@ -56,4 +57,12 @@ test('rest configuration and absolute deadline survive recovery with completed p
   assert.deepEqual(restoreGuidedSession(JSON.stringify(next),s.workoutId),next);
   assert.equal(restoreGuidedSession(JSON.stringify({...next,restSeconds:301}),s.workoutId),null);
   assert.equal(restoreGuidedSession(JSON.stringify({...next,restUntil:-1}),s.workoutId),null);
+});
+
+test('history conversion includes actual completed sets only', () => {
+  const s=createGuidedSession('w',[{exerciseId:'wall-pushup',targetReps:8},{exerciseId:'wall-pushup',targetReps:8},{exerciseId:'chair-squat',targetReps:8}])!;
+  const first=recordGuidedSet(s,s.sets[0].id,{status:'completed',actualReps:5,weight:0});
+  const next=recordGuidedSet(first,s.sets[1].id,{status:'skipped'});
+  assert.deepEqual(completedGuidedExercises(next,()=> 'ex'),[{id:'ex',name:'Wall push-up',sets:[{id:'w:0',reps:5,weight:0}]}]);
+  assert.deepEqual(completedGuidedExercises(s,()=> 'ex'),[]);
 });
