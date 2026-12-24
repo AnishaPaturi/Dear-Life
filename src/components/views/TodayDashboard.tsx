@@ -157,6 +157,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
     .reduce((sum, s) => sum + s.durationMinutes, 0);
 
   const fitnessWorkouts = state.workouts ?? [];
+  const fitnessTodayPlan = (state.fitnessPlan ?? []).find(d => d.dayIndex === (new Date(today + 'T12:00:00').getDay() + 6) % 7);
   const fitnessWeekDates = useMemo(() => getWeekDates(today), [today]);
   const fitnessTodayMins = fitnessWorkouts
     .filter((w) => w.date === today)
@@ -469,6 +470,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
                 {fitnessStepsToday.toLocaleString()} / {fitnessGoals.dailyStepsGoal.toLocaleString()} steps ·{' '}
                 {fitnessWeekCount} / {fitnessGoals.weeklyWorkoutsGoal} workouts this week
               </p>
+              {fitnessTodayPlan && <p className="mt-1 text-xs text-[#6C565A]">Today's plan: {fitnessTodayPlan.focus}{fitnessTodayPlan.type !== 'rest' ? ' · ' + fitnessTodayPlan.targetMinutes + ' min planned' : ''}</p>}
             </div>
           </div>
 
