@@ -278,6 +278,7 @@ export const KittyBitesView: React.FC = () => {
           <h2 className="font-semibold">Recorded movement · {selectedDate}</h2>
           <p>{activity.count} workouts · {activity.minutes} active minutes</p>
           <p>{activity.calories === null ? 'No workout energy recorded' : activity.calories + ' kcal recorded for ' + activity.energyCount + ' workout(s)'}</p>
+          <p className="text-xs text-[#6E5658]">Workout energy is shown separately from food intake and does not automatically change your nutrition goals.{activity.energyCount > 0 && activity.energyCount < activity.count ? ' Some workouts have no recorded energy.' : ''}</p>
           <p className="mt-2">Hydration: {waterMl} / {plannerState.settings.waterGoalMl} ml</p>
           <p className="text-xs opacity-75">Shared with your Wellness water log.</p>
           <button type="button" className="mt-2 rounded-lg border border-[#E6D6D7] px-3 py-2 text-[#9E1B24]" disabled={!Number.isFinite(plannerState.settings.servingSizeMl) || plannerState.settings.servingSizeMl <= 0} onClick={() => addWater(plannerState.settings.servingSizeMl, selectedDate)}>Log {plannerState.settings.servingSizeMl} ml for {selectedDate}</button>
