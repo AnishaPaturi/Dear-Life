@@ -3,7 +3,7 @@ name: Dear Life CI and iOS IPA
 
 on:
   push:
-    branches: [main, integration-final]
+    branches: [main, integration-final, design/immersive-village]
   pull_request:
     branches: [main]
   workflow_dispatch:
