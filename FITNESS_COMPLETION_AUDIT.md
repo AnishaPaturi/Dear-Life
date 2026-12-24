@@ -75,3 +75,30 @@ Audit existing weekly plan editor and defaults; validate plan data at the shared
 - Habits: derived workout progress, activity filters, daily/weekly/monthly display, streaks, goals, achievements, Today and Growth integrated; regression CI 51566830283 passed. Widgets and physical cross-device verification remain partial.
 - Journal: read-only selected-date workout summary and optional reflection; CI 51566995549 passed. No automatic journal entries or draft mutation introduced.
 - Reminders: opt-in validated settings and foreground account-scoped scheduler, local time 60-minute window, rest-day and completed-workout suppression; CI 51568325346 passed. Eligibility regression tests added, awaiting CI. Local storage reservation and in-process lock are not atomic across tabs or devices. Closed-app Web Push/native scheduling and physical iOS delivery remain unverified. Notification API acceptance is not proof of user-visible delivery.
+
+
+## Phase 11.1 — Consolidated current status (supersedes earlier status tables)
+
+Latest inspected CI: 51568640156 succeeded (TypeScript, automated tests and web build workflow). Earlier sections are historical evidence, not current classifications.
+
+| Requirement | Current classification | Evidence and remaining gate |
+|---|---|---|
+| Manual history, goals and weekly planning | Partially implemented | Shared state and validation; actual device CRUD and cloud round trip pending. |
+| Timer and guided strength player | Partially implemented | Stable IDs, local recovery, set progression, rest deadline, committed-history acknowledgement; lifecycle E2E pending. |
+| Timer, guided progression and plan calculation unit tests | Implemented and verified | CI 51350211441, 51370370953, 51366099378, 51519455230. |
+| Fitness personalization | Partially implemented | Optional preferences and setup gate; device onboarding pending. |
+| Local adaptive plan and AI response validation | Implemented and verified (pure logic) | CI 51519455230 and 51520544774. |
+| Live AI generation | Partially implemented | Deployed gated function and quota; authenticated live calls and concurrency unverified. Keep activation unchanged. |
+| Today, Planner, Kitty Bites, Wellness, Habits, Growth and Journal | Partially implemented | Source integrations and web CI passed; authenticated cross-module device scenario pending. |
+| Habit progress and daily wellness calculations | Implemented and verified (pure logic) | CI 51566830283 and 51517803205. |
+| Foreground reminder eligibility | Implemented and verified (pure logic) | CI 51568640156. |
+| Actual notification delivery | Partially implemented | Foreground scheduler; permission and delivery on real devices pending. |
+| Cross-device active session | Missing | Device-local by design; do not claim active timer handoff. |
+| Durable workout event outbox | Missing | Current pending event IDs are in memory. |
+| Fitness widget | Partially implemented | Snapshot and reference Swift implementation; native packaging and device refresh unverified. |
+| Dedicated FitnessContext | Missing as a separate abstraction | Existing PlannerContext owns Fitness state; no requirement to duplicate state merely for naming. |
+| Closed-app reminders | Missing | No native scheduler or configured push sender verified. |
+| Authenticated cloud and physical iPhone E2E | Blocked by external infrastructure | Requires test account/session and installed current IPA. |
+| Dependency security review | Partially implemented | Prior npm ci reported four moderate and one high vulnerability; package-specific audit and remediation pending. |
+
+Release gate: verify authenticated create/edit/delete and reload across web and iOS, timer interruption and recovery, account isolation, native widget availability, actual reminder delivery, and dependency findings. Do not mark the overall module fully verified on CI evidence alone.
