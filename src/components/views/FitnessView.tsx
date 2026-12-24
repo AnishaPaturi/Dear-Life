@@ -592,9 +592,24 @@ const FitnessAccountView: React.FC<{ accountScope: string }> = ({ accountScope }
   const [guidedRestNow, setGuidedRestNow] = useState(Date.now);
   useEffect(() => {
     if (!guidedRestUntil) return;
-    const tick = () => { const now=Date.now(); setGuidedRestNow(now); };
-    tick(); const timer=window.setInterval(tick,250);
-    return () => window.clearInterval(timer);
+    let timer: number | undefined;
+    const tick = () => {
+      const now = Date.now();
+      setGuidedRestNow(now);
+      if (now >= guidedRestUntil && timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    tick();
+    if (Date.now() < guidedRestUntil) timer = window.setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    return () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+      window.removeEventListener('focus', tick);
+    };
   }, [guidedRestUntil]);
   const [actualReps, setActualReps] = useState(String(guided ? nextGuidedSet(guided)?.targetReps ?? 8 : 8));
   const [actualWeight, setActualWeight] = useState('0');
