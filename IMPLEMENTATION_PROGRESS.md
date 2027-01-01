@@ -130,6 +130,14 @@ cross-device sync remain pending.**
 - Reset, import/export and cloud merge now retain or restore these records with
   the existing snapshot mechanism.
 
+## Build gate cleanup
+
+**Status: implemented; local build warning removed.**
+
+- Replaced the remaining `__dirname` Vite configuration usage with
+  `import.meta.dirname` for asset copying and the `@` alias.
+- The next PWA build passed without the Vite native-config-loader warning.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and
