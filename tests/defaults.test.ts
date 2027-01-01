@@ -62,6 +62,8 @@ describe('planner defaults', () => {
       },
     );
     assert.equal(state.financeSettings?.monthlyBudget, 0);
+    assert.deepEqual(state.sanctuaryState, { devotionalDates: [], medication: [] });
+    assert.deepEqual(state.personalLifeState, { amDates: [], pmDates: [], bucket: [], memories: [] });
   });
 
   it('uses empty records for missing snapshot fields without replacing saved records', () => {

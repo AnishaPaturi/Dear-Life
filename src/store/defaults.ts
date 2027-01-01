@@ -92,6 +92,8 @@ export function createEmptyState(): PlannerState {
     },
     habitCompletionSources: {},
     integrationState: createInitialIntegrationState(),
+    sanctuaryState: { devotionalDates: [], medication: [] },
+    personalLifeState: { amDates: [], pmDates: [], bucket: [], memories: [] },
     pendingSync: [],
     lastSyncedAt: null,
   };

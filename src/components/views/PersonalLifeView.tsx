@@ -1,95 +1,58 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Check, Heart, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { toLocalDateKey } from '../../utils/dates';
-
-interface BucketItem { id: string; title: string; completed: boolean }
-interface MemoryItem { id: string; title: string; note: string; date: string }
-
-const STORAGE_KEY = 'dear-life-personal-life-v1';
+import { usePlanner } from '../../store/PlannerContext';
 
 export const PersonalLifeView: React.FC = () => {
+  const { state, updatePersonalLifeState } = usePlanner();
   const [tab, setTab] = useState<'skincare' | 'bucket' | 'memories'>('skincare');
-  const [amDone, setAmDone] = useState(false);
-  const [pmDone, setPmDone] = useState(false);
-  const [bucket, setBucket] = useState<BucketItem[]>([]);
-  const [memories, setMemories] = useState<MemoryItem[]>([]);
   const [bucketTitle, setBucketTitle] = useState('');
   const [memoryTitle, setMemoryTitle] = useState('');
   const [memoryNote, setMemoryNote] = useState('');
   const today = toLocalDateKey();
-
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      setAmDone(Array.isArray(saved.amDates) && saved.amDates.includes(today));
-      setPmDone(Array.isArray(saved.pmDates) && saved.pmDates.includes(today));
-      setBucket(Array.isArray(saved.bucket) ? saved.bucket : []);
-      setMemories(Array.isArray(saved.memories) ? saved.memories : []);
-    } catch {
-      setBucket([]);
-      setMemories([]);
-    }
-  }, [today]);
-
-  const save = (patch: Record<string, unknown>) => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, ...patch }));
-    } catch {
-      // State remains usable for the current session.
-    }
-  };
+  const personal = state.personalLifeState ?? { amDates: [], pmDates: [], bucket: [], memories: [] };
+  const amDone = personal.amDates.includes(today);
+  const pmDone = personal.pmDates.includes(today);
+  const bucket = personal.bucket;
+  const memories = personal.memories;
 
   const toggleRoutine = (routine: 'am' | 'pm') => {
     const current = routine === 'am' ? amDone : pmDone;
-    const setter = routine === 'am' ? setAmDone : setPmDone;
-    setter(!current);
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      const key = routine === 'am' ? 'amDates' : 'pmDates';
-      const dates: string[] = Array.isArray(saved[key]) ? saved[key] : [];
-      const next = !current ? [...new Set([...dates, today])] : dates.filter((date) => date !== today);
-      save({ [key]: next });
-    } catch {
-      // State remains usable for the current session.
-    }
+    const dates = routine === 'am' ? personal.amDates : personal.pmDates;
+    const next = current ? dates.filter((date) => date !== today) : [...new Set([...dates, today])];
+    updatePersonalLifeState(routine === 'am' ? { amDates: next } : { pmDates: next });
   };
 
   const addBucket = (event: React.FormEvent) => {
     event.preventDefault();
     if (!bucketTitle.trim()) return;
     const next = [...bucket, { id: `bucket_${Date.now()}`, title: bucketTitle.trim(), completed: false }];
-    setBucket(next);
-    save({ bucket: next });
+    updatePersonalLifeState({ bucket: next });
     setBucketTitle('');
   };
 
   const toggleBucket = (id: string) => {
     const next = bucket.map((item) => item.id === id ? { ...item, completed: !item.completed } : item);
-    setBucket(next);
-    save({ bucket: next });
+    updatePersonalLifeState({ bucket: next });
   };
 
   const removeBucket = (id: string) => {
     const next = bucket.filter((item) => item.id !== id);
-    setBucket(next);
-    save({ bucket: next });
+    updatePersonalLifeState({ bucket: next });
   };
 
   const addMemory = (event: React.FormEvent) => {
     event.preventDefault();
     if (!memoryTitle.trim()) return;
     const next = [{ id: `memory_${Date.now()}`, title: memoryTitle.trim(), note: memoryNote.trim(), date: today }, ...memories];
-    setMemories(next);
-    save({ memories: next });
+    updatePersonalLifeState({ memories: next });
     setMemoryTitle('');
     setMemoryNote('');
   };
 
   const removeMemory = (id: string) => {
     const next = memories.filter((item) => item.id !== id);
-    setMemories(next);
-    save({ memories: next });
+    updatePersonalLifeState({ memories: next });
   };
 
   return (

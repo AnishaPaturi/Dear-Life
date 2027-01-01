@@ -118,6 +118,18 @@ cross-device sync remain pending.**
   separate from the core account snapshot; normalized sync and richer media
   support are still required.
 
+## Seventh increment — Account-synced Sanctuary and Personal Life
+
+**Status: implemented; local and account snapshot verification passed.**
+
+- Added Sanctuary and Personal Life to `PlannerState` with backward-compatible
+  merge fallbacks.
+- Medication, devotional completion, skincare routines, bucket records and
+  text memories now use the existing account snapshot/outbox synchronization
+  path instead of isolated browser-only storage.
+- Reset, import/export and cloud merge now retain or restore these records with
+  the existing snapshot mechanism.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and

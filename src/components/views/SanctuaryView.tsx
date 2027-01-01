@@ -1,63 +1,24 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Bell, Check, Pill, Plus, Sparkles, Sun, Trash2 } from 'lucide-react';
 import { toLocalDateKey } from '../../utils/dates';
-
-interface Medication {
-  id: string;
-  name: string;
-  dose: string;
-  time: string;
-  active: boolean;
-  takenDates: string[];
-}
-
-const STORAGE_KEY = 'dear-life-sanctuary-v1';
+import { usePlanner } from '../../store/PlannerContext';
 
 export const SanctuaryView: React.FC = () => {
+  const { state, updateSanctuaryState } = usePlanner();
   const [tab, setTab] = useState<'devotional' | 'mythology' | 'medication'>('devotional');
-  const [medications, setMedications] = useState<Medication[]>([]);
   const [name, setName] = useState('');
   const [dose, setDose] = useState('');
   const [time, setTime] = useState('08:00');
-  const [devotionalComplete, setDevotionalComplete] = useState(false);
   const today = toLocalDateKey();
-
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      setMedications(Array.isArray(saved.medications) ? saved.medications : []);
-      setDevotionalComplete(Array.isArray(saved.devotionalDates) && saved.devotionalDates.includes(today));
-    } catch {
-      setMedications([]);
-    }
-  }, [today]);
-
-  const persist = (nextMedications: Medication[], devotionalDates?: string[]) => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        ...saved,
-        medications: nextMedications,
-        devotionalDates: devotionalDates ?? (saved.devotionalDates ?? []),
-      }));
-    } catch {
-      // Storage can be unavailable in private browsing contexts.
-    }
-  };
+  const sanctuary = state.sanctuaryState ?? { devotionalDates: [], medication: [] };
+  const medications = sanctuary.medication;
+  const devotionalComplete = sanctuary.devotionalDates.includes(today);
 
   const toggleDevotional = () => {
-    setDevotionalComplete((current) => {
-      const next = !current;
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        const dates: string[] = Array.isArray(saved.devotionalDates) ? saved.devotionalDates : [];
-        const nextDates = next ? [...new Set([...dates, today])] : dates.filter((date) => date !== today);
-        persist(medications, nextDates);
-      } catch {
-        // State remains usable for the current session.
-      }
-      return next;
-    });
+    const nextDates = devotionalComplete
+      ? sanctuary.devotionalDates.filter((date) => date !== today)
+      : [...new Set([...sanctuary.devotionalDates, today])];
+    updateSanctuaryState({ devotionalDates: nextDates });
   };
 
   const addMedication = (event: React.FormEvent) => {
@@ -71,8 +32,7 @@ export const SanctuaryView: React.FC = () => {
       active: true,
       takenDates: [],
     }];
-    setMedications(next);
-    persist(next);
+    updateSanctuaryState({ medication: next });
     setName('');
     setDose('');
   };
@@ -88,14 +48,12 @@ export const SanctuaryView: React.FC = () => {
           : [...medication.takenDates, today],
       };
     });
-    setMedications(next);
-    persist(next);
+    updateSanctuaryState({ medication: next });
   };
 
   const removeMedication = (id: string) => {
     const next = medications.filter((medication) => medication.id !== id);
-    setMedications(next);
-    persist(next);
+    updateSanctuaryState({ medication: next });
   };
 
   const dueCount = useMemo(

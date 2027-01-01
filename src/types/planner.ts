@@ -431,6 +431,40 @@ export interface FinanceSettings {
   notes?: string;
 }
 
+export interface MedicationRecord {
+  id: string;
+  name: string;
+  dose: string;
+  time: string;
+  active: boolean;
+  takenDates: string[];
+}
+
+export interface SanctuaryState {
+  devotionalDates: string[];
+  medication: MedicationRecord[];
+}
+
+export interface PersonalLifeItem {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+
+export interface MemoryItem {
+  id: string;
+  title: string;
+  note: string;
+  date: string;
+}
+
+export interface PersonalLifeState {
+  amDates: string[];
+  pmDates: string[];
+  bucket: PersonalLifeItem[];
+  memories: MemoryItem[];
+}
+
 export interface PlannerState {
   version: number;
   habits: Habit[];
@@ -462,6 +496,8 @@ export interface PlannerState {
   financeSettings?: FinanceSettings;
   habitCompletionSources?: Record<string, Record<string, HabitCompletionSourceMeta>>;
   integrationState?: IntegrationStateSnapshot;
+  sanctuaryState?: SanctuaryState;
+  personalLifeState?: PersonalLifeState;
   pendingSync: PendingMutation[];
   lastSyncedAt: string | null;
 }

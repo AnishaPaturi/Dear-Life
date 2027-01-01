@@ -20,6 +20,8 @@ import {
   MoodRecord,
   PlannerSettings,
   PlannerState,
+  PersonalLifeState,
+  SanctuaryState,
   SleepRecord,
   Task,
   VisionItem,
@@ -164,6 +166,8 @@ interface PlannerContextValue {
   // Dashboard & settings
   updateDashboardLayout: (layout: DashboardWidgetConfig[]) => void;
   updateSettings: (partial: Partial<PlannerSettings>) => void;
+  updateSanctuaryState: (partial: Partial<SanctuaryState>) => void;
+  updatePersonalLifeState: (partial: Partial<PersonalLifeState>) => void;
   flushPendingSync: () => void;
   syncNow: () => Promise<boolean>;
   exportData: () => string;
@@ -239,6 +243,20 @@ export function mergeWithDefaults(loaded: Partial<PlannerState>): PlannerState {
     },
     dashboardLayout: mergedLayout,
     journalDrafts: loaded.journalDrafts ?? {},
+    sanctuaryState: {
+      ...fallback.sanctuaryState!,
+      ...loaded.sanctuaryState,
+      devotionalDates: loaded.sanctuaryState?.devotionalDates ?? [],
+      medication: loaded.sanctuaryState?.medication ?? [],
+    },
+    personalLifeState: {
+      ...fallback.personalLifeState!,
+      ...loaded.personalLifeState,
+      amDates: loaded.personalLifeState?.amDates ?? [],
+      pmDates: loaded.personalLifeState?.pmDates ?? [],
+      bucket: loaded.personalLifeState?.bucket ?? [],
+      memories: loaded.personalLifeState?.memories ?? [],
+    },
     pendingSync: loaded.pendingSync ?? [],
   };
 }
@@ -1758,6 +1776,36 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [mutate],
   );
 
+  const updateSanctuaryState = useCallback(
+    (partial: Partial<SanctuaryState>) => {
+      mutate((prev) => ({
+        ...prev,
+        sanctuaryState: {
+          devotionalDates: prev.sanctuaryState?.devotionalDates ?? [],
+          medication: prev.sanctuaryState?.medication ?? [],
+          ...partial,
+        },
+      }));
+    },
+    [mutate],
+  );
+
+  const updatePersonalLifeState = useCallback(
+    (partial: Partial<PersonalLifeState>) => {
+      mutate((prev) => ({
+        ...prev,
+        personalLifeState: {
+          amDates: prev.personalLifeState?.amDates ?? [],
+          pmDates: prev.personalLifeState?.pmDates ?? [],
+          bucket: prev.personalLifeState?.bucket ?? [],
+          memories: prev.personalLifeState?.memories ?? [],
+          ...partial,
+        },
+      }));
+    },
+    [mutate],
+  );
+
   const syncNow = useCallback(async (): Promise<boolean> => {
     if (!configured || !user) {
       pushToast({ message: 'Cloud sync activates when Supabase environment variables are configured.' });
@@ -1898,6 +1946,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       removeImportedJournalEntry,
       updateDashboardLayout,
       updateSettings,
+      updateSanctuaryState,
+      updatePersonalLifeState,
       flushPendingSync,
       syncNow,
       exportData,
@@ -1978,6 +2028,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       removeImportedJournalEntry,
       updateDashboardLayout,
       updateSettings,
+      updateSanctuaryState,
+      updatePersonalLifeState,
       flushPendingSync,
       syncNow,
       exportData,
