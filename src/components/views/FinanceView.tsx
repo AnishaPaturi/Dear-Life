@@ -138,7 +138,7 @@ export const FinanceView: React.FC = () => {
   const transactions = state.financeTransactions ?? [];
   const budgets = state.financeBudgets ?? [];
   const savingsGoals = state.financeSavingsGoals ?? [];
-  const settings = state.financeSettings ?? { currency: 'INR', monthlyBudget: 35000, notes: '' };
+  const settings = state.financeSettings ?? { currency: 'INR', monthlyBudget: 0, notes: '' };
   const currency = settings.currency || 'INR';
   const symbol = getCurrencySymbol(currency);
   const monthlyBudget = Math.max(0, settings.monthlyBudget || 0);
@@ -1455,7 +1455,7 @@ export const FinanceView: React.FC = () => {
               min="0"
               value={draftMonthlyBudget}
               onChange={(e) => setDraftMonthlyBudget(e.target.value)}
-              placeholder="35000"
+              placeholder="Set a monthly budget"
               className="w-full rounded-xl border border-[#DFB8BA] px-3 py-2 text-sm text-[#3A1518] tabular-nums"
             />
           </div>

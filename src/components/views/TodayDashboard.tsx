@@ -174,7 +174,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
 
   const monthPrefix = today.slice(0, 7);
   const financeCurrency = state.financeSettings?.currency || 'INR';
-  const financeMonthlyBudget = state.financeSettings?.monthlyBudget ?? 35000;
+  const financeMonthlyBudget = state.financeSettings?.monthlyBudget ?? 0;
   const financeMonthTxs = (state.financeTransactions ?? []).filter((tx) =>
     tx.date.startsWith(monthPrefix),
   );

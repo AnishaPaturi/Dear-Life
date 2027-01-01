@@ -15,9 +15,12 @@ authoritative current reference-app comparison remains open.**
   sync/outbox/conflicts, domain events, nutrition, fitness, Booklynn, SQL
   migrations/RLS source, notifications, PWA, tests, CI, and Vercel config.
 - Local checks after installing the locked dependencies: typecheck passed,
-  82/82 unit tests passed, and Vite/PWA production build passed.
-- npm audit reported 6 dependency advisories (5 moderate, 1 high). No package
-  changes were made.
+  84/84 unit tests passed, 21/21 integration contract tests passed, and
+  Vite/PWA production build passed.
+- A non-forced `npm audit fix` applied compatible transitive updates. Five
+  development-dependency advisories remain; `npm audit --omit=dev` reports
+  none in production dependencies. Breaking PWA and tar changes were not
+  forced.
 - Production services, user data, third-party reference apps, iOS hardware, and
   deployed integrations were not accessed.
 
@@ -37,6 +40,24 @@ authoritative current reference-app comparison remains open.**
   because its optional Playwright/Chrome setup is absent from the installed
   project dependencies.
 
+## Second increment — Empty real-user defaults
+
+**Status: implemented; local checks passed.**
+
+- Removed generated habits, logs, workouts, steps, transactions, budgets,
+  savings goals, achievements, life scores, and other sample histories from
+  production defaults. New accounts, local previews, missing snapshot fields,
+  and explicit resets now start without fabricated activity.
+- Kept existing saved state intact during merges, including finance records
+  that match legacy sample-like ID patterns; removed the heuristic that could
+  replace those records automatically.
+- Finance defaults no longer imply an unconfigured monthly budget.
+- Added tests for empty defaults, incomplete legacy snapshots, and retention of
+  previously saved finance rows. Existing Booklynn integration tests now use
+  explicit fixtures rather than generated starter data.
+- Validated: 84 unit tests, 21 integration contract tests, typecheck, and
+  production web/PWA build passed. Browser/device validation remains pending.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and
@@ -46,5 +67,5 @@ tracker are not implemented. Production integration, native delivery, PWA
 lifecycle, reference-app parity, performance selection, and physical-device
 verification remain open.
 
-No production mutation, new paid service, sensitive permission request, deploy,
-or pull request was performed.
+No production mutation, new paid service, sensitive permission request, or
+deployment was performed.

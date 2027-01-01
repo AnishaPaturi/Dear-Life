@@ -89,9 +89,14 @@ this concise index records implementation state and does not reduce its scope.
 | 14 — Integration | Existing but incomplete | Account-scoped outbox and conflict handling exist; complete offline, cross-device, and notification behavior is not verified. |
 | 15 — Final verification | Existing but incomplete | Local typecheck, 82 unit tests, and web build pass; live integrations, CI, iOS, responsive matrix, and physical-device checks are not complete. |
 
-## First bounded implementation increment
+## Completed implementation increments
 
-The existing user-visible nutrition area is renamed to **Nourishment**;
-the established React component paths, nutrition storage keys, integration ID,
-and database migration filename remain stable for backward compatibility.
-This label change does not claim HealthifyMe parity.
+- The existing user-visible nutrition area is renamed to **Nourishment**;
+  established component paths, nutrition storage keys, integration ID, and
+  migration filename remain stable for backward compatibility. This does not
+  claim HealthifyMe parity.
+- Production defaults no longer populate new/local-preview/reset accounts
+  with sample activity, finance history, achievements, or life scores. Missing
+  snapshot fields default to empty collections, while saved records are
+  preserved during merges. This does not constitute a migration that removes
+  previously stored seed-like records.

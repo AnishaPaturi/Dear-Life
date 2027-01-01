@@ -39,7 +39,7 @@ import type {
 import { ACHIEVEMENTS, evaluateNewAchievements } from '../utils/achievements';
 import { computeSleepDurationMinutes, toLocalDateKey, uid } from '../utils/dates';
 import { sendLocalNotification } from '../utils/notifications';
-import { createStarterState } from './defaults';
+import { createEmptyState } from './defaults';
 import { approveWeeklyPlan, normalizePlanDay, upsertPlanDay } from '../lib/fitnessPlan';
 import { useAuth } from './AuthContext';
 import {
@@ -175,19 +175,8 @@ const PlannerContext = createContext<PlannerContextValue | null>(null);
 
 const THEME_HINT_KEY = 'dear-life-theme';
 
-function newAccountState(): PlannerState {
-  const defaults = createStarterState();
-  return {
-    ...defaults, habits: [], habitLogs: {}, waterLogs: {}, sleepLogs: {}, books: [],
-    focusSessions: [], moodLogs: {}, journalEntries: [], journalDrafts: {}, tasks: [], events: [],
-    goals: [], visionItems: [], lifeSnapshots: [], workouts: [], stepLogs: {},
-    financeTransactions: [], financeBudgets: [], financeSavingsGoals: [],
-    financeSettings: { ...defaults.financeSettings!, notes: '' },
-  };
-}
-
-function mergeWithStarter(loaded: Partial<PlannerState>): PlannerState {
-  const fallback = createStarterState();
+export function mergeWithDefaults(loaded: Partial<PlannerState>): PlannerState {
+  const fallback = createEmptyState();
   const baseLayout = loaded.dashboardLayout?.length ? loaded.dashboardLayout : fallback.dashboardLayout;
   const hasFitnessWidget = baseLayout.some((w) => w.id === 'fitness');
   const hasReadingWidget = baseLayout.some((w) => w.id === 'reading');
@@ -227,49 +216,18 @@ function mergeWithStarter(loaded: Partial<PlannerState>): PlannerState {
     },
     workouts: loaded.workouts ?? fallback.workouts,
     stepLogs: loaded.stepLogs ?? fallback.stepLogs,
-    fitnessPlan: loaded.fitnessPlan?.length ? loaded.fitnessPlan : fallback.fitnessPlan,
+    fitnessPlan: loaded.fitnessPlan ?? fallback.fitnessPlan,
     fitnessSettings: {
       ...fallback.fitnessSettings!,
       ...loaded.fitnessSettings,
     },
-    financeTransactions: (() => {
-      const isUntouchedUsdSeed =
-        loaded.financeSettings?.currency === 'USD' &&
-        loaded.financeSettings?.monthlyBudget === 2100 &&
-        (loaded.financeTransactions ?? []).length === 8 &&
-        (loaded.financeTransactions ?? []).every((t) => t.id.startsWith('ftx_'));
-      if (isUntouchedUsdSeed) return fallback.financeTransactions;
-      return loaded.financeTransactions ?? fallback.financeTransactions;
-    })(),
-    financeBudgets: (() => {
-      const isUntouchedUsdSeed =
-        loaded.financeSettings?.currency === 'USD' &&
-        loaded.financeSettings?.monthlyBudget === 2100 &&
-        (loaded.financeBudgets ?? []).length === 6 &&
-        (loaded.financeBudgets ?? []).every((b) => b.id.startsWith('fbg_'));
-      if (isUntouchedUsdSeed) return fallback.financeBudgets;
-      return loaded.financeBudgets ?? fallback.financeBudgets;
-    })(),
-    financeSavingsGoals: (() => {
-      const isUntouchedUsdSeed =
-        loaded.financeSettings?.currency === 'USD' &&
-        loaded.financeSettings?.monthlyBudget === 2100 &&
-        (loaded.financeSavingsGoals ?? []).length === 2 &&
-        (loaded.financeSavingsGoals ?? []).every((g) => g.id.startsWith('fsg_'));
-      if (isUntouchedUsdSeed) return fallback.financeSavingsGoals;
-      return loaded.financeSavingsGoals ?? fallback.financeSavingsGoals;
-    })(),
-    financeSettings: (() => {
-      const isUntouchedUsdSeed =
-        loaded.financeSettings?.currency === 'USD' &&
-        loaded.financeSettings?.monthlyBudget === 2100 &&
-        (loaded.financeTransactions ?? []).every((t) => t.id.startsWith('ftx_'));
-      if (isUntouchedUsdSeed) return fallback.financeSettings!;
-      return {
-        ...fallback.financeSettings!,
-        ...loaded.financeSettings,
-      };
-    })(),
+    financeTransactions: loaded.financeTransactions ?? fallback.financeTransactions,
+    financeBudgets: loaded.financeBudgets ?? fallback.financeBudgets,
+    financeSavingsGoals: loaded.financeSavingsGoals ?? fallback.financeSavingsGoals,
+    financeSettings: {
+      ...fallback.financeSettings!,
+      ...loaded.financeSettings,
+    },
     habitCompletionSources: loaded.habitCompletionSources ?? {},
     integrationState: {
       ...baseInt,
@@ -287,7 +245,7 @@ function mergeWithStarter(loaded: Partial<PlannerState>): PlannerState {
 
 export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { accountScope, user, configured } = useAuth();
-  const [state, setState] = useState<PlannerState>(() => createStarterState());
+  const [state, setState] = useState<PlannerState>(() => createEmptyState());
   const [ready, setReady] = useState(false);
   const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [syncSnapshot, setSyncSnapshot] = useState<SyncSnapshot>(() => getSyncSnapshot());
@@ -348,7 +306,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const local = await loadPlannerState(accountScope);
       if (!active) return;
 
-      let baseState = local && local.habits && local.settings ? mergeWithStarter(local) : configured && user ? newAccountState() : createStarterState();
+      let baseState = local && local.habits && local.settings ? mergeWithDefaults(local) : createEmptyState();
       setState(baseState);
 
       if (configured && user) {
@@ -363,7 +321,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (pulled.payload && pulled.payload.habits && pulled.payload.settings && (pulled.fromCloud || (await listQueuedMutations(accountScope)).some(m => m.recordKey === REDESIGN_RECORD_KEY))) {
           if (!active) return;
           skipNextCloudSyncRef.current = true;
-          baseState = mergeWithStarter(pulled.payload);
+          baseState = mergeWithDefaults(pulled.payload);
           setState(baseState);
           await savePlannerState(baseState, accountScope);
         } else if (pulled.error && navigator.onLine) {
@@ -395,7 +353,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!isActive() || dirtyRef.current || stateRef.current !== before) return false;
     if (pulled.error) return false;
     if (pulled.fromCloud && pulled.payload && Array.isArray(pulled.payload.habits) && pulled.payload.settings) {
-      const merged = mergeWithStarter(pulled.payload);
+      const merged = mergeWithDefaults(pulled.payload);
       if (JSON.stringify(merged) !== JSON.stringify(before)) {
         skipNextCloudSyncRef.current = true;
         setState(merged);
@@ -446,7 +404,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const queued = await listQueuedMutations(user.id);
       if (!active || dirtyRef.current || queued.some(m => m.recordKey === recordKey)) return;
       skipNextCloudSyncRef.current = true;
-      const merged = mergeWithStarter(incoming);
+      const merged = mergeWithDefaults(incoming);
       setState(merged);
       void savePlannerState(merged, user.id);
     });
@@ -1649,7 +1607,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ...prev,
           financeSettings: {
             currency: 'INR',
-            monthlyBudget: 35000,
+            monthlyBudget: 0,
             ...prev.financeSettings,
             ...partial,
           },
@@ -1841,7 +1799,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         const parsed = JSON.parse(json) as Partial<PlannerState>;
         if (!parsed || !Array.isArray(parsed.habits) || !parsed.settings) return false;
-        const merged = mergeWithStarter(parsed);
+        const merged = mergeWithDefaults(parsed);
         dirtyRef.current = true;
         setState(merged);
         pushToast({ message: 'Backup restored locally. Syncing if connected.', tone: 'success' });
@@ -1855,14 +1813,14 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const resetAllData = useCallback(async () => {
     await clearAccountLocalData(accountScope);
-    const fresh = createStarterState();
+    const fresh = createEmptyState();
     dirtyRef.current = Boolean(configured && user);
     setState(fresh);
     await savePlannerState(fresh, accountScope);
     if (configured && user) {
       await queueRecordWrite(accountScope, REDESIGN_RECORD_KEY, fresh, 'upsert', fresh);
     }
-    pushToast({ message: 'Workspace reset to starter data for this account' });
+    pushToast({ message: 'Workspace reset to a fresh, empty state for this account' });
   }, [accountScope, configured, user, pushToast]);
 
   const value = useMemo<PlannerContextValue>(

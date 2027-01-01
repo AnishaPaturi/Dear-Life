@@ -3,7 +3,7 @@
 **Audit date:** 2027-01-01  
 **Repository:** `AnishaPaturi/Dear-Life`  
 **Audited branch:** `anishapaturi-dear-life-implementation`  
-**Audited revision:** `a14ec0d` (same as fetched `origin/main` at audit time)  
+**Initial source-audit baseline:** `a14ec0d` (same as fetched `origin/main` at audit time)
 **Worktree:** clean before this documentation and implementation increment.
 
 This is a source and local-tool audit, not a production, privacy, penetration,
@@ -17,7 +17,7 @@ or physical-device certification. No production service was accessed.
 | iOS packaging | Capacitor 7 project under `ios/App`; generic Capacitor lifecycle/deep-link forwarding in `AppDelegate.swift`; CI contains an unsigned IPA job. | Existing but incomplete; native build not run on this Windows host |
 | Native bridges/widgets | `platform/capabilities.ts` detects Capacitor and platform APIs; `platform/widgets/widgetBridge.ts` and Swift WidgetKit reference files exist. The available fitness-only widget path is not a full native module bridge. | Existing but incomplete |
 | Authentication | Supabase Auth supports sign-up, password sign-in/reset, recovery, local sign-out, account deletion RPC, and account-scoped state. | Existing but live auth/RLS unverified |
-| Planner persistence | IndexedDB stores app state, records, mutation queue, and recovery copies; localStorage is used as fallback. Planner state is scoped by account. | Existing but incomplete |
+| Planner persistence | IndexedDB stores app state, records, mutation queue, and recovery copies; localStorage is used as fallback. Planner state is scoped by account. New/local-preview/reset states contain no sample activity; missing snapshot fields default to empty records, and loaded records remain preserved. | Existing but incomplete |
 | Nutrition persistence | `NutritionContext` stores the nutrition snapshot in account-keyed localStorage and queues authenticated cloud writes through `journal_records`. | Existing but incomplete |
 | Cloud sync | Account-scoped outbox, retries/backoff, conditional RPC writes, merge/conflict inspection, recovery copies, and Realtime subscription code exist. Cloud data is primarily JSON snapshots in `journal_records`, not a normalized table per domain. | Existing but authenticated end-to-end behavior unverified |
 | Domain events | Typed in-memory event bus covers food, hydration, sleep, workout, focus, habit, task, finance, reading, and goals. It is not a durable cross-device event queue. | Existing but incomplete |
@@ -34,16 +34,16 @@ or physical-device certification. No production service was accessed.
 | Devotional/mythology/medication | No relevant first-party page/module/schema/scheduler was found in the inspected source inventory. | Missing |
 | Security/privacy | SQL source enables RLS and owner policies for reviewed user-owned records; browser Supabase initialization uses a publishable/anon key, and private media uploads validate MIME/size. Live policy execution and comprehensive security review were not run. | Source-defined, runtime unverified |
 | Deployment | `vercel.json` configures static Vite deployment; `.github/workflows/ci-and-ios.yml` has web CI and manual unsigned IPA build. Neither deployment nor a GitHub workflow run was triggered. | Existing but deployment unverified |
-| Tests | `npm run typecheck`, `npm test` (82 tests), and `npm run build` passed locally after `npm ci`. | Existing and verified for those checks only |
+| Tests | `npm run typecheck`, `npm test` (84 tests), the separate integration suite (21 tests), and `npm run build` passed locally. | Existing and verified for those checks only |
 
 ## Material gaps and cautions
 
-- `createStarterState()` currently contains generated historical habit,
-  hydration, sleep, finance, and other sample data. `PlannerContext` uses this
-  for local preview and as fallback data during state merges. This is not
-  evidence of user activity and conflicts with the instruction against fake
-  production metrics. It needs a separately tested data-defaults correction
-  that preserves already-saved user records.
+- Generated starter histories were removed from production defaults.
+  New/local-preview/reset states start with empty activity, financial records,
+  achievements, and life-history collections. Legacy snapshots still retain
+  their stored records; missing fields now fall back to empty values. The
+  automatic heuristic that replaced certain seed-shaped finance records was
+  removed to avoid deleting saved user data.
 - `journal_records` supplies a flexible snapshot sync layer, but does not by
   itself establish normalized domain constraints, durable event delivery,
   tombstones, complete incremental sync, or crash-safe cross-device writes.
@@ -51,9 +51,13 @@ or physical-device certification. No production service was accessed.
   runtime test was run in this audit.
 - Existing UI presence is not proof of working native permissions, camera,
   background timers, reliable notifications, or actual service delivery.
-- Local `npm audit` reported 6 vulnerabilities (5 moderate, 1 high). The
-  `vite-plugin-pwa` remediation path reported by npm is a major-version change;
-  no dependency update was attempted in this audit.
+- `npm audit fix` applied semver-compatible transitive updates. The remaining
+  audit reports 5 advisories (4 moderate, 1 high): the moderate Workbox/PWA
+  path recommends downgrading `vite-plugin-pwa` to 1.1.0, which does not
+  support this repository's Vite 8 setup; the high `tar` advisory is under
+  Capacitor CLI and would require an unverified major override. Neither
+  breaking change was forced. `npm audit --omit=dev` reports no production
+  dependency advisories.
 - No complete current official reference-app source was audited. The
   Fitness/Nourishment matrices therefore describe repository evidence and
   requested target parity only, not a verified third-party free/premium

@@ -9,10 +9,10 @@ logic, not every UI, device, service, or third-party reference-app feature.
 | Capability | Repository evidence | Classification | Remaining evidence |
 |---|---|---|---|
 | Authentication/profile | `src/store/AuthContext.tsx`, Supabase profiles migration | Existing but incomplete | Live auth, RLS, account-isolation E2E |
-| Home/dashboard | `TodayDashboard.tsx`, dashboard widgets and illustrations | Existing but incomplete | Real-user data defaults, full spec cards, responsive and accessibility checks |
+| Home/dashboard | `TodayDashboard.tsx`, dashboard widgets and illustrations; new account defaults contain no sample activity | Existing but incomplete | Empty-state UX, full spec cards, responsive and accessibility checks |
 | Planner/calendar/tasks/focus | `PlannerContext.tsx`, Planner/Focus views | Existing but incomplete | Full recurrence, restart, offline, cross-device acceptance |
 | Habits/growth/journal/wellness | Existing views and planner state | Existing but incomplete | Full workflows, empty/error states, responsive/device verification |
-| Finance | Transactions, budgets, savings goals and reports | Existing but incomplete | Accounts, imported/manual provenance, complete exports and end-to-end checks |
+| Finance | Transactions, budgets, savings goals and reports; empty new-account defaults and preserved saved records | Existing but incomplete | Accounts, imported/manual provenance, complete exports and end-to-end checks |
 | Booklynn | Integration functions, local processor/UI, contracts | Existing but incomplete / externally blocked | Companion backend/app deployment and authenticated cross-app sync |
 | PWA | Vite PWA manifest/service worker and update prompt | Existing but incomplete | Installed browser matrix, lifecycle, cache/offline verification |
 | iPhone application | Capacitor source/project and manual unsigned IPA workflow | Existing but incomplete / externally blocked | macOS build, signing where needed, physical iPhone test |
@@ -36,7 +36,7 @@ reference-app inventory was collected during this repository-first audit.
 | AI-generated plans/adaptive coach | Gated Gemini Fitness function and validation utilities are documented in the historical fitness audit | Existing but incomplete; live authenticated calls not verified |
 | Fitness calendar, cycle integration, private progress photos, device health data | No complete implementation verified in this audit | Missing or blocked by authorized native integrations |
 | Native reminders and closed-app recovery | Foreground web reminder logic exists; no verified native scheduler | Existing but incomplete |
-| Workout-related unit tests | Plan, timer, guidance, and helper suites | Existing and verified: included in 82 passing local tests |
+| Workout-related unit tests | Plan, timer, guidance, and helper suites | Existing and verified: included in 84 passing local tests |
 
 **Reference audit status:** Awaiting a current authoritative feature inventory.
 No premium feature is represented as equivalent solely from its name.
