@@ -75,9 +75,9 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMode = 'signin' }) =>
         {/* Original Dear, Life diary mark */}
         <div className="flex flex-col items-center text-center">
           <svg viewBox="0 0 48 48" className="h-12 w-12" aria-hidden="true">
-            <rect width="48" height="48" rx="12" fill="#9E1B24" />
-            <path d="M12.5 16c0-1.8 1.5-3.2 3.3-3.2h6c1.2 0 2 .8 2 1.8v19.2c-1.6-1.2-3.7-1.7-6-1.7h-2c-1.8 0-3.3-1.5-3.3-3.3V16z" fill="#FDFBF9" />
-            <path d="M35.5 16c0-1.8-1.5-3.2-3.3-3.2h-6c-1.2 0-2 .8-2 1.8v19.2c1.6-1.2 3.7-1.7 6-1.7h2c1.8 0 3.3-1.5 3.3-3.3V16z" fill="#F3D8D6" />
+            <rect width="48" height="48" rx="12" fill="#493951" />
+            <path d="M12.5 16c0-1.8 1.5-3.2 3.3-3.2h6c1.2 0 2 .8 2 1.8v19.2c-1.6-1.2-3.7-1.7-6-1.7h-2c-1.8 0-3.3-1.5-3.3-3.3V16z" fill="#FFF8EF" />
+            <path d="M35.5 16c0-1.8-1.5-3.2-3.3-3.2h-6c-1.2 0-2 .8-2 1.8v19.2c1.6-1.2 3.7-1.7 6-1.7h2c1.8 0 3.3-1.5 3.3-3.3V16z" fill="#E7DCF6" />
             <path d="M24 14.8c0-2.6 2.2-4.8 4.8-4.8-.2 2.8-2.2 5-4.8 4.8z" fill="#FDFBF9" />
             <path d="M24 14.8c0-2.6-2.2-4.8-4.8-4.8.2 2.8 2.2 5 4.8 4.8z" fill="#E8B3BB" />
             <path d="M24 14.6v19.4" stroke="#9E1B24" strokeWidth="1.6" strokeLinecap="round" />

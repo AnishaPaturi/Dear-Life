@@ -110,7 +110,11 @@ const ViewSkeleton: React.FC = () => (
   </div>
 );
 
-const BrandMark: React.FC = () => (<img src="/logo.png" className="h-8 w-8 shrink-0 object-contain" alt="" aria-hidden="true" />);
+const BrandMark: React.FC = () => (
+  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#493951] text-[#FFF8EF] shadow-sm" aria-hidden="true">
+    <span className="font-display text-base font-semibold leading-none">D</span>
+  </span>
+);
 
 const AppShell: React.FC = () => {
   const { user, configured, signOut } = useAuth();
@@ -239,8 +243,8 @@ const AppShell: React.FC = () => {
   return (
     <div className="dl-shell flex min-h-[100dvh] bg-[#FFF8EF] text-[#493951]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#EED8D9] lg:bg-white">
-        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-[#F3E4E5]">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#E8DFF1] lg:bg-[#FFFCF8]/95">
+        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-[#E8DFF1]">
           <BrandMark />
           <span className="font-display text-xl font-semibold tracking-tight whitespace-nowrap">
             Dear, Life
@@ -258,11 +262,11 @@ const AppShell: React.FC = () => {
                 className={`flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap ${
                   active
                     ? isNight
-                      ? 'bg-[#48212A] text-[#E6C47F]'
-                      : 'bg-[#F9ECEB] text-[#9E1B24]'
+                      ? 'bg-[#30263F] text-[#D8C8EF]'
+                      : 'bg-[#E7DCF6] text-[#493951]'
                     : isNight
-                      ? 'text-[#CDB59A] hover:bg-[#3A191D] hover:text-[#F6E9D8]'
-                      : 'text-[#6C4B4F] hover:bg-[#FDF4F5] hover:text-[#3A1518]'
+                      ? 'text-[#D8C8EF] hover:bg-[#30263F] hover:text-[#F5EEF9]'
+                      : 'text-[#806F91] hover:bg-[#F7F1FF] hover:text-[#493951]'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
@@ -331,7 +335,7 @@ const AppShell: React.FC = () => {
         </header>
 
         {/* Desktop Subtle Top Bar */}
-        <header className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#EED8D9] lg:bg-[#FDFBF9]/92 lg:px-8 lg:backdrop-blur-md">
+        <header className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#E8DFF1] lg:bg-[#FFF8EF]/92 lg:px-8 lg:backdrop-blur-md">
           <h2 className="font-display text-lg font-semibold whitespace-nowrap">
             {currentNav.label}
           </h2>
