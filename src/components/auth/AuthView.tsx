@@ -70,8 +70,8 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMode = 'signin' }) =>
           : 'Your little world awaits.';
 
   return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-[#FDFBF9] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[#DFB8BA] bg-white p-7 sm:p-9 shadow-[0_4px_0_#F4E2E3]">
+    <main className="auth-sanctuary flex min-h-[100dvh] items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-3xl border border-[#D8CBEA] bg-white/95 p-7 sm:p-9 shadow-[0_20px_60px_rgba(73,57,81,0.12)]">
         {/* Original Dear, Life diary mark */}
         <div className="flex flex-col items-center text-center">
           <svg viewBox="0 0 48 48" className="h-12 w-12" aria-hidden="true">

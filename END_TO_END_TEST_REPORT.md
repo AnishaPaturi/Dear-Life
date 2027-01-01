@@ -11,7 +11,7 @@
 | TypeScript | Passed | `npm run typecheck` / `tsc --noEmit` |
 | Unit tests | Passed | `npm test`; 84 tests passed, 0 failed, including empty-default and legacy merge-preservation tests |
 | Integration contract/unit suite | Passed | `npx tsx --test src/lib/integrations/__tests__/integrations.test.ts`; 21 tests passed, including Nourishment ID compatibility and explicit fixture data |
-| Production web/PWA build | Passed with warnings | `npm run build`; Vite 8.4.5 built 2,004 modules and generated service worker/precache |
+| Production web/PWA build | Passed with warnings | `npm run build`; Vite 8.4.5 built 2,004 modules and generated service worker/precache, including the My Little World room stage |
 | Dependency audit | Findings; command exits nonzero for advisories | After non-forced `npm audit fix`, 5 development-dependency advisories remain (4 moderate, 1 high); `npm audit --omit=dev` reports 0 vulnerabilities. PWA fix requires an incompatible major downgrade; Capacitor CLI tar fix needs an unverified major override |
 
 Build warnings observed: Vite config uses `__dirname` under native config

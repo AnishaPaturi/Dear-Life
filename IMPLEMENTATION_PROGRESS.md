@@ -58,6 +58,21 @@ authoritative current reference-app comparison remains open.**
 - Validated: 84 unit tests, 21 integration contract tests, typecheck, and
   production web/PWA build passed. Browser/device validation remains pending.
 
+## Third increment — Lavender My Little World
+
+**Status: implemented; local verification passed.**
+
+- Replaced the old flat meadow Home hero with a layered 2.5D sanctuary room.
+- Added seven room destinations, isometric-style wall/floor planes, furniture
+  depth, interactive lamp, chair and music furniture, character outfit colors,
+  a pet companion, lighting state and room-switch controls.
+- Persisted the selected room and character locally; controls remain responsive
+  and reduce motion for users who request reduced motion.
+- Updated the shared day/night palette, branding typography, login surface,
+  metadata and PWA theme toward the Lavender/Midnight Sanctuary direction.
+- Validation: typecheck, 84 unit tests, and production PWA build pass. Browser
+  screenshots and physical iPhone verification remain pending.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and

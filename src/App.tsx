@@ -232,7 +232,7 @@ const AppShell: React.FC = () => {
             : 'Synced';
 
   return (
-    <div className="dl-shell flex min-h-[100dvh] bg-[#FDFBF9] text-[#3A1518]">
+    <div className="dl-shell flex min-h-[100dvh] bg-[#FFF8EF] text-[#493951]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#EED8D9] lg:bg-white">
         <div className="flex h-16 items-center gap-2.5 px-5 border-b border-[#F3E4E5]">

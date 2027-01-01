@@ -45,7 +45,7 @@ import {
   toLocalDateKey,
 } from '../../utils/dates';
 import { FocusTree } from '../illustrations/FocusTree';
-import { LivingLandscape } from '../illustrations/LivingLandscape';
+import { MyLittleWorld } from '../world/MyLittleWorld';
 import { MovementRing } from '../illustrations/MovementRing';
 import { SleepDial } from '../illustrations/SleepDial';
 import { WaterGlass } from '../illustrations/WaterGlass';
@@ -285,19 +285,12 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
 
   return (
     <div className="space-y-5 anim-fade-up">
-      {/* Scenic Hero Meadow Banner (Frames 00:01–00:03) */}
-      <LivingLandscape
-        period={period}
+      <MyLittleWorld
         userName={resolvedUserName}
-        habits={activeHabits}
-        todayLogs={dayHabitLogs}
-        habitsDone={habitsDone}
-        habitsTotal={dueHabits.length}
-        waterPct={waterPct}
-        focusMinutesToday={focusTodayMins}
         dateLabel={formatReadableDate(today)}
-        onNavigate={(v) => onNavigate(v)}
-        onToggleHabit={(hid) => toggleHabit(hid, today)}
+        onNavigate={onNavigate}
+        todayProgress={habitsDone + (waterPct >= 100 ? 1 : 0)}
+        todayGoal={Math.max(1, dueHabits.length + 1)}
       />
 
       {/* Row 1: Habits (5-col pastel bento grid) + Drink water + Sleep circular dial (Frames 00:04–00:05) */}

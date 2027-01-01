@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Fraunces", Georgia, Cambria, serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Lora", Georgia, Cambria, serif;
+  --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Inter", ui-monospace, SFMono-Regular, monospace;
 
   /* Dear, Life authoritative crimson brand palette */
   --color-crimson-50: #FDF4F5;
@@ -38,34 +38,34 @@
 }
 
 :root {
-  --bg-canvas: #FDFBF9;
-  --bg-card: #FFFFFF;
-  --bg-tint: #F9ECEB;
-  --brand-primary: #9E1B24;
-  --brand-deep: #7A1219;
-  --brand-accent: #C8323B;
-  --accent-leaf: #5B7334;
-  --text-primary: #3A1518;
-  --text-muted: #8C6A6D;
-  --border-subtle: #DFB8BA;
-  --border-ruled: #EED8D9;
-  --gold: #C9A24B;
+  --bg-canvas: #FFF8EF;
+  --bg-card: #FFFCF8;
+  --bg-tint: #E7DCF6;
+  --brand-primary: #B9A3E3;
+  --brand-deep: #493951;
+  --brand-accent: #D8A2B5;
+  --accent-leaf: #A8B9A0;
+  --text-primary: #493951;
+  --text-muted: #806F91;
+  --border-subtle: #D8CBEA;
+  --border-ruled: #E8DFF1;
+  --gold: #D6B36A;
 }
 
 /* Candlelit burgundy / espresso / antique gold Night theme from original Dear, Life */
 [data-theme="night"] {
-  --bg-canvas: #2A1013;
-  --bg-card: #3A191D;
-  --bg-tint: #48212A;
-  --brand-primary: #D9B26A;
-  --brand-deep: #B88F45;
-  --brand-accent: #E6C47F;
-  --accent-leaf: #8FA85E;
-  --text-primary: #F6E9D8;
-  --text-muted: #CDB59A;
-  --border-subtle: #7A4A3A;
-  --border-ruled: #573235;
-  --gold: #E6C47F;
+  --bg-canvas: #191725;
+  --bg-card: #30263F;
+  --bg-tint: #493951;
+  --brand-primary: #D8C8EF;
+  --brand-deep: #8E78B5;
+  --brand-accent: #EBC397;
+  --accent-leaf: #A8B9A0;
+  --text-primary: #F5EEF9;
+  --text-muted: #D8C8EF;
+  --border-subtle: #493951;
+  --border-ruled: #30263F;
+  --gold: #EBC397;
 }
 
 [data-theme="night"] body,
@@ -109,7 +109,7 @@
   html {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
@@ -139,7 +139,7 @@
 
 /* Display typography utility */
 .font-display {
-  font-family: "Fraunces", Georgia, Cambria, serif;
+  font-family: "Lora", Georgia, Cambria, serif;
 }
 
 .tabular-nums {
@@ -502,4 +502,335 @@ input[type="range"].dl-slider::-moz-range-thumb {
   .dl-shell [role="dialog"] .pb-safe {
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* My Little World — shared lavender sanctuary surface */
+.auth-sanctuary {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(231, 220, 246, 0.95), transparent 28rem),
+    radial-gradient(circle at 82% 78%, rgba(216, 162, 181, 0.32), transparent 24rem),
+    linear-gradient(145deg, #fff8ef 0%, #f7f1ff 55%, #fffaf4 100%);
+}
+
+.world-card {
+  background: linear-gradient(135deg, #f3eef9 0%, #fffaf3 100%);
+  box-shadow: 0 18px 45px rgba(73, 57, 81, 0.12);
+}
+
+.world-toolbar {
+  background: rgba(255, 252, 248, 0.82);
+  backdrop-filter: blur(14px);
+}
+
+.world-icon-button {
+  display: inline-flex;
+  height: 34px;
+  width: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid #d8cbea;
+  background: rgba(255, 255, 255, 0.75);
+  color: #493951;
+}
+
+.world-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  min-height: 330px;
+}
+
+.world-stage {
+  position: relative;
+  min-height: 330px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--world-wall) 72%, white), var(--world-wall));
+  perspective: 900px;
+}
+
+.world-floor-plane {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -18%;
+  height: 62%;
+  background:
+    linear-gradient(33deg, transparent 49.5%, rgba(73,57,81,.08) 50%, transparent 50.5%) 0 0 / 44px 44px,
+    linear-gradient(-33deg, transparent 49.5%, rgba(73,57,81,.08) 50%, transparent 50.5%) 0 0 / 44px 44px,
+    var(--world-floor);
+  clip-path: polygon(50% 0, 100% 36%, 78% 100%, 22% 100%, 0 36%);
+  border: 1px solid rgba(73,57,81,.12);
+  box-shadow: inset 0 28px 38px rgba(255,255,255,.18);
+  z-index: 1;
+}
+
+.world-wall-plane {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 9%;
+  height: 58%;
+  clip-path: polygon(0 26%, 50% 0, 100% 26%, 100% 100%, 50% 74%, 0 100%);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.2), transparent 30%, rgba(73,57,81,.05)),
+    var(--world-wall);
+  z-index: 0;
+}
+
+.world-window {
+  position: absolute;
+  left: 16%;
+  top: 22%;
+  width: 17%;
+  height: 31%;
+  z-index: 2;
+  border: 8px solid rgba(255,248,239,.88);
+  border-radius: 50% 50% 8px 8px;
+  background: linear-gradient(155deg, #9eb8d3 0%, #e6edf4 62%, #b9d0bd 63%);
+  box-shadow: 0 8px 18px rgba(73,57,81,.12);
+}
+.world-window span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  border-left: 3px solid rgba(255,255,255,.75);
+}
+
+.world-shelf {
+  position: absolute;
+  right: 17%;
+  top: 23%;
+  width: 20%;
+  height: 7%;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 5%;
+  padding: 0 8%;
+  border-bottom: 7px solid var(--world-accent);
+}
+.world-shelf i {
+  width: 12%;
+  height: 65%;
+  border-radius: 3px 3px 0 0;
+  background: #fff8ef;
+}
+.world-shelf i:nth-child(2) { height: 82%; background: #d8a2b5; }
+.world-shelf i:nth-child(3) { height: 55%; background: #b9a3e3; }
+.world-shelf i:nth-child(4) { height: 72%; background: #a8b9a0; }
+
+.world-ceiling-light {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  width: 2px;
+  height: 16%;
+  background: rgba(73,57,81,.5);
+  z-index: 2;
+}
+.world-ceiling-light::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 22px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 12px 12px 5px 5px;
+  background: #d6b36a;
+  box-shadow: 0 12px 24px rgba(214,179,106,.42);
+}
+
+.world-furniture {
+  position: absolute;
+  z-index: 5;
+  width: 58px;
+  height: 58px;
+  padding: 8px;
+  border-radius: 18px 18px 12px 12px;
+  color: var(--world-accent);
+  background: rgba(255,248,239,.86);
+  border: 1px solid rgba(73,57,81,.12);
+  box-shadow: 0 10px 18px rgba(73,57,81,.16);
+  transform: translate(-50%, -50%) rotate(-2deg);
+  transition: transform .2s ease, background .2s ease;
+}
+.world-furniture:hover { transform: translate(-50%, -58%) rotate(0deg); background: #fffdf8; }
+.world-furniture-chair { border-radius: 50% 50% 12px 12px; }
+.world-furniture-music { border-radius: 12px; }
+
+.world-lamp-glow {
+  position: absolute;
+  left: 64%;
+  top: 55%;
+  width: 130px;
+  height: 130px;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235,195,151,.42), transparent 68%);
+  pointer-events: none;
+}
+
+.world-character {
+  --character-clothes: #b9a3e3;
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  z-index: 8;
+  width: 54px;
+  height: 92px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 8px rgba(73,57,81,.20));
+  animation: world-breathe 3.8s ease-in-out infinite;
+}
+.world-character-head {
+  position: absolute;
+  left: 12px;
+  top: 0;
+  width: 30px;
+  height: 34px;
+  border-radius: 48% 48% 44% 44%;
+  background: #b47b62;
+  border: 3px solid #493951;
+}
+.world-character-head::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -7px;
+  width: 34px;
+  height: 18px;
+  border-radius: 18px 18px 6px 6px;
+  background: #493951;
+}
+.world-character-head span {
+  position: absolute;
+  left: 8px;
+  top: 17px;
+  width: 10px;
+  height: 3px;
+  border-radius: 50%;
+  border-bottom: 2px solid #493951;
+}
+.world-character-body {
+  position: absolute;
+  left: 8px;
+  top: 31px;
+  width: 38px;
+  height: 48px;
+  border-radius: 15px 15px 8px 8px;
+  background: var(--character-clothes);
+  border: 3px solid rgba(73,57,81,.32);
+}
+.world-character-arm {
+  position: absolute;
+  top: 38px;
+  width: 10px;
+  height: 38px;
+  border-radius: 8px;
+  background: #b47b62;
+  transform-origin: top center;
+}
+.world-character-arm.left { left: 2px; transform: rotate(12deg); }
+.world-character-arm.right { right: 2px; transform: rotate(-12deg); }
+
+.world-pet {
+  position: absolute;
+  left: 64%;
+  bottom: 14%;
+  z-index: 9;
+  display: grid;
+  height: 38px;
+  width: 38px;
+  place-items: center;
+  border-radius: 50%;
+  color: #493951;
+  background: #fff8ef;
+  border: 2px solid #d8a2b5;
+  box-shadow: 0 8px 14px rgba(73,57,81,.16);
+  animation: world-pet-hop 4.6s ease-in-out infinite;
+}
+
+.world-room-picker {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+  border: 1px solid rgba(73,57,81,.12);
+  border-radius: 999px;
+  background: rgba(255,252,248,.88);
+  box-shadow: 0 8px 20px rgba(73,57,81,.12);
+  backdrop-filter: blur(10px);
+}
+.world-room-picker button {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  color: #493951;
+}
+.world-room-picker > button:first-child,
+.world-room-picker > button:last-child { width: 38px; }
+.world-room-name { gap: 7px; border-inline: 1px solid rgba(73,57,81,.10); padding: 0 12px; }
+
+.world-controls {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  border-left: 1px solid rgba(73,57,81,.08);
+  background: rgba(255,252,248,.82);
+  padding: 16px;
+  color: #493951;
+}
+.world-control-label { margin-bottom: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #806f91; }
+.world-control-row {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid #e2d7ed;
+  background: #fff;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+}
+.world-message { border-radius: 12px; background: #e7dcf6; padding: 8px 10px; font-size: 12px; line-height: 1.35; }
+
+@keyframes world-breathe {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+  50% { transform: translateX(-50%) translateY(-3px) scale(1.015); }
+}
+@keyframes world-pet-hop {
+  0%, 78%, 100% { transform: translateY(0) rotate(0); }
+  84% { transform: translateY(-10px) rotate(-8deg); }
+  91% { transform: translateY(-3px) rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-character, .world-pet { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .world-layout { grid-template-columns: 1fr; }
+  .world-stage { min-height: 300px; }
+  .world-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-left: 0;
+    border-top: 1px solid rgba(73,57,81,.08);
+  }
+  .world-controls > div:first-child { grid-column: 1 / -1; }
+  .world-controls .world-message { grid-column: 1 / -1; }
+  .world-furniture { width: 48px; height: 48px; }
+  .world-room-name span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

@@ -16,7 +16,7 @@ logic, not every UI, device, service, or third-party reference-app feature.
 | Booklynn | Integration functions, local processor/UI, contracts | Existing but incomplete / externally blocked | Companion backend/app deployment and authenticated cross-app sync |
 | PWA | Vite PWA manifest/service worker and update prompt | Existing but incomplete | Installed browser matrix, lifecycle, cache/offline verification |
 | iPhone application | Capacitor source/project and manual unsigned IPA workflow | Existing but incomplete / externally blocked | macOS build, signing where needed, physical iPhone test |
-| 2.5D rooms/character/pet | No world/scene implementation found | Missing | Renderer, licensed/original art, interaction and device performance |
+| 2.5D rooms/character/pet | Seven responsive room scenes, layered CSS/SVG planes, character outfit, pet and furniture interactions | Implemented but incomplete | Full scene graph, furniture inventory/editor, occlusion, pathfinding and device performance |
 | Devotional Sanctuary | No module or verified content registry found | Missing / externally blocked | Source and rights review, content implementation, audio rights |
 | Mythology Library | No content engine or daily assignment found | Missing / externally blocked | Curated reliable sources, rights review, localization |
 | Medication tracker | No medication domain or durable reminder scheduler found | Missing / externally blocked | Schema/RLS, native scheduler, privacy, time-zone and device validation |
