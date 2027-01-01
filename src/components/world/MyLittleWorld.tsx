@@ -46,9 +46,15 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
   const [character, setCharacter] = useState(() => {
     try { return localStorage.getItem('dear-life-world-character') || 'lavender'; } catch { return 'lavender'; }
   });
-  const [petVisible, setPetVisible] = useState(true);
-  const [lampOn, setLampOn] = useState(true);
-  const [furnitureHidden, setFurnitureHidden] = useState(false);
+  const [petVisible, setPetVisible] = useState(() => {
+    try { return localStorage.getItem('dear-life-world-pet') !== 'hidden'; } catch { return true; }
+  });
+  const [lampOn, setLampOn] = useState(() => {
+    try { return localStorage.getItem('dear-life-world-lamp') !== 'off'; } catch { return true; }
+  });
+  const [furnitureHidden, setFurnitureHidden] = useState(() => {
+    try { return localStorage.getItem('dear-life-world-furniture') === 'hidden'; } catch { return false; }
+  });
   const [message, setMessage] = useState('');
   const room = ROOMS[Math.max(0, roomIndex)];
   const RoomIcon = room.icon;
@@ -74,6 +80,30 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
     try { localStorage.setItem('dear-life-world-character', color); } catch { /* local only */ }
   };
 
+  const togglePet = () => {
+    setPetVisible((value) => {
+      const next = !value;
+      try { localStorage.setItem('dear-life-world-pet', next ? 'visible' : 'hidden'); } catch { /* local only */ }
+      return next;
+    });
+  };
+
+  const toggleLamp = () => {
+    setLampOn((value) => {
+      const next = !value;
+      try { localStorage.setItem('dear-life-world-lamp', next ? 'on' : 'off'); } catch { /* local only */ }
+      return next;
+    });
+  };
+
+  const toggleFurniture = () => {
+    setFurnitureHidden((value) => {
+      const next = !value;
+      try { localStorage.setItem('dear-life-world-furniture', next ? 'hidden' : 'visible'); } catch { /* local only */ }
+      return next;
+    });
+  };
+
   const furniture = useMemo(() => [
     { id: 'desk', icon: LampDesk, x: 64, y: 68, label: 'Turn the reading lamp' },
     { id: 'chair', icon: Armchair, x: 38, y: 58, label: 'Sit in the cozy chair' },
@@ -93,7 +123,7 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
           <span className="rounded-full border border-[#D8CBEA] bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#493951]">
             {progress}% today
           </span>
-          <button type="button" onClick={() => setFurnitureHidden((value) => !value)} className="world-icon-button" aria-label={furnitureHidden ? 'Show furniture' : 'Hide furniture'}>
+          <button type="button" onClick={toggleFurniture} className="world-icon-button" aria-label={furnitureHidden ? 'Show furniture' : 'Hide furniture'}>
             {furnitureHidden ? <Plus className="h-4 w-4" /> : <Armchair className="h-4 w-4" />}
           </button>
         </div>
@@ -118,7 +148,7 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
                     className={`world-furniture world-furniture-${item.id}`}
                     style={{ left: `${item.x}%`, top: `${item.y}%` }}
                     onClick={() => {
-                      if (item.id === 'desk') setLampOn((value) => !value);
+                      if (item.id === 'desk') toggleLamp();
                       setMessage(item.id === 'desk' ? (lampOn ? 'The lamp is dimming.' : 'Warm light fills the room.') : item.id === 'chair' ? 'A cozy place to pause.' : 'A soft melody is playing.');
                     }}
                     aria-label={item.label}
@@ -163,11 +193,11 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
               ))}
             </div>
           </div>
-          <button type="button" onClick={() => setPetVisible((value) => !value)} className="world-control-row">
+          <button type="button" onClick={togglePet} className="world-control-row">
             <PawPrint className="h-4 w-4" />
             <span>{petVisible ? 'Hide companion' : 'Invite companion'}</span>
           </button>
-          <button type="button" onClick={() => setLampOn((value) => !value)} className="world-control-row">
+          <button type="button" onClick={toggleLamp} className="world-control-row">
             <LampDesk className="h-4 w-4" />
             <span>{lampOn ? 'Dim warm light' : 'Light the room'}</span>
           </button>

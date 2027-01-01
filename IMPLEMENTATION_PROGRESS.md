@@ -68,6 +68,8 @@ authoritative current reference-app comparison remains open.**
   a pet companion, lighting state and room-switch controls.
 - Persisted the selected room and character locally; controls remain responsive
   and reduce motion for users who request reduced motion.
+- Added persistent local choices for pet visibility, warm lighting and furniture
+  visibility.
 - Updated the shared day/night palette, branding typography, login surface,
   metadata and PWA theme toward the Lavender/Midnight Sanctuary direction.
 - Validation: typecheck, 84 unit tests, and production PWA build pass. Browser
