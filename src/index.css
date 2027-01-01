@@ -836,6 +836,20 @@ input[type="range"].dl-slider::-moz-range-thumb {
     linear-gradient(145deg, #fffaf3, #f8f3ff);
 }
 
+.dl-shell main .sheet-card {
+  background: rgba(255, 252, 248, 0.94);
+  border-color: #e8dff1;
+  box-shadow: 0 10px 30px rgba(73,57,81,.055);
+}
+.dl-shell main .font-display {
+  color: #493951;
+}
+.dl-shell main button:focus-visible,
+.dl-shell aside button:focus-visible,
+.dl-shell header button:focus-visible {
+  outline-color: #b9a3e3;
+}
+
 @media (max-width: 640px) {
   .world-layout { grid-template-columns: 1fr; }
   .world-stage { min-height: 300px; }

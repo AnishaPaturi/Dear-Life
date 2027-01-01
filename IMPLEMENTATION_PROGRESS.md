@@ -72,6 +72,8 @@ authoritative current reference-app comparison remains open.**
   visibility.
 - Updated the shared day/night palette, branding typography, login surface,
   metadata and PWA theme toward the Lavender/Midnight Sanctuary direction.
+- Applied lavender sheet/card and navigation-shell overrides across the existing
+  module surfaces to remove the old crimson identity as the primary shell.
 - Validation: typecheck, 84 unit tests, and production PWA build pass. Browser
   screenshots and physical iPhone verification remain pending.
 
