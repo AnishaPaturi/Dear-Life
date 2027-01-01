@@ -20,7 +20,7 @@ const ROOMS: Room[] = [
   { id: 'bedroom', name: 'Dreaming Room', subtitle: 'Sleep & quiet', icon: BedDouble, wall: '#CDC3EB', floor: '#ADA3C9', accent: '#665A8F', destination: 'wellness' },
   { id: 'kitchen', name: 'Nourishment', subtitle: 'Eat with care', icon: Utensils, wall: '#E5D6BF', floor: '#CDB99B', accent: '#987F63', destination: 'nutrition' },
   { id: 'studio', name: 'Creative Studio', subtitle: 'Make & become', icon: Palette, wall: '#E2C7DA', floor: '#C7AABD', accent: '#9A6D86', destination: 'growth' },
-  { id: 'sanctuary', name: 'Sacred Corner', subtitle: 'Prayer & devotion', icon: Sparkles, wall: '#E7D7B8', floor: '#CBB58F', accent: '#9A7A48', destination: 'chapters' },
+  { id: 'sanctuary', name: 'Sacred Corner', subtitle: 'Prayer & devotion', icon: Sparkles, wall: '#E7D7B8', floor: '#CBB58F', accent: '#9A7A48', destination: 'sanctuary' },
   { id: 'garden', name: 'Indoor Garden', subtitle: 'Grow gently', icon: Sparkles, wall: '#CAD8C4', floor: '#AEBCA5', accent: '#66805F', destination: 'habits' },
   { id: 'library', name: 'Reading Room', subtitle: 'One more chapter', icon: BookOpen, wall: '#DAC5BB', floor: '#BCA89D', accent: '#80685F', destination: 'chapters' },
 ];

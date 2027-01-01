@@ -820,6 +820,22 @@ input[type="range"].dl-slider::-moz-range-thumb {
   .world-character, .world-pet { animation: none; }
 }
 
+.sanctuary-header {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(214,179,106,.24), transparent 10rem),
+    linear-gradient(135deg, rgba(231,220,246,.92), rgba(255,248,239,.96));
+}
+.devotional-card {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(214,179,106,.18), transparent 9rem),
+    linear-gradient(145deg, #fffaf3, #f8f3ff);
+}
+.mythology-card {
+  background:
+    radial-gradient(circle at 18% 10%, rgba(216,162,181,.18), transparent 12rem),
+    linear-gradient(145deg, #fffaf3, #f8f3ff);
+}
+
 @media (max-width: 640px) {
   .world-layout { grid-template-columns: 1fr; }
   .world-stage { min-height: 300px; }

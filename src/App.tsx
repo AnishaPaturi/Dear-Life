@@ -21,6 +21,7 @@ import {
   Menu,
   Moon,
   Plus,
+  Sparkles,
   Settings,
   Sun,
   Timer,
@@ -78,6 +79,9 @@ const OriginalChaptersView = lazy(() =>
 const SettingsView = lazy(() =>
   import('./components/views/SettingsView').then((m) => ({ default: m.SettingsView })),
 );
+const SanctuaryView = lazy(() =>
+  import('./components/views/SanctuaryView').then((m) => ({ default: m.SanctuaryView })),
+);
 
 const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'Today', icon: Home },
@@ -91,6 +95,7 @@ const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ class
   { id: 'growth', label: 'Growth', icon: Compass },
   { id: 'finance', label: 'Finance', icon: Wallet },
   { id: 'chapters', label: 'Chapters', icon: BookOpen },
+  { id: 'sanctuary', label: 'Sanctuary', icon: Sparkles },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -405,6 +410,7 @@ const AppShell: React.FC = () => {
                 )}
                 {view === 'finance' && <FinanceView />}
                 {view === 'chapters' && <OriginalChaptersView />}
+                {view === 'sanctuary' && <SanctuaryView />}
                 {view === 'settings' && (
                   <SettingsView
                     initialTab={settingsTab}
