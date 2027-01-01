@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Armchair, BedDouble, BookOpen, ChevronLeft, ChevronRight, LampDesk, Music2, Palette, PawPrint, Plus, Sofa, Sparkles, Utensils } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Armchair, BedDouble, BookOpen, ChevronLeft, ChevronRight, LampDesk, Move, Music2, Palette, PawPrint, Plus, Sofa, Sparkles, Utensils } from 'lucide-react';
 import type { NavView } from '../../types/planner';
+import { clampWorldCharacterPosition, clampFurniturePosition, getPetPosition, moveWorldCharacter } from '../../lib/world';
 
 type RoomId = 'living' | 'bedroom' | 'kitchen' | 'studio' | 'sanctuary' | 'garden' | 'library';
 
@@ -55,11 +56,20 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
   const [furnitureHidden, setFurnitureHidden] = useState(() => {
     try { return localStorage.getItem('dear-life-world-furniture') === 'hidden'; } catch { return false; }
   });
+  const [editMode, setEditMode] = useState(false);
+  const [selectedFurniture, setSelectedFurniture] = useState('chair');
+  const [characterPosition, setCharacterPosition] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('dear-life-world-position') || '{}');
+      return { x: typeof saved.x === 'number' ? saved.x : 50, y: typeof saved.y === 'number' ? saved.y : 18 };
+    } catch { return { x: 50, y: 18 }; }
+  });
   const [message, setMessage] = useState('');
   const room = ROOMS[Math.max(0, roomIndex)];
   const RoomIcon = room.icon;
 
   const progress = Math.round((todayProgress / Math.max(1, todayGoal)) * 100);
+  const petPosition = getPetPosition(characterPosition);
   const characterColors: Record<string, string> = {
     lavender: '#B9A3E3',
     plum: '#493951',
@@ -110,6 +120,47 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
     { id: 'music', icon: Music2, x: 76, y: 51, label: 'Play a quiet melody' },
   ], []);
 
+  const [furniturePositions, setFurniturePositions] = useState<Record<string, { x: number; y: number }>>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('dear-life-world-furniture-positions') || '{}');
+      return typeof saved === 'object' && saved ? saved : {};
+    } catch { return {}; }
+  });
+
+  const persistPosition = (x: number, y: number) => {
+    const next = clampWorldCharacterPosition({ x, y });
+    setCharacterPosition(next);
+    try { localStorage.setItem('dear-life-world-position', JSON.stringify(next)); } catch { /* local only */ }
+  };
+
+  const moveCharacter = (dx: number, dy: number) => {
+    const next = moveWorldCharacter(characterPosition, dx, dy);
+    persistPosition(next.x, next.y);
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      if (event.key === 'ArrowLeft') { event.preventDefault(); moveCharacter(-4, 0); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); moveCharacter(4, 0); }
+      if (event.key === 'ArrowUp') { event.preventDefault(); moveCharacter(0, 3); }
+      if (event.key === 'ArrowDown') { event.preventDefault(); moveCharacter(0, -3); }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [characterPosition]);
+
+  const placeFurniture = (x: number, y: number) => {
+    if (!editMode) return;
+    const next = {
+      ...furniturePositions,
+      [selectedFurniture]: clampFurniturePosition({ x, y }),
+    };
+    setFurniturePositions(next);
+    try { localStorage.setItem('dear-life-world-furniture-positions', JSON.stringify(next)); } catch { /* local only */ }
+    setMessage('Furniture placement saved.');
+  };
+
   return (
     <section className="world-card overflow-hidden rounded-[28px] border border-[#D8CBEA]">
       <div className="world-toolbar flex items-center justify-between border-b border-white/50 px-4 py-3 sm:px-5">
@@ -130,7 +181,22 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
       </div>
 
       <div className="world-layout">
-        <div className="world-stage" style={{ '--world-wall': room.wall, '--world-floor': room.floor, '--world-accent': room.accent } as React.CSSProperties}>
+        <div
+          className="world-stage"
+          style={{ '--world-wall': room.wall, '--world-floor': room.floor, '--world-accent': room.accent } as React.CSSProperties}
+          onPointerDown={(event) => {
+            if (event.target !== event.currentTarget && (event.target as HTMLElement).closest('button')) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+            if (editMode) {
+              placeFurniture(x, y);
+            } else {
+              persistPosition(x, 36 - y * 0.24);
+              setMessage('You moved to a quiet spot.');
+            }
+          }}
+        >
           <div className="world-window" aria-hidden="true"><span /></div>
           <div className="world-shelf" aria-hidden="true"><i /><i /><i /><i /></div>
           <div className="world-ceiling-light" aria-hidden="true" />
@@ -141,13 +207,19 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
             <>
               {furniture.map((item) => {
                 const Icon = item.icon;
+                const position = furniturePositions[item.id] ?? { x: item.x, y: item.y };
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    className={`world-furniture world-furniture-${item.id}`}
-                    style={{ left: `${item.x}%`, top: `${item.y}%` }}
+                    className={`world-furniture world-furniture-${item.id} ${editMode && selectedFurniture === item.id ? 'world-furniture-selected' : ''}`}
+                    style={{ left: `${position.x}%`, top: `${position.y}%` }}
                     onClick={() => {
+                      if (editMode) {
+                        setSelectedFurniture(item.id);
+                        setMessage(`Move ${item.label.toLowerCase()} by tapping the floor.`);
+                        return;
+                      }
                       if (item.id === 'desk') toggleLamp();
                       setMessage(item.id === 'desk' ? (lampOn ? 'The lamp is dimming.' : 'Warm light fills the room.') : item.id === 'chair' ? 'A cozy place to pause.' : 'A soft melody is playing.');
                     }}
@@ -161,7 +233,15 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
             </>
           )}
 
-          <div className="world-character" style={{ '--character-clothes': characterColors[character] } as React.CSSProperties} aria-label="Your customizable character">
+          <div
+            className="world-character"
+            style={{
+              '--character-clothes': characterColors[character],
+              left: `${characterPosition.x}%`,
+              bottom: `${characterPosition.y}%`,
+            } as React.CSSProperties}
+            aria-label="Your customizable character"
+          >
             <div className="world-character-head"><span /></div>
             <div className="world-character-body" />
             <div className="world-character-arm left" />
@@ -169,7 +249,13 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
           </div>
 
           {petVisible && (
-            <button type="button" className="world-pet" onClick={() => setMessage('Your little companion is happy to see you.')} aria-label="Pet companion">
+            <button
+              type="button"
+              className="world-pet"
+              style={{ left: `${petPosition.x}%`, bottom: `${petPosition.y}%` }}
+              onClick={() => setMessage('Your little companion is happy to see you.')}
+              aria-label="Pet companion"
+            >
               <PawPrint className="h-5 w-5" />
             </button>
           )}
@@ -185,6 +271,20 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({
         </div>
 
         <aside className="world-controls" aria-label="World customization">
+          <div className="world-edit-row">
+            <button type="button" onClick={() => setEditMode((value) => !value)} className="world-control-row">
+              <Move className="h-4 w-4" />
+              <span>{editMode ? 'Finish placement' : 'Arrange room'}</span>
+            </button>
+          </div>
+          {editMode && (
+            <div className="world-dpad" aria-label="Character movement controls">
+              <button type="button" onClick={() => moveCharacter(0, 3)} aria-label="Move character up">▲</button>
+              <button type="button" onClick={() => moveCharacter(-4, 0)} aria-label="Move character left">◀</button>
+              <button type="button" onClick={() => moveCharacter(4, 0)} aria-label="Move character right">▶</button>
+              <button type="button" onClick={() => moveCharacter(0, -3)} aria-label="Move character down">▼</button>
+            </div>
+          )}
           <div>
             <p className="world-control-label">Character</p>
             <div className="flex gap-2">

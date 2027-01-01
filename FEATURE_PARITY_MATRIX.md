@@ -16,7 +16,7 @@ logic, not every UI, device, service, or third-party reference-app feature.
 | Booklynn | Integration functions, local processor/UI, contracts | Existing but incomplete / externally blocked | Companion backend/app deployment and authenticated cross-app sync |
 | PWA | Vite PWA manifest/service worker and update prompt | Existing but incomplete | Installed browser matrix, lifecycle, cache/offline verification |
 | iPhone application | Capacitor source/project and manual unsigned IPA workflow | Existing but incomplete / externally blocked | macOS build, signing where needed, physical iPhone test |
-| 2.5D rooms/character/pet | Seven responsive room scenes, layered CSS/SVG planes, character outfit, pet and furniture interactions | Implemented but incomplete | Full scene graph, furniture inventory/editor, occlusion, pathfinding and device performance |
+| 2.5D rooms/character/pet | Seven responsive scenes, layered planes, character/pet movement, furniture selection/placement and outfit controls | Implemented but incomplete | Full inventory/editor, occlusion, pathfinding and device performance |
 | Devotional Sanctuary | Added reflection tracking and a sanctuary UI | Implemented but incomplete / externally blocked | Verified Hanuman Chalisa registry, rights, audio and durable sync |
 | Mythology Library | Added an original one-story reflection UI | Implemented but incomplete / externally blocked | Curated reliable catalog, daily assignment, rights and audio |
 | Medication tracker | Added explicit medication entries, dose times and confirmed dates in local storage | Implemented but incomplete / externally blocked | Planner/cloud migration, RLS, native scheduler, time zones and device validation |

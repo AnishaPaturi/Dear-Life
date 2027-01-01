@@ -92,6 +92,20 @@ cross-device sync remain pending.**
   medication reminder registry remain source/licensing and native-scheduler
   work, not claimed as complete in this increment.
 
+## Fifth increment — Interactive 2.5D world movement
+
+**Status: implemented locally; browser/device interaction verification remains.**
+
+- Added bounded character movement by arrow keys, direction controls and floor
+  tapping/clicking.
+- Added a companion that follows the character position.
+- Added furniture arrange mode; tapping an item selects it and tapping the
+  floor saves its position.
+- Added normalized movement and furniture-position helpers with unit coverage.
+- Character, companion and furniture positions use local persistence and remain
+  bounded inside the room stage.
+- Validation: 87 unit tests, typecheck and production PWA build pass.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and
