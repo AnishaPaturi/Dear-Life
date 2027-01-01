@@ -146,8 +146,8 @@ export const INTEGRATION_PROVIDERS: IntegrationProviderDef[] = [
   },
   {
     id: 'kitty_bites',
-    name: 'Kitty Bites',
-    tagline: 'Mindful nutrition (coming soon)',
+    name: 'Nourishment',
+    tagline: 'Mindful nourishment (coming soon)',
     description:
       'Future companion integration for gentle meal logs, hydration rituals, and mindful nourishment check-ins.',
     category: 'nutrition',

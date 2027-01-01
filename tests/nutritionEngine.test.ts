@@ -6,7 +6,7 @@ import { portionEstimate, parseMealLocally, readEstimate } from '../src/modules/
 import { getFastingElapsedMs, scaleFoodItem, summarizeDailyNutrition } from '../src/modules/nutrition/nutritionEngine';
 import type { FastingSession, FoodLog } from '../src/types/nutrition';
 
-test('FOOD_CATALOGUE loads full Kitty Bites catalogue', () => {
+test('FOOD_CATALOGUE loads the Nourishment catalogue', () => {
   assert.ok(FOOD_CATALOGUE.length >= 20, `Expected >= 20 foods, got ${FOOD_CATALOGUE.length}`);
   const idli = searchFoodCatalogue('idli');
   assert.ok(idli.length > 0, 'Should find Idli in catalogue');

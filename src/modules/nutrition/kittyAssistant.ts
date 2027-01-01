@@ -117,7 +117,7 @@ export async function askKittyAssistant(
     return { text: 'Photo analysis is unavailable. Type a meal to search the local catalogue.', sourceType: 'database' };
   }
   return {
-    text: 'Kitty AI is currently in offline mode. You can still log meals using natural-language catalogue matching (e.g. "150 g brown rice and 1 bowl dal tadka").',
+    text: 'Nourishment AI Coach is currently in offline mode. You can still log meals using natural-language catalogue matching (e.g. "150 g brown rice and 1 bowl dal tadka").',
     sourceType: 'database',
   };
 }

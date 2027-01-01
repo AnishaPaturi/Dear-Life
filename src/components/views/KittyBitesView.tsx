@@ -243,7 +243,7 @@ export const KittyBitesView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E1B24]">
-              Kitty Bites • Nutrition &amp; Wellness
+              Nourishment • Food &amp; Wellness
             </p>
             <h1 className="mt-1 font-serif text-2xl font-semibold text-[#2C181A]">
               Nourish Your Day
@@ -253,7 +253,7 @@ export const KittyBitesView: React.FC = () => {
             {(
               [
                 { id: 'diary', label: 'Food Diary', icon: Utensils },
-                { id: 'kitty', label: 'Kitty AI', icon: Bot },
+                { id: 'kitty', label: 'Nourishment AI Coach', icon: Bot },
                 { id: 'kitchen', label: 'Kitchen & Grocery', icon: ChefHat },
                 { id: 'fasting', label: 'Fasting', icon: Clock },
               ] as const
@@ -439,13 +439,13 @@ export const KittyBitesView: React.FC = () => {
         </div>
       )}
 
-      {/* Tab: Kitty AI */}
+      {/* Tab: Nourishment AI Coach */}
       {tab === 'kitty' && (
         <div className="rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-6">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-[#9E1B24]" />
             <h2 className="font-serif text-lg font-semibold text-[#2C181A]">
-              Kitty AI Nutrition Assistant
+              Nourishment AI Coach
             </h2>
           </div>
           <p className="mt-1 text-sm text-[#6E5658]">

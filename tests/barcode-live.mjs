@@ -18,7 +18,7 @@ const check=async t=>{await p.getByText(t).first().waitFor();console.log('pass',
 await p.goto('http://127.0.0.1:4194')
 
 await check('Local only')
-await click('Kitty Bites')
+await click('Nourishment')
 await p.evaluate(()=>{delete window.BarcodeDetector})
 const code='3017620422003'
 const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011']
@@ -30,6 +30,6 @@ await label('Scan product barcode').setInputFiles({name:'code.png',mimeType:'ima
 await p.getByText('Open Food Facts · ODbL').waitFor({timeout:20000})
 assert.equal(await p.getByPlaceholder(/Search foods/).inputValue(),code)
 await check('Open Food Facts · ODbL')
-const kcal=Number((await body()).match(/100 g • (\d+) kcal/)[1]); await label('Servings').fill('0.25');await click('Log');await p.reload();await click('Kitty Bites');await check('0.25 × 100 g • '+ Math.round(kcal/4)+' kcal')
+const kcal=Number((await body()).match(/100 g • (\d+) kcal/)[1]); await label('Servings').fill('0.25');await click('Log');await p.reload();await click('Nourishment');await check('0.25 × 100 g • '+ Math.round(kcal/4)+' kcal')
 
 }finally{await browser.close();server.httpServer.close()}

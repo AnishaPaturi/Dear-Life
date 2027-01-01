@@ -1,0 +1,67 @@
+# Feature Parity Matrix
+
+Statuses refer to this repository's current source and the local checks recorded
+in `END_TO_END_TEST_REPORT.md`. A passing unit test verifies only the tested
+logic, not every UI, device, service, or third-party reference-app feature.
+
+## Core product and platform
+
+| Capability | Repository evidence | Classification | Remaining evidence |
+|---|---|---|---|
+| Authentication/profile | `src/store/AuthContext.tsx`, Supabase profiles migration | Existing but incomplete | Live auth, RLS, account-isolation E2E |
+| Home/dashboard | `TodayDashboard.tsx`, dashboard widgets and illustrations | Existing but incomplete | Real-user data defaults, full spec cards, responsive and accessibility checks |
+| Planner/calendar/tasks/focus | `PlannerContext.tsx`, Planner/Focus views | Existing but incomplete | Full recurrence, restart, offline, cross-device acceptance |
+| Habits/growth/journal/wellness | Existing views and planner state | Existing but incomplete | Full workflows, empty/error states, responsive/device verification |
+| Finance | Transactions, budgets, savings goals and reports | Existing but incomplete | Accounts, imported/manual provenance, complete exports and end-to-end checks |
+| Booklynn | Integration functions, local processor/UI, contracts | Existing but incomplete / externally blocked | Companion backend/app deployment and authenticated cross-app sync |
+| PWA | Vite PWA manifest/service worker and update prompt | Existing but incomplete | Installed browser matrix, lifecycle, cache/offline verification |
+| iPhone application | Capacitor source/project and manual unsigned IPA workflow | Existing but incomplete / externally blocked | macOS build, signing where needed, physical iPhone test |
+| 2.5D rooms/character/pet | No world/scene implementation found | Missing | Renderer, licensed/original art, interaction and device performance |
+| Devotional Sanctuary | No module or verified content registry found | Missing / externally blocked | Source and rights review, content implementation, audio rights |
+| Mythology Library | No content engine or daily assignment found | Missing / externally blocked | Curated reliable sources, rights review, localization |
+| Medication tracker | No medication domain or durable reminder scheduler found | Missing / externally blocked | Schema/RLS, native scheduler, privacy, time-zone and device validation |
+
+## Fitness parity
+
+The repository has a working foundation, but no current official third-party
+reference-app inventory was collected during this repository-first audit.
+
+| Target capability from the specification | Evidence in Dear, Life | Classification |
+|---|---|---|
+| Manual activity/workout logging, history, goals | `FitnessView.tsx`, Planner state and workout utilities | Existing but incomplete |
+| Plan editing, local adaptive suggestions, equipment-aware exercise selection | `fitnessPlan.ts`, `fitnessAI.ts`, Fitness UI | Existing but incomplete; local logic is not a complete AI coach |
+| Guided strength exercise/set progression | `guidedWorkout.ts`, persisted session logic, unit tests | Existing and verified for covered pure logic; device lifecycle unverified |
+| Rest timer, pause/resume and local session recovery | Fitness view and `fitnessSession.ts` | Existing but incomplete; physical iOS/restart checks pending |
+| Workout discovery, licensed instructional demos, exercise substitutions | Some types/templates and guided exercise catalog | Existing but incomplete; no complete authoritative exercise-content audit |
+| AI-generated plans/adaptive coach | Gated Gemini Fitness function and validation utilities are documented in the historical fitness audit | Existing but incomplete; live authenticated calls not verified |
+| Fitness calendar, cycle integration, private progress photos, device health data | No complete implementation verified in this audit | Missing or blocked by authorized native integrations |
+| Native reminders and closed-app recovery | Foreground web reminder logic exists; no verified native scheduler | Existing but incomplete |
+| Workout-related unit tests | Plan, timer, guidance, and helper suites | Existing and verified: included in 82 passing local tests |
+
+**Reference audit status:** Awaiting a current authoritative feature inventory.
+No premium feature is represented as equivalent solely from its name.
+
+## Nourishment parity
+
+This is a repository capability inventory, not a claim of HealthifyMe feature
+or premium parity. The checked-in `kitty_bites` provider ID, storage key,
+nutrition types, module paths, and SQL migration filename remain internal
+compatibility identifiers; the product-facing label is **Nourishment**.
+
+| Target capability from the specification | Evidence in Dear, Life | Classification |
+|---|---|---|
+| Food diary, meal slots, custom foods and catalogue | `KittyBitesView.tsx`, `foodCatalogue.ts`, `NutritionContext.tsx` | Existing but incomplete |
+| Nutrition math and missing-micronutrient handling | `nutritionEngine.ts`, its unit tests | Existing and verified for covered calculations |
+| Barcode validation, Open Food Facts lookup, manual fallback | `products.ts`, `scan.ts`, UI and barcode test scripts | Existing but incomplete; live network test not run |
+| Photograph-based AI estimate with user review | Nutrition assistant and Gemini Nutrition function | Existing but incomplete; estimate is not exact, live AI not tested |
+| Voice entry | Browser speech-recognition path with capability fallback | Existing but platform-dependent and incomplete |
+| Recipes, meal planning, grocery list, pantry | `Kitchen.tsx`, nutrition state | Existing but incomplete |
+| Fasting and hydration links | Nutrition and Planner state | Existing but incomplete; no fasting safety/parity verification here |
+| AI meal suggestions, dietitian service, adaptive premium coaching | A server-side nutrition AI proxy exists; human service not present | Existing but incomplete; external AI cost/access and expert service are not equivalent |
+| Native barcode/camera, health-device data, closed-app reminders | Capability detection exists; end-to-end native integration not verified | Existing but incomplete / external hardware-dependent |
+| Open, verified food database coverage | Local catalogue plus Open Food Facts integration | Existing but incomplete; coverage, freshness, and accuracy are not certified |
+| Renamed navigation, module title, assistant, errors, provider label | User-facing strings updated in this increment | Implemented; UI smoke check still pending |
+
+**Reference audit status:** Awaiting a current authoritative HealthifyMe free and
+premium feature inventory. No unauthorized database/API access or subscription
+bypass was used.

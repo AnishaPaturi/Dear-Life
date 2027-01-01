@@ -147,6 +147,12 @@ describe('Dear, Life — Connected Apps & Booklynn Integration Suite', () => {
     assert.equal(defaults.audiobook_listening_time, true);
   });
 
+  it('keeps the nutrition integration ID while displaying its Nourishment name', () => {
+    const nourishment = INTEGRATION_PROVIDERS.find((provider) => provider.id === 'kitty_bites');
+    assert.ok(nourishment);
+    assert.equal(nourishment.name, 'Nourishment');
+  });
+
   // 2. Expired code & invalid HMAC signature
   it('2. rejects expired timestamp / linking code window', () => {
     const secret = 'test-secret-key';

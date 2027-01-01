@@ -364,9 +364,9 @@ function ScopedNutrition({ storageKey, children }: { storageKey: string; childre
   };
 
   return <NutritionContext.Provider value={value}>
-    {syncError && <p role="alert">Kitty Bites could not refresh cloud data. Check your connection before editing.</p>}
+    {syncError && <p role="alert">Nourishment could not refresh cloud data. Check your connection before editing.</p>}
     {(initial.blocked || saveError) && <p role="alert" className="sticky top-0 z-50 bg-amber-100 p-3">
-      Kitty Bites cannot save changes on this device. Check browser storage before leaving this page.
+      Nourishment cannot save changes on this device. Check browser storage before leaving this page.
     </p>}
     {children}
   </NutritionContext.Provider>;

@@ -1,5 +1,5 @@
 // Supabase Edge Function: integration-link
-// Handles secure account linking between Dear, Life and external apps (Booklynn, future Kitty Bites).
+// Handles secure account linking between Dear, Life and external apps (Booklynn, future Nourishment).
 //
 // Routes:
 //   POST /integration-link/start    (Dear, Life user JWT required) -> issues short-lived single-use link code
