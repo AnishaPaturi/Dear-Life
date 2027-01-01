@@ -19,6 +19,7 @@ export type NavView =
   | 'finance'
   | 'chapters'
   | 'sanctuary'
+  | 'personal'
   | 'settings';
 
 export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';

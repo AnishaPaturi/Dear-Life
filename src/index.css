@@ -862,6 +862,11 @@ input[type="range"].dl-slider::-moz-range-thumb {
     radial-gradient(circle at 18% 10%, rgba(216,162,181,.18), transparent 12rem),
     linear-gradient(145deg, #fffaf3, #f8f3ff);
 }
+.personal-life-header {
+  background:
+    radial-gradient(circle at 82% 20%, rgba(216,162,181,.20), transparent 10rem),
+    linear-gradient(135deg, #f7f1ff, #fff8ef);
+}
 
 .dl-shell main .sheet-card {
   background: rgba(255, 252, 248, 0.94);

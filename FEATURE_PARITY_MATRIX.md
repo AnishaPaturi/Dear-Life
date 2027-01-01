@@ -11,7 +11,7 @@ logic, not every UI, device, service, or third-party reference-app feature.
 | Authentication/profile | `src/store/AuthContext.tsx`, Supabase profiles migration | Existing but incomplete | Live auth, RLS, account-isolation E2E |
 | Home/dashboard | `TodayDashboard.tsx`, dashboard widgets and illustrations; new account defaults contain no sample activity | Existing but incomplete | Empty-state UX, full spec cards, responsive and accessibility checks |
 | Planner/calendar/tasks/focus | `PlannerContext.tsx`, Planner/Focus views | Existing but incomplete | Full recurrence, restart, offline, cross-device acceptance |
-| Habits/growth/journal/wellness | Existing views and planner state | Existing but incomplete | Full workflows, empty/error states, responsive/device verification |
+| Habits/growth/journal/wellness/personal life | Existing views and planner state plus skincare, dream-list and text-memory entries | Existing but incomplete | Account sync, media memories, full workflows, empty/error states and responsive/device verification |
 | Finance | Transactions, budgets, savings goals and reports; empty new-account defaults and preserved saved records | Existing but incomplete | Accounts, imported/manual provenance, complete exports and end-to-end checks |
 | Booklynn | Integration functions, local processor/UI, contracts | Existing but incomplete / externally blocked | Companion backend/app deployment and authenticated cross-app sync |
 | PWA | Vite PWA manifest/service worker and update prompt | Existing but incomplete | Installed browser matrix, lifecycle, cache/offline verification |

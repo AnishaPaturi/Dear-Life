@@ -106,6 +106,18 @@ cross-device sync remain pending.**
   bounded inside the room stage.
 - Validation: 87 unit tests, typecheck and production PWA build pass.
 
+## Sixth increment — Personal life records
+
+**Status: implemented locally; cross-device sync and media albums remain pending.**
+
+- Added a Personal Sanctuary module for morning/evening skincare completion,
+  dream/bucket-list entries and memory album text entries.
+- All entries are explicit user-created data and are stored locally with no
+  synthetic history or inferred completion.
+- Routine completion dates, bucket completion and memory records remain
+  separate from the core account snapshot; normalized sync and richer media
+  support are still required.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and
