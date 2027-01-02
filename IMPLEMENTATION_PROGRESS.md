@@ -231,3 +231,10 @@ pass passed. Full visual matrix remains pending.**
   hitbox to Wellness. No desktop-width or physical-device checks were made.
 - Validation: 93 unit tests, 21 integration tests, typecheck and production
   PWA build passed; the build continues to warn about a >500 kB chunk.
+
+## Editable Nourishment fasting tracker
+
+- Replaced fixed-start buttons with an editable duration and local start date/time form, keeping existing presets without automatically starting or choosing a schedule. Custom target durations do not exceed the former longest preset.
+- Running/paused sessions can be edited by ID; the timer shows elapsed time, the remaining scheduled time and the planned end. Paused time accounting and prior records are retained. Ending a session is always available; the target never automatically creates a completion.
+- Historical sessions can be corrected or deleted with explicit confirmation. Notes are optional; latest stored target can be reused. All changes use the existing account-scoped Nourishment snapshot/local-storage/outbox flow, so no new migration is needed.
+- Eight focused scheduling tests passed under Node 24 with Asia/Kolkata and America/New_York time zones (isolated source execution). Full TypeScript/build checks are pending PR CI. Authenticated cross-device sync, browser/iPhone visual checks and closed-app notification delivery are not verified. Recurring schedule/reminder functionality was not added by this increment.

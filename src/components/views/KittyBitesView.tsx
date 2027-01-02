@@ -10,22 +10,20 @@ import {
   ChefHat,
   Clock,
   Mic,
-  Pause,
-  Play,
   Plus,
   Search,
   ShoppingBasket,
   Sparkles,
-  Square,
   Trash2,
   Utensils,
 } from 'lucide-react';
 import { dailyActivity, dailyHydration } from '../../lib/dailyWellness';
 import { usePlanner } from '../../store/PlannerContext';
+import { FastingTracker } from '../../modules/nutrition/FastingTracker';
 import { useNutrition } from '../../modules/nutrition/NutritionContext';
 import { searchFoodCatalogue } from '../../modules/nutrition/foodCatalogue';
 import { portionEstimate, askKittyAssistant, type KittyAssistantResponse } from '../../modules/nutrition/kittyAssistant';
-import { summarizeDailyNutrition, summarizeNutritionPeriod, getFastingElapsedMs } from '../../modules/nutrition/nutritionEngine';
+import { summarizeDailyNutrition, summarizeNutritionPeriod } from '../../modules/nutrition/nutritionEngine';
 import { getPlatformCapabilities } from '../../platform/capabilities';
 import { compressImageFile } from '../../utils/image';
 import { Kitchen } from './Kitchen';
@@ -53,16 +51,11 @@ export const KittyBitesView: React.FC = () => {
     updateGoals,
     addBodyMeasurement,
 
-    activeFasting,
     logFoodFromItem,
     addCustomFoodLog,
     deleteFoodLog,
     addGroceryItem,
     toggleGroceryItem,
-    startFasting,
-    pauseFasting,
-    resumeFasting,
-    endFasting,
   } = useNutrition();
 
   const { state: plannerState, addWater } = usePlanner();
@@ -140,14 +133,7 @@ export const KittyBitesView: React.FC = () => {
   };
   const [aiLoading, setAiLoading] = useState(false);
   const [newGroceryName, setNewGroceryName] = useState('');
-  const [fastingNow, setFastingNow] = useState(Date.now());
   const capabilities = useMemo(() => getPlatformCapabilities(), []);
-
-  useEffect(() => {
-    if (!activeFasting || activeFasting.status !== 'active') return;
-    const id = window.setInterval(() => setFastingNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [activeFasting]);
 
   const catalogueResults = useMemo(
     () => product && product.barcode === searchQuery ? [product] : searchFoodCatalogue(searchQuery, customFoods),
@@ -241,11 +227,6 @@ export const KittyBitesView: React.FC = () => {
     };
     try { rec.start(); } catch { rec.onerror(); }
   };
-
-  const elapsedMs = activeFasting ? getFastingElapsedMs(activeFasting, fastingNow) : 0;
-  const elapsedHours = Math.floor(elapsedMs / 3600000);
-  const elapsedMins = Math.floor((elapsedMs % 3600000) / 60000);
-  const elapsedSecs = Math.floor((elapsedMs % 60000) / 1000);
 
   return (
     <div className="space-y-6">
@@ -679,64 +660,7 @@ export const KittyBitesView: React.FC = () => {
       )}
 
       {/* Tab: Fasting */}
-      {tab === 'fasting' && (
-        <div className="rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-6">
-          <h2 className="font-serif text-lg font-semibold text-[#2C181A]">Intermittent Fasting</h2>
-          <p className="mt-1 text-sm text-[#6E5658]">
-            Persisted timestamp-based timer — stays accurate across tab closes, reloads, and offline periods.
-          </p>
-          {activeFasting ? (
-            <div className="mt-5 rounded-2xl bg-[#F8F2EE] p-6 text-center">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1B24]">
-                {activeFasting.protocol} • Target {activeFasting.targetHours}h
-              </p>
-              <p className="mt-2 font-mono text-4xl font-semibold text-[#2C181A]">
-                {String(elapsedHours).padStart(2, '0')}:{String(elapsedMins).padStart(2, '0')}:
-                {String(elapsedSecs).padStart(2, '0')}
-              </p>
-              <div className="mt-4 flex justify-center gap-3">
-                {activeFasting.status === 'active' ? (
-                  <button
-                    onClick={pauseFasting}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#EFE6E7] px-4 py-2 text-sm font-medium text-[#2C181A]"
-                  >
-                    <Pause className="h-4 w-4" /> Pause
-                  </button>
-                ) : (
-                  <button
-                    onClick={resumeFasting}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#9E1B24] px-4 py-2 text-sm font-medium text-[#FDFBF9]"
-                  >
-                    <Play className="h-4 w-4" /> Resume
-                  </button>
-                )}
-                <button
-                  onClick={() => endFasting(true)}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#4A7C59] px-4 py-2 text-sm font-medium text-[#FDFBF9]"
-                >
-                  <Square className="h-4 w-4" /> Complete Fast
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-5 flex flex-wrap gap-3">
-              {[
-                { protocol: '14:10', hours: 14 },
-                { protocol: '16:8', hours: 16 },
-                { protocol: '18:6', hours: 18 },
-              ].map((p) => (
-                <button
-                  key={p.protocol}
-                  onClick={() => startFasting(p.protocol, p.hours)}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#9E1B24] px-5 py-2.5 text-sm font-medium text-[#FDFBF9] hover:bg-[#7A1219]"
-                >
-                  <Play className="h-4 w-4" /> Start {p.protocol} Fast
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {tab === 'fasting' && <FastingTracker />}
     </div>
   );
 };

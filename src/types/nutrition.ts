@@ -110,6 +110,7 @@ export interface FastingSession {
   accumulatedPausedMs: number;
   endedAt?: string | null;
   status: FastingStatus;
+  notes?: string;
 }
 
 export interface BodyMeasurement {
