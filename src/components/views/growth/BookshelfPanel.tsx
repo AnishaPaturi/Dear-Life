@@ -16,7 +16,12 @@ import { packShelfRows, shelfBookWidth, SHELF_BOOK_GAP } from '../../../lib/book
 const SPINE_COLORS = ['#A62435', '#4E7A61', '#8B5A3C', '#3F4B7A', '#C27B48', '#6E5A7E', '#4A89AA', '#721825'];
 
 let libraryCache: { key: string; snapshot: BooklynnSnapshot } | null = null;
-export function clearLibraryCache() { libraryCache = null; }
+let cacheGeneration = 0;
+function clearLibraryCache() { libraryCache = null; cacheGeneration++; }
+if (typeof window !== 'undefined') {
+  window.addEventListener('dearlife:before-signout', clearLibraryCache);
+  window.addEventListener('dearlife:library-invalidated', clearLibraryCache);
+}
 
 interface BookshelfPanelProps {
   onOpenConnectedApps?: () => void;
@@ -111,9 +116,10 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
         return;
       }
       busy = true;
+      const generation = cacheGeneration;
       try {
         const result = await fetchAllBooklynnRecords();
-        if (cancelled) return;
+        if (cancelled || generation !== cacheGeneration) return;
         if (result.ok && result.data) {
           libraryCache = result.data.link ? { key: accountKey, snapshot: result.data } : null;
           setCatalogue({ key: accountKey, snapshot: result.data });
