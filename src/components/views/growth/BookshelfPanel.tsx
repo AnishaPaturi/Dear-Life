@@ -300,7 +300,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
   };
 
   return (
-    <div className="dl-village-library space-y-6">
+    <div className="dl-village-library min-w-0 space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-semibold text-[#2B1B1E]">My bookshelves</h2>
@@ -308,7 +308,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
             {completedBooks.length} finished of {state.settings.readingGoalBooks} goal · {totalPagesRead.toLocaleString()} pages on these shelves
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {onOpenConnectedApps && (
             <button
               type="button"
@@ -316,7 +316,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
                 updateSettings({ readingSource: 'booklynn' });
                 onOpenConnectedApps();
               }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#DFB8BA] bg-white px-3.5 py-2 text-xs font-medium text-[#2B1B1E] hover:bg-[#FDF4F5] whitespace-nowrap"
+              className="inline-flex min-h-[44px] flex-1 justify-center items-center gap-1.5 sm:flex-none rounded-xl border border-[#DFB8BA] bg-white px-3.5 py-2 text-xs font-medium text-[#2B1B1E] hover:bg-[#FDF4F5] whitespace-nowrap"
             >
               <Link2 className="h-3.5 w-3.5 text-[#4A89AA]" />
               Connect Booklynn
@@ -340,7 +340,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
                 source: 'manual',
               });
             }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#A62435] px-4 py-2 text-xs font-medium text-white hover:bg-[#8B1C2B] whitespace-nowrap"
+            className="inline-flex min-h-[44px] flex-1 justify-center items-center gap-1.5 sm:flex-none rounded-xl bg-[#A62435] px-4 py-2 text-xs font-medium text-white hover:bg-[#8B1C2B] whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             Add book
@@ -382,7 +382,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
         {shelves.map((row, rowIndex) => (
           <section key={rowIndex} aria-label={'Bookshelf ' + (rowIndex + 1)}
             className="dl-library-shelf min-w-0 overflow-hidden rounded-[20px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
-            <div className="px-4 pt-4 sm:px-6">
+            <div className="px-3 pt-3 sm:px-6 sm:pt-4">
               <div ref={rowIndex === 0 ? shelfContentRef : undefined}
                 className="flex min-w-0 min-h-[196px] items-end sm:min-h-[208px]"
                 style={{ gap: SHELF_BOOK_GAP }}>
