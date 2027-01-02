@@ -15,6 +15,12 @@ import { packShelfRows, shelfBookWidth, SHELF_BOOK_GAP } from '../../../lib/book
 
 const SPINE_COLORS = ['#A62435', '#4E7A61', '#8B5A3C', '#3F4B7A', '#C27B48', '#6E5A7E', '#4A89AA', '#721825'];
 
+function importedSpineColor(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (Math.imul(31, hash) + id.charCodeAt(i)) >>> 0;
+  return SPINE_COLORS[hash % SPINE_COLORS.length];
+}
+
 let libraryCache: { key: string; snapshot: BooklynnSnapshot } | null = null;
 let cacheGeneration = 0;
 function clearLibraryCache() { libraryCache = null; cacheGeneration++; }
@@ -156,7 +162,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
     if (typeof d.bookId !== 'string') continue;
     const id = 'booklynn:' + row.account + ':' + d.bookId;
     const b = imported.get(id) ?? {
-      id, title: 'Untitled Booklynn book', author: 'Unknown author', spineColor: '#A62435',
+      id, title: 'Untitled Booklynn book', author: 'Unknown author', spineColor: importedSpineColor(id),
       status: 'to-read', totalPages: 0, pagesRead: 0, minutesRead: 0, notes: '',
       source: 'booklynn', providerId: 'booklynn', externalBookId: d.bookId,
       format: 'unknown',
