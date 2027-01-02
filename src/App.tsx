@@ -136,7 +136,7 @@ const ViewSkeleton: React.FC = () => (
 );
 
 const BrandMark: React.FC = () => (
-  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#493951] text-[#FFF8EF] shadow-sm" aria-hidden="true">
+  <span className="dl-brand-mark grid h-8 w-8 shrink-0 place-items-center rounded-xl shadow-sm" aria-hidden="true">
     <span className="font-display text-base font-semibold leading-none">D</span>
   </span>
 );
@@ -287,7 +287,7 @@ const AppShell: React.FC = () => {
   return (
     <div className="dl-shell flex min-h-[100dvh] bg-[#FFF8EF] text-[#493951]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#E8DFF1] lg:bg-[#FFFCF8]/95">
+      <aside className="dl-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#E8DFF1] lg:bg-[#FFFCF8]/95">
         <div className="flex h-16 items-center gap-2.5 px-5 border-b border-[#E8DFF1]">
           <BrandMark />
           <span className="font-display text-xl font-semibold tracking-tight whitespace-nowrap">
@@ -379,7 +379,7 @@ const AppShell: React.FC = () => {
         </header>
 
         {/* Desktop Subtle Top Bar */}
-        <header className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#E8DFF1] lg:bg-[#FFF8EF]/92 lg:px-8 lg:backdrop-blur-md">
+        <header className="dl-desktop-header hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#E8DFF1] lg:bg-[#FFF8EF]/92 lg:px-8 lg:backdrop-blur-md">
           <h2 className="font-display text-lg font-semibold whitespace-nowrap">
             {currentNav.label}
           </h2>
@@ -413,7 +413,7 @@ const AppShell: React.FC = () => {
               onClick={toggleTheme}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DFB8BA]/70 hover:border-[#9E1B24]"
               aria-label={isNight ? 'Switch to Day theme' : 'Switch to Night theme'}
-              title={isNight ? 'Midnight village theme active' : 'Warm Paper Day theme active'}
+              title={isNight ? 'Rosewood night theme active' : 'Pink sanctuary day theme active'}
             >
               {isNight ? <Sun className="h-4 w-4 text-[#E6C47F]" /> : <Moon className="h-4 w-4 text-[#7A1219]" />}
             </button>
@@ -506,7 +506,7 @@ const AppShell: React.FC = () => {
         </main>
       </div>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden" aria-label="Mobile navigation">
+      <nav className="dl-bottom-nav fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden" aria-label="Mobile navigation">
         {([{ id: 'today', label: 'Home', icon: Sparkles }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
           <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === id ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
         ))}
