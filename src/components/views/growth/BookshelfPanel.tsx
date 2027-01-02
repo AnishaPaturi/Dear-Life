@@ -15,6 +15,9 @@ import { packShelfRows, shelfBookWidth, SHELF_BOOK_GAP } from '../../../lib/book
 
 const SPINE_COLORS = ['#A62435', '#4E7A61', '#8B5A3C', '#3F4B7A', '#C27B48', '#6E5A7E', '#4A89AA', '#721825'];
 
+let libraryCache: { key: string; snapshot: BooklynnSnapshot } | null = null;
+export function clearLibraryCache() { libraryCache = null; }
+
 interface BookshelfPanelProps {
   onOpenConnectedApps?: () => void;
 }
@@ -82,30 +85,52 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
     window.location.href = url;
   };
 
-  const [snapshot, setSnapshot] = useState<BooklynnSnapshot | null>(null);
+  const accountKey = configured ? user?.id ?? '' : '';
+  const [catalogue, setCatalogue] = useState<{ key: string; snapshot: BooklynnSnapshot | null }>({ key: '', snapshot: null });
+  const snapshot = catalogue.key === accountKey && accountKey ? catalogue.snapshot : null;
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [loadingCatalogue, setLoadingCatalogue] = useState(false);
   useEffect(() => {
     let cancelled = false;
     let busy = false;
-    setSnapshot(null);
     setSyncError(null);
-    if (!configured || !user) return;
+    if (!accountKey) {
+      libraryCache = null;
+      setCatalogue({ key: '', snapshot: null });
+      setLoadingCatalogue(false);
+      return;
+    }
+    if (libraryCache?.key !== accountKey) libraryCache = null;
+    setCatalogue({ key: accountKey, snapshot: libraryCache?.snapshot ?? null });
+    setLoadingCatalogue(!libraryCache);
     const refresh = async () => {
-      if (busy || !navigator.onLine) return;
+      if (busy || cancelled) return;
+      if (!navigator.onLine) {
+        setLoadingCatalogue(false);
+        setSyncError('Offline. Showing available books.');
+        return;
+      }
       busy = true;
       try {
         const result = await fetchAllBooklynnRecords();
         if (cancelled) return;
         if (result.ok && result.data) {
-          setSnapshot(result.data);
+          libraryCache = result.data.link ? { key: accountKey, snapshot: result.data } : null;
+          setCatalogue({ key: accountKey, snapshot: result.data });
           setSyncError(null);
         } else setSyncError(result.message);
-      } finally { busy = false; }
+      } catch {
+        if (!cancelled) setSyncError('Could not refresh Booklynn. Please try again.');
+      } finally {
+        busy = false;
+        if (!cancelled) setLoadingCatalogue(false);
+      }
     };
     void refresh();
     const timer = window.setInterval(() => void refresh(), 30000);
-    return () => { cancelled = true; window.clearInterval(timer); };
-  }, [configured, user?.id]);
+    window.addEventListener('online', refresh);
+    return () => { cancelled = true; window.clearInterval(timer); window.removeEventListener('online', refresh); };
+  }, [accountKey]);
 
   const imported = new Map<string, Book>();
   const rows = [...(snapshot?.records ?? [])].sort((a, b) => a.occurred.localeCompare(b.occurred));
@@ -302,6 +327,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
         </div>
       </div>
 
+      {loadingCatalogue && !snapshot && <p role="status" className="flex items-center gap-2 text-xs"><Loader2 className="h-4 w-4 animate-spin" /> Loading Booklynn library…</p>}
       {syncError && <p role="alert" className="text-xs text-[#A62435]">{syncError}</p>}
       {snapshot?.link && <p className="text-xs">Booklynn connected · {remoteBooks.length} synced books · {Math.round(remoteBooks.reduce((n, b) => n + b.minutesRead, 0))} min read · {Math.round(remoteBooks.reduce((n, b) => n + (b.audioDurationMinutes ?? 0), 0))} min listened</p>}
       {/* Filter tabs */}
@@ -339,7 +365,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
               <div ref={rowIndex === 0 ? shelfContentRef : undefined}
                 className="flex min-w-0 min-h-[196px] items-end sm:min-h-[208px]"
                 style={{ gap: SHELF_BOOK_GAP }}>
-                {row.length === 0 && <p className="pb-8 text-sm text-[#CDB29A]">{books.length ? 'No books in this category.' : 'Add or sync books to fill your shelves.'}</p>}
+                {row.length === 0 && <p className="pb-8 text-sm text-[#CDB29A]">{books.length ? 'No books in this category.' : loadingCatalogue ? 'Loading your books…' : syncError ? 'Booklynn is unavailable. Your existing books are safe.' : 'Add or sync books to fill your shelves.'}</p>}
                 {row.map((book) => {
                   const spine = isSpine(book);
                   return (
