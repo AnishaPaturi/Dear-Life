@@ -75,8 +75,8 @@ export const FocusView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 anim-fade-up">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="dl-village-focus space-y-6 anim-fade-up">
+      <div className="dl-focus-header flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div>
           <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">Focus Grove</h1>
           <p className="mt-0.5 text-sm text-[#6C565A] tabular-nums">
@@ -84,7 +84,7 @@ export const FocusView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
+        <div className="dl-focus-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           {([
             ['focus', 'Focus'],
             ['short-break', 'Short break'],
@@ -109,11 +109,11 @@ export const FocusView: React.FC = () => {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Timer & Growing Tree Card */}
-        <div className="sheet-card flex flex-col items-center p-6 sm:p-8 lg:col-span-7">
+        <div className="dl-focus-grove sheet-card flex flex-col items-center p-4 sm:p-8 lg:col-span-7">
           <FocusTree progress={progress} isRunning={!!active?.isRunning} size="lg" />
 
           <div
-            className="mt-3 font-mono text-5xl font-semibold tracking-tight text-[#2B1B1E] tabular-nums"
+            className="dl-focus-clock mt-3 font-mono text-5xl font-semibold tracking-tight text-[#2B1B1E] tabular-nums"
             aria-live="polite"
           >
             {mm}:{ss}

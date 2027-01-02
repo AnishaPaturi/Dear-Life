@@ -48,7 +48,7 @@ export const LifeBalancePanel: React.FC = () => {
       : '0.0';
 
   return (
-    <div className="space-y-6">
+    <div className="dl-life-balance space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#2B1B1E]">Life Balance Wheel</h2>
@@ -68,7 +68,7 @@ export const LifeBalancePanel: React.FC = () => {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Radar SVG */}
         <div className="sheet-card flex flex-col items-center p-5 lg:col-span-5">
-          <svg viewBox="0 0 300 300" className="h-[270px] w-[270px]" role="img" aria-label="Life balance wheel chart">
+          <svg viewBox="0 0 300 300" className="dl-balance-wheel h-auto w-full max-w-[300px]" role="img" aria-label="Life balance wheel chart">
             {[0.25, 0.5, 0.75, 1].map((ring) => (
               <circle
                 key={ring}
@@ -76,7 +76,7 @@ export const LifeBalancePanel: React.FC = () => {
                 cy={cy}
                 r={maxR * ring}
                 fill="none"
-                stroke="#EFE6E7"
+                stroke="var(--dl-balance-grid,#EFE6E7)"
                 strokeWidth="1"
               />
             ))}
@@ -88,13 +88,13 @@ export const LifeBalancePanel: React.FC = () => {
               const ly = cy + Math.sin(angle) * (maxR + 22);
               return (
                 <g key={cat.id}>
-                  <line x1={cx} y1={cy} x2={x} y2={y} stroke="#EDE2E4" strokeWidth="1" />
+                  <line x1={cx} y1={cy} x2={x} y2={y} stroke="var(--dl-balance-grid,#EDE2E4)" strokeWidth="1" />
                   <text
                     x={lx}
                     y={ly + 3}
                     textAnchor="middle"
                     fontSize="10"
-                    fill="#5A4548"
+                    fill="var(--dl-balance-label,#5A4548)"
                     fontWeight="500"
                   >
                     {cat.name.length > 11 ? cat.name.slice(0, 10) + '…' : cat.name}
@@ -114,9 +114,9 @@ export const LifeBalancePanel: React.FC = () => {
             )}
             <polygon
               points={currentPts}
-              fill="#A62435"
+              fill="var(--dl-balance-accent,#A62435)"
               fillOpacity="0.18"
-              stroke="#A62435"
+              stroke="var(--dl-balance-accent,#A62435)"
               strokeWidth="2.2"
             />
           </svg>
@@ -139,7 +139,7 @@ export const LifeBalancePanel: React.FC = () => {
                   <span className="h-3 w-3 rounded-full" style={{ backgroundColor: cat.color }} />
                   <h3 className="text-sm font-semibold text-[#2B1B1E]">{cat.name}</h3>
                 </div>
-                <div className="flex items-center gap-3 text-xs text-[#6C565A]">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#6C565A]">
                   <span className="tabular-nums">{activityCounts[cat.id] ?? 0} tracked items</span>
                   <span className="font-semibold text-[#A62435] tabular-nums">
                     Self-rated {cat.satisfaction}/10

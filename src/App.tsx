@@ -1,10 +1,12 @@
+import { nativeReminderPlan } from './lib/nativeReminderPlan';
 import { dueFitnessReminder } from './lib/fitnessReminders';
-import { sendConfirmedLocalNotification, getNotificationPermission } from './utils/notifications';
+import { sendConfirmedLocalNotification, getNotificationPermission, usesNativeNotifications, reconcileNativeReminders } from './utils/notifications';
 import { clearWidgetSnapshot, publishWidgetSnapshot, fitnessWidgetMetrics } from './platform/widgets/widgetBridge';
 import { listRecoveryCopies, type ArchivedMutation } from './store/idb';
 import { inspectSyncConflicts, keepReviewedLocal } from './lib/sync';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
+  Compass,
   BookHeart,
   BookOpen,
   CalendarDays,
@@ -90,6 +92,8 @@ const PersonalLifeView = lazy(() =>
   import('./components/views/PersonalLifeView').then((m) => ({ default: m.PersonalLifeView })),
 );
 
+const growthPages = {library:'bookshelf',goals:'goals',vision:'vision',balance:'balance',badges:'badges'} as const;
+const chapterPages = {period:'period',skincare:'skincare',body:'body',brain:'brain',bucket:'bucket',homeRoutine:'home'} as const;
 const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'My Little World', icon: Sparkles },
   { id: 'dashboard', label: 'Dashboard', icon: Home },
@@ -100,11 +104,23 @@ const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ class
   { id: 'focus', label: 'Focus', icon: Timer },
   { id: 'journal', label: 'Journal', icon: BookHeart },
   { id: 'planner', label: 'Planner', icon: CalendarDays },
-  { id: 'growth', label: 'Library', icon: LibraryIcon },
   { id: 'finance', label: 'Finance', icon: Wallet },
   { id: 'chapters', label: 'Chapters', icon: BookOpen },
   { id: 'sanctuary', label: 'Sanctuary', icon: Sparkles },
   { id: 'personal', label: 'Personal Life', icon: Heart },
+  { id: 'todo', label: 'To-Do List', icon: CalendarDays },
+  { id: 'library', label: 'Library', icon: BookOpen },
+  { id: 'goals', label: 'Goals', icon: Compass },
+  { id: 'vision', label: 'Vision Board', icon: Compass },
+  { id: 'balance', label: 'Life Balance', icon: Compass },
+  { id: 'badges', label: 'Badges', icon: Compass },
+  { id: 'period', label: 'Period Tracker', icon: CalendarDays },
+  { id: 'skincare', label: 'Skincare', icon: Flower2 },
+  { id: 'body', label: 'Body Tracker', icon: UserRound },
+  { id: 'brain', label: 'Brain Dump', icon: BookHeart },
+  { id: 'bucket', label: 'Bucket List', icon: Compass },
+  { id: 'homeRoutine', label: 'Home Routine', icon: Home },
+  { id: 'profile', label: 'Profile', icon: UserRound },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -143,7 +159,6 @@ const AppShell: React.FC = () => {
   const [view, setView] = useState<NavView>('today');
   const [growthTab, setGrowthTab] = useState<GrowthTab>('bookshelf');
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
-  const [profileOpen, setProfileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickKind, setQuickKind] = useState<'task' | 'habit'>('task');
@@ -180,6 +195,27 @@ const AppShell: React.FC = () => {
   };
 
   const isNight = state.settings.theme === 'night';
+  const [visitDate, setVisitDate] = useState(() => toLocalDateKey(new Date()));
+  const [visitVisible, setVisitVisible] = useState(() => document.visibilityState === 'visible');
+  useEffect(() => {
+    const refresh = () => { setVisitDate(toLocalDateKey(new Date())); setVisitVisible(document.visibilityState === 'visible'); };
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
+  }, []);
+  useEffect(() => {
+    if (!ready || !user || !visitVisible || state.settings.dailyVisits?.[visitDate]) return;
+    updateSettings({ dailyVisits: { ...state.settings.dailyVisits, [visitDate]: true } });
+  }, [ready, user?.id, visitDate, visitVisible, state.settings.dailyVisits, updateSettings]);
+  const visitDays = Object.keys(state.settings.dailyVisits ?? {}).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= visitDate).sort();
+  const previousDay = (key: string) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate()-1); return toLocalDateKey(d); };
+  const visited = new Set(visitDays);
+  let currentStreak = 0;
+  for (let day = visited.has(visitDate) ? visitDate : previousDay(visitDate); visited.has(day); day = previousDay(day)) currentStreak++;
+  let longestStreak = 0, run = 0, prior = '';
+  for (const day of visitDays) { run = previousDay(day) === prior ? run+1 : 1; longestStreak = Math.max(longestStreak,run); prior=day; }
+
 
   // Handle PWA launcher shortcut URLs (/?view=journal, etc.)
   useEffect(() => {
@@ -197,8 +233,7 @@ const AppShell: React.FC = () => {
     if (next === 'settings') {
       setSettingsTab((subTab as SettingsTab) || 'general');
     }
-    setProfileOpen(false);
-    setView(next);
+    setView(next === 'growth' ? ({bookshelf:'library',goals:'goals',vision:'vision',balance:'balance',badges:'badges'} as const)[(subTab as GrowthTab) || 'bookshelf'] ?? 'library' : next);
     setMoreOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -313,7 +348,7 @@ const AppShell: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[240px]">
         {/* Mobile Top Bar (compact 52px + safe area) */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#EED8D9] bg-white/95 px-4 py-2.5 backdrop-blur-md pt-safe lg:hidden">
+        <header className="dl-mobile-header sticky top-0 z-30 flex items-center justify-between border-b border-[#EED8D9] bg-white/95 px-4 py-2.5 backdrop-blur-md pt-safe lg:hidden">
           <button type="button" onClick={() => setMoreOpen(true)} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center"><Menu className="h-5 w-5" /></button>
           <button
             type="button"
@@ -378,7 +413,7 @@ const AppShell: React.FC = () => {
               onClick={toggleTheme}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DFB8BA]/70 hover:border-[#9E1B24]"
               aria-label={isNight ? 'Switch to Day theme' : 'Switch to Night theme'}
-              title={isNight ? 'Candlelit Night theme active' : 'Warm Paper Day theme active'}
+              title={isNight ? 'Midnight village theme active' : 'Warm Paper Day theme active'}
             >
               {isNight ? <Sun className="h-4 w-4 text-[#E6C47F]" /> : <Moon className="h-4 w-4 text-[#7A1219]" />}
             </button>
@@ -401,7 +436,7 @@ const AppShell: React.FC = () => {
         </header>
 
         {/* Viewport */}
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
+        <main className="mx-auto w-full min-w-0 max-w-[1200px] flex-1 px-3 min-[380px]:px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
           {!ready ? (
             <ViewSkeleton />
           ) : (
@@ -422,10 +457,43 @@ const AppShell: React.FC = () => {
                     onOpenConnectedApps={() => navigate('settings', 'connected_apps')}
                   />
                 )}
+                {view in growthPages && <GrowthView standalone initialTab={growthPages[view as keyof typeof growthPages]} onOpenConnectedApps={() => navigate('settings','connected_apps')} />}
+                {view in chapterPages && <OriginalChaptersView key={view} standalone={chapterPages[view as keyof typeof chapterPages]} />}
+                {view === 'todo' && <PlannerView key="todo" tasksOnly />}
                 {view === 'finance' && <FinanceView />}
                 {view === 'chapters' && <OriginalChaptersView />}
                 {view === 'sanctuary' && <SanctuaryView />}
                 {view === 'personal' && <PersonalLifeView />}
+                {view === 'profile' && (
+                  <div className="dl-village-profile space-y-5">
+                    <section className="sheet-card space-y-3 p-6 text-center">
+                      <div className="dl-profile-avatar mx-auto flex h-20 w-20 items-center justify-center rounded-full"><UserRound className="h-10 w-10" aria-hidden="true" /></div>
+                      <h1 className="font-display text-3xl">{state.settings.displayName || 'My Profile'}</h1>
+                      <p className="break-all text-sm opacity-80">{user?.email ?? 'Local profile'}</p>
+                      <button type="button" className="rounded-xl border px-4 py-3 text-sm" onClick={() => navigate('settings')}>Edit profile and daily targets</button>
+                    </section>
+                    <section className="sheet-card space-y-3 p-5">
+                      <h2 className="font-display text-xl">Daily activity</h2>
+                      <p className="text-xs opacity-75">One active day per signed-in visit. Tracking starts with this update.</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[[currentStreak,'Current streak'],[longestStreak,'Longest streak'],[visitDays.length,'Active days']].map(([value,label]) => <div key={label} className="rounded-xl border p-2 text-center"><p className="text-2xl font-semibold">{value}</p><p className="text-xs opacity-75">{label}</p></div>)}
+                      </div>
+                      <p className="text-xs font-medium">Last 28 days</p>
+                      <div className="grid grid-cols-7 gap-2">
+                        {Array.from({length:28},(_,i)=>{const d=new Date(visitDate+'T12:00:00');d.setDate(d.getDate()-27+i);const key=toLocalDateKey(d);return <div key={key} title={key+(visited.has(key)?' · Active':' · No visit')} aria-label={key+(visited.has(key)?' active':' no visit')} className={'rounded-lg border p-2 text-center text-xs '+(visited.has(key)?'bg-[#8970bc] text-white':'opacity-60')}>{d.getDate()}</div>;})}
+                      </div>
+                    </section>
+                    <section className="sheet-card space-y-3 p-5">
+                      <h2 className="font-display text-xl">My life at a glance</h2>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border p-3"><p className="text-xs opacity-75">Active habits</p><p className="text-2xl font-semibold">{state.habits.filter(h => !h.archived).length}</p></div>
+                        <div className="rounded-xl border p-3"><p className="text-xs opacity-75">Workout records</p><p className="text-2xl font-semibold">{(state.workouts ?? []).length}</p></div>
+                      </div>
+                      {NAV_ITEMS.filter(item => ['habits','fitness','wellness','journal','library','goals','badges','planner','nutrition','finance'].includes(item.id)).map(({id,label,icon: Icon}) => <button key={id} type="button" onClick={() => navigate(id)} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Icon className="h-5 w-5"/>{label}</button>)}
+                    </section>
+                    {configured && user && <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => void signOut()}>Sign out</button>}
+                  </div>
+                )}
                 {view === 'settings' && (
                   <SettingsView
                     initialTab={settingsTab}
@@ -442,19 +510,11 @@ const AppShell: React.FC = () => {
         {([{ id: 'today', label: 'Home', icon: Sparkles }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
           <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === id ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
         ))}
-        <button type="button" onClick={() => setProfileOpen(true)} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
+        <button type="button" onClick={() => navigate('profile')} aria-current={view === 'profile' ? 'page' : undefined} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
         <button type="button" onClick={() => navigate('settings')} aria-current={view === 'settings' ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === 'settings' ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Settings className="h-5 w-5"/><span>Settings</span></button>
       </nav>
-      <Modal open={profileOpen} onClose={() => setProfileOpen(false)} title="Profile">
-        <div className="space-y-4">
-          <p className="break-all text-sm">{user?.email ?? 'Local profile'}</p>
-          <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => navigate('settings')}>Edit profile and daily targets</button>
-          {configured && user && <button type="button" className="w-full rounded-xl border p-3 text-left" onClick={() => void signOut()}>Sign out</button>}
-        </div>
-      </Modal>
       <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="Explore Dear, Life">
-        <div className="max-h-[60dvh] space-y-1 overflow-y-auto">
-          <button type="button" onClick={() => {setMoreOpen(false); setProfileOpen(true);}} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><UserRound className="h-5 w-5"/><span>Profile</span></button>
+        <div className="dl-more-menu max-h-[60dvh] space-y-1 overflow-y-auto">
           {NAV_ITEMS.map(({id,label,icon: Icon}) => (
             <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${view === id ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]' : 'border-[#EED8D9]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
           ))}
@@ -635,7 +695,7 @@ function FitnessReminderScheduler() {
   const { state, ready } = usePlanner();
   const { user } = useAuth();
   useEffect(() => {
-    if (!ready || !user || !state.fitnessSettings?.reminder?.enabled) return;
+    if (usesNativeNotifications() || !ready || !user || !state.fitnessSettings?.reminder?.enabled) return;
     let active = true;
     const check = async () => {
       if (!active || getNotificationPermission() !== 'granted') return;
@@ -659,6 +719,21 @@ function FitnessReminderScheduler() {
     return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', check); };
   }, [ready, user?.id, state.fitnessSettings, state.fitnessPlan, state.workouts]);
   return null;
+}
+
+function NativeReminderScheduler() {
+ const {state,ready}=usePlanner();
+ const {user}=useAuth();
+ useEffect(()=>{
+  if(!ready||!user||!usesNativeNotifications())return;
+  let active=true;
+  const refresh=()=>{
+   void reconcileNativeReminders(nativeReminderPlan(state,user.id,new Date()),()=>active);
+  };
+  refresh();window.addEventListener('focus',refresh);const timer=window.setInterval(refresh,60000);
+  return()=>{active=false;window.removeEventListener('focus',refresh);window.clearInterval(timer);};
+ },[ready,user?.id,state]);
+ return null;
 }
 
 function FitnessWidgetPublisher() {
@@ -694,7 +769,7 @@ function FitnessWidgetPublisher() {
 const AuthGate: React.FC = () => {
   const { configured, ready, session, isPasswordRecovery } = useAuth();
   const widgetAccount = session?.user.id;
-  useEffect(() => { void clearWidgetSnapshot(); }, [widgetAccount, isPasswordRecovery]);
+  useEffect(() => { void clearWidgetSnapshot(); if(!widgetAccount||isPasswordRecovery)void reconcileNativeReminders([]); }, [widgetAccount, isPasswordRecovery]);
 
   if (!ready) {
     return (
@@ -720,6 +795,7 @@ const AuthGate: React.FC = () => {
       <NutritionProvider>
         <FitnessWidgetPublisher />
         <FitnessReminderScheduler />
+        <NativeReminderScheduler />
         <AppShell />
       </NutritionProvider>
     </PlannerProvider>

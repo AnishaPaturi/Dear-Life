@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -46,4 +47,54 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+@objc(DearLifeNotificationsPlugin)
+public class DearLifeNotificationsPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "DearLifeNotificationsPlugin"
+    public let jsName = "DearLifeNotifications"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "permission", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "schedule", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancel", returnType: CAPPluginReturnPromise)
+    ]
+    @objc func permission(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let status = settings.authorizationStatus
+            call.resolve(["status": status == .authorized || status == .provisional || status == .ephemeral ? "granted" : status == .denied ? "denied" : "default"])
+        }
+    }
+    @objc func request(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
+            if let error = error { call.reject(error.localizedDescription); return }
+            call.resolve(["status": granted ? "granted" : "denied"])
+        }
+    }
+    @objc func schedule(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty else { call.reject("Missing notification ID"); return }
+        let content = UNMutableNotificationContent()
+        content.title = call.getString("title") ?? "Dear, Life"
+        content.body = call.getString("body") ?? ""
+        content.sound = .default
+        let delay = max(1, call.getDouble("delay") ?? 1)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in
+            if let error = error { call.reject(error.localizedDescription) } else { call.resolve() }
+        }
+    }
+    @objc func cancel(_ call: CAPPluginCall) {
+        guard let id = call.getString("id") else { call.reject("Missing notification ID"); return }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        call.resolve()
+    }
+}
+class DearLifeBridgeViewController: CAPBridgeViewController, UNUserNotificationCenterDelegate {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(DearLifeNotificationsPlugin())
+        UNUserNotificationCenter.current().delegate = self
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
 }

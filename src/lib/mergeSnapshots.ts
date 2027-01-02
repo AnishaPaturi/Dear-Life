@@ -25,6 +25,11 @@ export function mergeSnapshots(base: unknown, local: unknown, remote: unknown): 
   const child = (path: string, key: string) => path + '/' + key.replace(/~/g, '~0').replace(/\//g, '~1');
   const read = (o: Record<string, unknown>, k: string) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : missing;
   function merge(b: unknown, l: unknown, r: unknown, path: string): unknown | Missing {
+    // Visit history is append-only; independent first visits must merge even without a base map.
+    if ((path === '/dailyVisits' || path === '/settings/dailyVisits') && object(l) && object(r) &&
+        Object.entries(l).concat(Object.entries(r)).every(([k,v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && v === true)) {
+      return {...l,...r};
+    }
     if (equal(l, r)) return l;
     if (equal(b, l)) return r;
     if (equal(b, r)) return l;

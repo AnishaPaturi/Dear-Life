@@ -21,6 +21,9 @@ export type NavView =
   | 'chapters'
   | 'sanctuary'
   | 'personal'
+  | 'library' | 'goals' | 'vision' | 'balance' | 'badges'
+  | 'period' | 'skincare' | 'body' | 'brain' | 'bucket' | 'homeRoutine' | 'todo'
+  | 'profile'
   | 'settings';
 
 export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
@@ -318,6 +321,7 @@ export interface DashboardWidgetConfig {
 }
 
 export interface PlannerSettings {
+  dailyVisits?: Record<string, true>;
   displayName: string;
   waterGoalMl: number;
   servingSizeMl: number;
@@ -338,6 +342,7 @@ export interface PlannerSettings {
   };
   environmentOverride: 'auto' | TimeOfDay;
   theme?: 'day' | 'night';
+  seasonOverride?: 'auto' | 'winter' | 'spring' | 'summer' | 'autumn';
   /** Explicit opt-in for Fitness widget data on this account. */
   fitnessWidgetEnabled?: boolean;
   /** User choice: manage books directly inside Dear, Life or sync via Booklynn. */

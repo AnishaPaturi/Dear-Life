@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../store/AuthContext';
 import { usePlanner } from '../../store/PlannerContext';
-import { getNotificationPermission, requestNotificationPermission, sendLocalNotification } from '../../utils/notifications';
+import { getNotificationPermission, requestNotificationPermission, sendConfirmedLocalNotification, refreshNotificationPermission } from '../../utils/notifications';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { usePWAInstall } from '../pwa/usePWAInstall';
 import { ConnectedAppsView } from './ConnectedAppsView';
@@ -47,6 +47,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { isInstalled, isIOS } = usePWAInstall();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [notifPerm, setNotifPerm] = useState(getNotificationPermission());
+  React.useEffect(()=>{let active=true;const refresh=()=>{void refreshNotificationPermission().then(p=>{if(active)setNotifPerm(p);});};refresh();window.addEventListener('focus',refresh);return()=>{active=false;window.removeEventListener('focus',refresh);};},[]);
   const [confirmReset, setConfirmReset] = useState(false);
   const [deleteStep, setDeleteStep] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -60,10 +61,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const res = await requestNotificationPermission();
     setNotifPerm(res);
     if (res === 'granted') {
-      sendLocalNotification('Dear, Life', 'Gentle reminders are now enabled for this browser.', 'welcome');
+      await sendConfirmedLocalNotification('Dear, Life', 'Gentle reminders are now enabled on this device.', 'welcome');
       pushToast({ message: 'Notifications enabled', tone: 'success' });
     } else if (res === 'unsupported') {
-      pushToast({ message: 'This browser does not support notifications. In-app reminders remain available.' });
+      pushToast({ message: 'This device does not support notifications. In-app reminders remain available.' });
     }
   };
 
@@ -105,15 +106,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     : 'Not synced yet';
 
   return (
-    <div className="space-y-6 anim-fade-up max-w-3xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="dl-village-settings space-y-6 anim-fade-up max-w-3xl">
+      <div className="dl-settings-header flex flex-wrap items-end justify-between gap-3 rounded-3xl p-5">
         <div>
           <h1 className="font-display text-2xl font-semibold">Settings &amp; Account</h1>
           <p className="mt-0.5 text-sm opacity-75">
             Account security, connected apps, Day/Night theme, personal targets, and offline storage.
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
+        <div className="dl-settings-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           <button
             type="button"
             onClick={() => setTab('general')}
@@ -231,7 +232,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Appearance */}
       <section className="sheet-card space-y-3 p-5 sm:p-6">
         <h2 className="font-display text-base font-semibold">Appearance</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => updateSettings({ theme: 'day' })}
@@ -242,7 +243,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <Sun className="h-4 w-4 text-[#9E1B24]" />
             <div>
               <p className="text-xs font-semibold">Day paper</p>
-              <p className="text-[11px] opacity-75">Warm ivory &amp; crimson</p>
+              <p className="text-[11px] opacity-75">Warm ivory &amp; lavender</p>
             </div>
           </button>
           <button
@@ -254,8 +255,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           >
             <Moon className="h-4 w-4 text-[#C9A24B]" />
             <div>
-              <p className="text-xs font-semibold">Candlelit night</p>
-              <p className="text-[11px] opacity-75">Burgundy &amp; antique gold</p>
+              <p className="text-xs font-semibold">Midnight village</p>
+              <p className="text-[11px] opacity-75">Midnight blue &amp; lavender</p>
             </div>
           </button>
         </div>
@@ -271,6 +272,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <p className="text-xs opacity-75">Off by default. Widgets may be visible to other people using your device. Native widget availability depends on the installed iOS build.</p>
       </section>
 
+      <section className="sheet-card space-y-3 p-5 sm:p-6">
+        <h2 className="font-display text-base font-semibold">Seasonal landscape</h2>
+        <label htmlFor="season-choice" className="block text-sm">Village season</label>
+        <select id="season-choice" value={state.settings.seasonOverride ?? 'auto'} onChange={e => updateSettings({seasonOverride: e.target.value as 'auto' | 'winter' | 'spring' | 'summer' | 'autumn'})} className="w-full rounded-lg border border-[#DFB8BA] bg-transparent px-3 py-2 text-sm">
+          <option value="auto">Automatic (calendar season)</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option>
+        </select>
+        <p className="text-xs opacity-75">Choose a favourite season or let your village change throughout the year.</p>
+      </section>
       {/* Personal preferences */}
       <section className="sheet-card space-y-4 p-5 sm:p-6">
         <h2 className="font-display text-base font-semibold">Daily targets &amp; profile</h2>

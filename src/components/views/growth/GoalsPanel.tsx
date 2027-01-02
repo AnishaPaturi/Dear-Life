@@ -84,7 +84,7 @@ export const GoalsPanel: React.FC = () => {
             return (
               <div
                 key={goal.id}
-                className="sheet-card anim-card-rise flex flex-col justify-between gap-4 p-5 transition-transform duration-200 hover:-translate-y-0.5"
+                className="dl-growth-goal sheet-card anim-card-rise flex flex-col justify-between gap-4 p-5 transition-transform duration-200 hover:-translate-y-0.5"
                 style={{ animationDelay: `${idx * 70}ms` }}
               >
                 <div className="space-y-3">
@@ -114,7 +114,7 @@ export const GoalsPanel: React.FC = () => {
                         transform="rotate(-90 26 26)"
                         style={{ transition: 'stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1)' }}
                       />
-                      <text x="26" y="30" textAnchor="middle" className="tabular-nums text-[11px] font-semibold" fill="#2B1B1E">
+                      <text x="26" y="30" textAnchor="middle" className="tabular-nums text-[11px] font-semibold" fill="var(--text-primary, #2B1B1E)">
                         {pct}%
                       </text>
                     </svg>

@@ -65,18 +65,26 @@ export const WellnessView: React.FC = () => {
   const [moodLevel, setMoodLevel] = useState<MoodLevel>(todayMood?.mood ?? 4);
   const [energy, setEnergy] = useState(todayMood?.energy ?? 7);
   const [moodNote, setMoodNote] = useState(todayMood?.note ?? '');
-  const last14 = useMemo(() => getLastNDates(14, today), [today]);
+  const [selectedMoodDate, setSelectedMoodDate] = useState(today);
+  const [moodMonth, setMoodMonth] = useState(today.slice(0, 7));
+  const monthDays = useMemo(() => {
+    const [year, month] = moodMonth.split('-').map(Number);
+    const offset = new Date(year, month - 1, 1).getDay();
+    const count = new Date(year, month, 0).getDate();
+    return [...Array.from({length: offset}, () => null), ...Array.from({length: count}, (_, i) => moodMonth + '-' + String(i + 1).padStart(2, '0'))];
+  }, [moodMonth]);
+  const selectedMood = state.moodLogs[selectedMoodDate];
 
   const sleepRecords = Object.values(state.sleepLogs).sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="space-y-6 anim-fade-up">
+    <div className="dl-village-wellness space-y-6 anim-fade-up">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">Wellness</h1>
           <p className="mt-0.5 text-sm text-[#6C565A]">Hydration, rest, and emotional check-ins.</p>
         </div>
-        <div className="flex items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
+        <div className="dl-wellness-tabs flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           {([
             ['water', 'Hydration'],
             ['sleep', 'Sleep Dial'],
@@ -86,6 +94,7 @@ export const WellnessView: React.FC = () => {
               key={key}
               type="button"
               onClick={() => setSection(key)}
+              aria-pressed={section === key}
               className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 section === key ? 'bg-white text-[#2B1B1E] shadow-xs' : 'text-[#6C565A] hover:text-[#2B1B1E]'
               }`}
@@ -424,7 +433,7 @@ export const WellnessView: React.FC = () => {
             <h2 className="font-display text-lg font-semibold text-[#2B1B1E]">How are you arriving today?</h2>
             <p className="mt-0.5 text-xs text-[#6C565A]">A quiet check-in with no right or wrong answer.</p>
 
-            <div className="mt-5 grid grid-cols-5 gap-2">
+            <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
               {([1, 2, 3, 4, 5] as MoodLevel[]).map((lvl) => {
                 const active = moodLevel === lvl;
                 return (
@@ -432,7 +441,7 @@ export const WellnessView: React.FC = () => {
                     key={lvl}
                     type="button"
                     onClick={() => setMoodLevel(lvl)}
-                    className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 transition-all ${
+                    className={`dl-wellness-mood flex flex-col items-center gap-1.5 rounded-xl border p-2.5 transition-all ${
                       active
                         ? 'border-[#A62435] bg-[#FDF4F5]'
                         : 'border-[#EDE2E4] bg-white hover:bg-[#FBF8F7]'
@@ -495,28 +504,25 @@ export const WellnessView: React.FC = () => {
 
           <div className="space-y-6 lg:col-span-6">
             <div className="sheet-card p-5">
-              <h2 className="font-display text-base font-semibold text-[#2B1B1E]">14-day mood &amp; energy rhythm</h2>
-              <div className="mt-4 grid grid-cols-7 gap-2">
-                {last14.map((dk) => {
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-base font-semibold text-[#2B1B1E]">Mood calendar</h2>
+                <input type="month" aria-label="Mood calendar month" value={moodMonth} max={today.slice(0,7)} onChange={e => { if (e.target.value) { setMoodMonth(e.target.value); setSelectedMoodDate(e.target.value === today.slice(0,7) ? today : e.target.value + '-01'); } }} className="rounded-lg border border-[#E3D5D7] px-2 py-1 text-xs" />
+              </div>
+              <div className="mt-4 grid grid-cols-7 gap-1 sm:gap-2">
+                {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => <span key={d} className="text-center text-[10px] text-[#6C565A]">{d}</span>)}
+                {monthDays.map((dk,i) => {
+                  if (!dk) return <div key={'blank-'+i} />;
                   const rec = state.moodLogs[dk];
-                  return (
-                    <div
-                      key={dk}
-                      className="flex flex-col items-center gap-1 rounded-lg border border-[#EFE6E7] bg-[#FBF8F7] py-2"
-                      title={rec ? `${formatShortDate(dk)}: ${MOOD_META[rec.mood].label}, Energy ${rec.energy}/10` : `${formatShortDate(dk)}: No entry`}
-                    >
-                      <span className="text-[10px] text-[#6C565A] tabular-nums">{Number(dk.slice(8))}</span>
-                      {rec ? (
-                        <MoodFace level={rec.mood} size={26} selected={dk === today} />
-                      ) : (
-                        <div className="h-[26px] w-[26px] rounded-full border border-dashed border-[#DFCFD1]" />
-                      )}
-                      <span className="text-[10px] text-[#968184] tabular-nums">
-                        {rec ? `E${rec.energy}` : '—'}
-                      </span>
-                    </div>
-                  );
+                  return <button key={dk} type="button" disabled={dk > today} onClick={() => setSelectedMoodDate(dk)} aria-pressed={selectedMoodDate === dk} aria-label={formatShortDate(dk) + ': ' + (rec ? MOOD_META[rec.mood].label : 'No entry')} className="dl-mood-day flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-[#EFE6E7] bg-[#FBF8F7] py-1 disabled:opacity-30">
+                    <span className="text-[10px] text-[#6C565A]">{Number(dk.slice(8))}</span>
+                    {rec ? <MoodFace level={rec.mood} size={24} selected={selectedMoodDate === dk}/> : <span className="h-6 w-6 rounded-full border border-dashed border-[#DFCFD1]"/>}
+                  </button>;
                 })}
+              </div>
+              <div className="dl-mood-detail mt-4 rounded-xl border border-[#EFE6E7] p-3">
+                <p className="text-sm font-medium text-[#2B1B1E]">{formatShortDate(selectedMoodDate)}</p>
+                <p className="mt-1 text-xs text-[#6C565A]">{selectedMood ? MOOD_META[selectedMood.mood].label + ' · Energy ' + selectedMood.energy + '/10' : 'No check-in recorded.'}</p>
+                {selectedMood?.note && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[#2B1B1E]">{selectedMood.note}</p>}
               </div>
             </div>
 

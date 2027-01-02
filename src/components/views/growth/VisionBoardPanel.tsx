@@ -137,7 +137,7 @@ export const VisionBoardPanel: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="dl-vision-board space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-medium uppercase tracking-wider text-[#8C767A]">Vision board</p>
@@ -174,7 +174,7 @@ export const VisionBoardPanel: React.FC = () => {
             >
               {item.type === 'image' && isSafeImageUrl(item.content) ? (
                 <div className="overflow-hidden rounded-xl bg-[#F5EFEE]">
-                  <img src={item.content} alt={item.title} className="h-48 w-full object-cover" />
+                  <img loading="lazy" decoding="async" src={item.content} alt={item.title} className="h-48 w-full object-cover" />
                 </div>
               ) : item.type === 'quote' ? (
                 <div
@@ -288,7 +288,7 @@ export const VisionBoardPanel: React.FC = () => {
                 <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
               </label>
               {editing.content && isSafeImageUrl(editing.content) && (
-                <img src={editing.content} alt="Preview" className="h-36 w-full rounded-lg object-cover" />
+                <img loading="lazy" decoding="async" src={editing.content} alt="Preview" className="h-36 w-full rounded-lg object-cover" />
               )}
             </div>
           ) : (
