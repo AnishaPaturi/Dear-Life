@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FOOD_CATALOGUE, searchFoodCatalogue } from '../src/modules/nutrition/foodCatalogue';
 import { portionEstimate, parseMealLocally, readEstimate } from '../src/modules/nutrition/kittyAssistant';
-import { getFastingElapsedMs, scaleFoodItem, summarizeDailyNutrition } from '../src/modules/nutrition/nutritionEngine';
+import { getFastingElapsedMs, scaleFoodItem, summarizeDailyNutrition, summarizeNutritionPeriod } from '../src/modules/nutrition/nutritionEngine';
 import type { FastingSession, FoodLog } from '../src/types/nutrition';
 
-test('FOOD_CATALOGUE loads full Kitty Bites catalogue', () => {
+test('FOOD_CATALOGUE loads the Nourishment catalogue', () => {
   assert.ok(FOOD_CATALOGUE.length >= 20, `Expected >= 20 foods, got ${FOOD_CATALOGUE.length}`);
   const idli = searchFoodCatalogue('idli');
   assert.ok(idli.length > 0, 'Should find Idli in catalogue');
@@ -38,6 +38,37 @@ test('scaleFoodItem and summarizeDailyNutrition preserve null micronutrients', (
   assert.equal(summary.calories, 100);
   assert.equal(summary.fiberG, null);
   assert.equal(summary.micros.ironMg, null);
+});
+
+test('summarizeNutritionPeriod ignores outside dates and averages only logged days', () => {
+  const base = (id: string, date: string, calories: number): FoodLog => ({
+    id,
+    loggedDate: date,
+    mealSlot: 'lunch',
+    foodName: 'Test meal',
+    quantity: 1,
+    unit: 'serving',
+    calories,
+    proteinG: 10,
+    carbsG: 20,
+    fatG: 5,
+    fiberG: null,
+    sugarG: null,
+    sodiumMg: null,
+    sourceType: 'measured',
+    loggedAt: `${date}T12:00:00Z`,
+  });
+  const result = summarizeNutritionPeriod([
+    base('a', '2026-12-21', 500),
+    base('b', '2026-12-22', 700),
+    base('c', '2026-12-20', 900),
+  ], ['2026-12-21', '2026-12-22', '2026-12-23']);
+  assert.equal(result.datesWithLogs, 2);
+  assert.equal(result.calories, 1200);
+  assert.equal(result.averageCalories, 600);
+  assert.equal(result.averageProteinG, 10);
+  assert.equal(result.averageCarbsG, 20);
+  assert.equal(result.averageFatG, 5);
 });
 
 test('getFastingElapsedMs computes accurate elapsed time across pause and resume', () => {

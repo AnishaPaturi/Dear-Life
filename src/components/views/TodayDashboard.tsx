@@ -29,7 +29,6 @@ import {
   Wallet,
   Wind,
 } from 'lucide-react';
-import { useAuth } from '../../store/AuthContext';
 import { usePlanner } from '../../store/PlannerContext';
 import { NavView, WidgetId } from '../../types/planner';
 import {
@@ -45,7 +44,6 @@ import {
   toLocalDateKey,
 } from '../../utils/dates';
 import { FocusTree } from '../illustrations/FocusTree';
-import { LivingLandscape } from '../illustrations/LivingLandscape';
 import { MovementRing } from '../illustrations/MovementRing';
 import { SleepDial } from '../illustrations/SleepDial';
 import { WaterGlass } from '../illustrations/WaterGlass';
@@ -102,7 +100,6 @@ function pastelBgFor(hex: string): string {
 }
 
 export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) => {
-  const { user } = useAuth();
   const {
     state,
     toggleHabit,
@@ -116,21 +113,6 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
     updateLifeCategory,
     getTimerElapsedMs,
   } = usePlanner();
-
-  const resolvedUserName = useMemo(() => {
-    const custom = state.settings.displayName?.trim();
-    if (custom) return custom;
-    const meta = user?.user_metadata as Record<string, unknown> | undefined;
-    const metaName = [meta?.name, meta?.full_name, meta?.display_name].find(
-      (v): v is string => typeof v === 'string' && v.trim().length > 0,
-    );
-    if (metaName) return metaName.trim().split(/\s+/)[0];
-    if (user?.email) {
-      const local = user.email.split('@')[0]?.split(/[._+-]/)[0] || '';
-      if (local) return local.charAt(0).toUpperCase() + local.slice(1);
-    }
-    return '';
-  }, [state.settings.displayName, user]);
 
   const [now, setNow] = useState(new Date());
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -174,7 +156,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
 
   const monthPrefix = today.slice(0, 7);
   const financeCurrency = state.financeSettings?.currency || 'INR';
-  const financeMonthlyBudget = state.financeSettings?.monthlyBudget ?? 35000;
+  const financeMonthlyBudget = state.financeSettings?.monthlyBudget ?? 0;
   const financeMonthTxs = (state.financeTransactions ?? []).filter((tx) =>
     tx.date.startsWith(monthPrefix),
   );
@@ -285,21 +267,6 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
 
   return (
     <div className="space-y-5 anim-fade-up">
-      {/* Scenic Hero Meadow Banner (Frames 00:01–00:03) */}
-      <LivingLandscape
-        period={period}
-        userName={resolvedUserName}
-        habits={activeHabits}
-        todayLogs={dayHabitLogs}
-        habitsDone={habitsDone}
-        habitsTotal={dueHabits.length}
-        waterPct={waterPct}
-        focusMinutesToday={focusTodayMins}
-        dateLabel={formatReadableDate(today)}
-        onNavigate={(v) => onNavigate(v)}
-        onToggleHabit={(hid) => toggleHabit(hid, today)}
-      />
-
       {/* Row 1: Habits (5-col pastel bento grid) + Drink water + Sleep circular dial (Frames 00:04–00:05) */}
       <div className="grid gap-4 lg:grid-cols-12 anim-card-rise anim-stagger-1">
         {(isVisible('habits') || isVisible('garden')) && (

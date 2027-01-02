@@ -30,7 +30,7 @@ try {
     await p.close();
   };
   await run('diary', async ({ p, click, label, check }) => {
-    await click('Kitty Bites');
+    await click('Nourishment');
     await click('Log');
     await check('123 / 2000')
     await label('Diary date').fill('2025-01-01');
@@ -46,7 +46,7 @@ try {
     await label('Calories').fill('90');
     await click('Save food')
     await p.reload();
-    await click('Kitty Bites');
+    await click('Nourishment');
     await p.getByPlaceholder(/Search foods/).fill('0012345');
     await check('90 kcal')
     await click('Log');
@@ -61,7 +61,7 @@ try {
     await check('123 / 2000')
   });
   await run('kitchen', async ({ p, click, label, check }) => {
-    await click('Kitty Bites');
+    await click('Nourishment');
     await click('Kitchen & Grocery')
     await label('Pantry item').fill('Oats');
     await label('Quantity').fill('500 g');
@@ -80,7 +80,7 @@ try {
     await click('Log serving');
     await check('123 / 2000')
     await p.reload();
-    await click('Kitty Bites');
+    await click('Nourishment');
     await click('Kitchen & Grocery');
     await check('Logged');
     await check('Oats · 500 g')
@@ -101,11 +101,11 @@ try {
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390)
   });
   await run('input', async ({ p, click, label, check }) => {
-    await click('Kitty Bites')
+    await click('Nourishment')
     await p.evaluate(()=>{window.BarcodeDetector=class{async detect(){return [{rawValue:'1234567890123'}]}}})
     await label('Scan product barcode').setInputFiles('public/pwa-192x192.png');
     await check('Scanned 1234567890123')
-    await click('Kitty AI');
+    await click('Nourishment AI Coach');
     await label('Meal photo').setInputFiles('public/pwa-192x192.png');
     await check('sends this photo');
     await click('Analyze Meal');
@@ -192,7 +192,7 @@ try {
     await check('QA plan')
     await p.evaluate(()=>localStorage.setItem('dear_life_nutrition_v1','invalid'))
     await p.reload();
-    await check('Kitty Bites cannot save');
+    await check('Nourishment cannot save');
     assert.equal(await p.evaluate(()=>localStorage.getItem('dear_life_nutrition_v1')),'invalid')
   });
   await run('backup', async ({ p, click, label, check }) => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { describe, it } from 'node:test';
-import { createStarterState } from '../../../store/defaults';
+import { createEmptyState } from '../../../store/defaults';
 import { PlannerState } from '../../../types/planner';
 import { computeGoalProgress } from '../../../utils/achievements';
 import { buildBooklynnDeepLink } from '../booklynnHandler';
@@ -62,7 +62,7 @@ function createConnectedTestState(overrides?: {
   calendarLayerEnabled?: boolean;
   includeAudiobooksInBookGoals?: boolean;
 }): PlannerState {
-  const base = createStarterState();
+  const base = createEmptyState();
   const intState = createInitialIntegrationState();
   intState.connections.booklynn = {
     ...intState.connections.booklynn,
@@ -98,6 +98,20 @@ function createConnectedTestState(overrides?: {
           condition: 'minutes',
           threshold: 20,
         },
+      },
+    ],
+    books: [
+      {
+        id: 'book_manual_1',
+        title: 'Existing manual book',
+        author: 'Test Author',
+        spineColor: '#B9A3E3',
+        status: 'reading',
+        totalPages: 120,
+        pagesRead: 32,
+        minutesRead: 0,
+        notes: '',
+        source: 'manual',
       },
     ],
     integrationState: intState,
@@ -145,6 +159,13 @@ describe('Dear, Life — Connected Apps & Booklynn Integration Suite', () => {
     assert.equal(defaults.voice_notes, false);
     assert.equal(defaults.reading_time, true);
     assert.equal(defaults.audiobook_listening_time, true);
+  });
+
+  it('keeps the nutrition integration ID while displaying its Nourishment name', () => {
+    const nourishment = INTEGRATION_PROVIDERS.find((provider) => provider.id === 'kitty_bites');
+    assert.ok(nourishment);
+    assert.equal(nourishment.name, 'Nourishment');
+    assert.equal(nourishment.availability, 'active');
   });
 
   // 2. Expired code & invalid HMAC signature

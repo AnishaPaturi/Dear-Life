@@ -1,4 +1,4 @@
-// Centralized Design Tokens for Dear, Life + Kitty Bites
+// Centralized Design Tokens for Dear, Life and Nourishment
 // Preserves the approved Dear, Life warm ivory/parchment & deep burgundy/red aesthetic.
 
 export const DEAR_LIFE_TOKENS = {

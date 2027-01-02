@@ -19,6 +19,8 @@ import type {
 import { toLocalDateKey } from '../../utils/dates';
 import { scaleFoodItem, summarizeDailyNutrition, type DailyNutritionSummary } from './nutritionEngine';
 
+import { addFastingSession, applyFastingEdit, createFastingSession, isOpenFast, type FastingDraft } from './fastingSchedule';
+
 interface NutritionState {
   foodLogs: FoodLog[];
   customFoods: FoodItem[];
@@ -94,7 +96,9 @@ interface NutritionContextValue extends NutritionState {
   addPantryItem: (item: Omit<PantryItem, 'id'>) => void;
   addGroceryItem: (item: Omit<GroceryItem, 'id'>) => void;
   toggleGroceryItem: (id: string) => void;
-  startFasting: (protocol: string, targetHours: number) => void;
+  startFasting: (protocol: string, targetHours: number, startedAt?: string, notes?: string) => void;
+  updateFasting: (id: string, draft: FastingDraft) => void;
+  deleteFasting: (id: string) => void;
   pauseFasting: () => void;
   resumeFasting: () => void;
   endFasting: (completed: boolean) => void;
@@ -262,32 +266,46 @@ function ScopedNutrition({ storageKey, children }: { storageKey: string; childre
     }));
   }, []);
 
-  const startFasting = useCallback((protocol: string, targetHours: number) => {
-    const session: FastingSession = {
-      id: crypto.randomUUID(),
-      protocol,
-      targetHours,
-      startedAt: new Date().toISOString(),
-      accumulatedPausedMs: 0,
-      status: 'active',
-    };
-    setState((prev) => ({ ...prev, fastingSessions: [session, ...prev.fastingSessions] }));
+  const startFasting = useCallback((_protocol: string, targetHours: number, startedAt = new Date().toISOString(), notes?: string) => {
+    const session = createFastingSession(crypto.randomUUID(), { targetHours, startedAt, notes });
+    if (!session) return;
+    setState(prev => {
+      const fastingSessions = addFastingSession(prev.fastingSessions, session);
+      return fastingSessions === prev.fastingSessions ? prev : { ...prev, fastingSessions };
+    });
+  }, []);
+
+  const updateFasting = useCallback((id: string, draft: FastingDraft) => {
+    setState(prev => {
+      const current = prev.fastingSessions.find(s => s.id === id);
+      if (!current) return prev;
+      const updated = applyFastingEdit(current, draft);
+      if (!updated) return prev;
+      return { ...prev, fastingSessions: prev.fastingSessions.map(s => s.id === id ? updated : s) };
+    });
+  }, []);
+
+  const deleteFasting = useCallback((id: string) => {
+    setState(prev => ({ ...prev, fastingSessions: prev.fastingSessions.filter(s => s.id !== id || isOpenFast(s)) }));
   }, []);
 
   const pauseFasting = useCallback(() => {
-    setState((prev) => ({
+    if (!activeFasting) return;
+    const pausedAt = new Date().toISOString();
+    setState(prev => ({
       ...prev,
-      fastingSessions: prev.fastingSessions.map((s) =>
-        s.status === 'active' ? { ...s, status: 'paused', pausedAt: new Date().toISOString() } : s,
+      fastingSessions: prev.fastingSessions.map(s =>
+        s.id === activeFasting.id && s.status === 'active' ? { ...s, status: 'paused', pausedAt } : s,
       ),
     }));
-  }, []);
+  }, [activeFasting]);
 
   const resumeFasting = useCallback(() => {
+    if (!activeFasting) return;
     setState((prev) => ({
       ...prev,
       fastingSessions: prev.fastingSessions.map((s) => {
-        if (s.status !== 'paused' || !s.pausedAt) return s;
+        if (s.id !== activeFasting.id || s.status !== 'paused' || !s.pausedAt) return s;
         const pausedDuration = Math.max(0, Date.now() - Date.parse(s.pausedAt));
         return {
           ...s,
@@ -297,21 +315,23 @@ function ScopedNutrition({ storageKey, children }: { storageKey: string; childre
         };
       }),
     }));
-  }, []);
+  }, [activeFasting]);
 
   const endFasting = useCallback((completed: boolean) => {
+    if (!activeFasting) return;
+    const endedAt = new Date().toISOString();
     setState((prev) => ({
       ...prev,
       fastingSessions: prev.fastingSessions.map((s) =>
-        s.status === 'active' || s.status === 'paused'
-          ? { ...s, status: completed ? 'completed' : 'cancelled', endedAt: new Date().toISOString() }
+        s.id === activeFasting.id && isOpenFast(s)
+          ? { ...s, status: completed ? 'completed' : 'cancelled', endedAt }
           : s,
       ),
     }));
     if (completed) {
-      domainEvents.emit('fasting.completed', { completedAt: new Date().toISOString() }, 'nutrition');
+      domainEvents.emit('fasting.completed', { completedAt: endedAt }, 'nutrition');
     }
-  }, []);
+  }, [activeFasting]);
 
   const addBodyMeasurement = useCallback((m: Omit<BodyMeasurement, 'id'>) => {
     setState((prev) => ({
@@ -356,6 +376,8 @@ function ScopedNutrition({ storageKey, children }: { storageKey: string; childre
     addGroceryItem,
     toggleGroceryItem,
     startFasting,
+    updateFasting,
+    deleteFasting,
     pauseFasting,
     resumeFasting,
     endFasting,
@@ -364,9 +386,9 @@ function ScopedNutrition({ storageKey, children }: { storageKey: string; childre
   };
 
   return <NutritionContext.Provider value={value}>
-    {syncError && <p role="alert">Kitty Bites could not refresh cloud data. Check your connection before editing.</p>}
+    {syncError && <p role="alert">Nourishment could not refresh cloud data. Check your connection before editing.</p>}
     {(initial.blocked || saveError) && <p role="alert" className="sticky top-0 z-50 bg-amber-100 p-3">
-      Kitty Bites cannot save changes on this device. Check browser storage before leaving this page.
+      Nourishment cannot save changes on this device. Check browser storage before leaving this page.
     </p>}
     {children}
   </NutritionContext.Provider>;

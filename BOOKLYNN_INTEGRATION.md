@@ -278,7 +278,7 @@ Note: unit tests validate the event processor, permission enforcement, idempoten
 | --- | --- |
 | Additive SQL migration + RLS + `delete_my_account` cascade | Ready (needs deployment to live Supabase) |
 | Edge Functions (`link`, `events`, `connections`) + HMAC/nonce | Ready (needs deployment & secrets) |
-| Extensible registry (`booklynn` pending, `kitty_bites` planned) | Complete |
+| Extensible registry (`booklynn` pending, `kitty_bites` planned) | Complete; `kitty_bites` remains an internal compatibility ID and is labeled **Nourishment** in the UI. |
 | Connected Apps UI (Settings tab + header shortcut) | Complete |
 | Illustrated `BooklynnReadingWidget` (all 7 states) | Complete |
 | Bookshelf imported distinction + safe cover + deep link | Complete |

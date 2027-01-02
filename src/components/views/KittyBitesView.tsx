@@ -10,30 +10,28 @@ import {
   ChefHat,
   Clock,
   Mic,
-  Pause,
-  Play,
   Plus,
   Search,
   ShoppingBasket,
   Sparkles,
-  Square,
   Trash2,
   Utensils,
 } from 'lucide-react';
 import { dailyActivity, dailyHydration } from '../../lib/dailyWellness';
 import { usePlanner } from '../../store/PlannerContext';
+import { FastingTracker } from '../../modules/nutrition/FastingTracker';
 import { useNutrition } from '../../modules/nutrition/NutritionContext';
 import { searchFoodCatalogue } from '../../modules/nutrition/foodCatalogue';
 import { portionEstimate, askKittyAssistant, type KittyAssistantResponse } from '../../modules/nutrition/kittyAssistant';
-import { summarizeDailyNutrition, getFastingElapsedMs } from '../../modules/nutrition/nutritionEngine';
+import { summarizeDailyNutrition, summarizeNutritionPeriod } from '../../modules/nutrition/nutritionEngine';
 import { getPlatformCapabilities } from '../../platform/capabilities';
 import { compressImageFile } from '../../utils/image';
 import { Kitchen } from './Kitchen';
 import { CustomFoods } from './CustomFoods';
 import type { MealSlot } from '../../types/nutrition';
-import { toLocalDateKey } from '../../utils/dates';
+import { getLastNDates, toLocalDateKey } from '../../utils/dates';
 
-type KittyTab = 'diary' | 'kitty' | 'kitchen' | 'fasting';
+type KittyTab = 'diary' | 'kitty' | 'kitchen' | 'fasting' | 'progress';
 
 const MEAL_SLOTS: { id: MealSlot; label: string }[] = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -49,23 +47,24 @@ export const KittyBitesView: React.FC = () => {
     removeItem,
     groceryItems,
     goals,
+    bodyMeasurements,
+    updateGoals,
+    addBodyMeasurement,
 
-    activeFasting,
     logFoodFromItem,
     addCustomFoodLog,
     deleteFoodLog,
     addGroceryItem,
     toggleGroceryItem,
-    startFasting,
-    pauseFasting,
-    resumeFasting,
-    endFasting,
   } = useNutrition();
 
   const { state: plannerState, addWater } = usePlanner();
   const [tab, setTab] = useState<KittyTab>('diary');
   const [selectedDate, setSelectedDate] = useState(toLocalDateKey(new Date()));
   const [selectedSlot, setSelectedSlot] = useState<MealSlot>('breakfast');
+  const [goalCalories, setGoalCalories] = useState(String(goals.calorieGoal));
+  const [goalProtein, setGoalProtein] = useState(String(goals.proteinGoalG));
+  const [measurementWeight, setMeasurementWeight] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiResponse, setAiResponse] = useState<KittyAssistantResponse | null>(null);
@@ -134,14 +133,7 @@ export const KittyBitesView: React.FC = () => {
   };
   const [aiLoading, setAiLoading] = useState(false);
   const [newGroceryName, setNewGroceryName] = useState('');
-  const [fastingNow, setFastingNow] = useState(Date.now());
   const capabilities = useMemo(() => getPlatformCapabilities(), []);
-
-  useEffect(() => {
-    if (!activeFasting || activeFasting.status !== 'active') return;
-    const id = window.setInterval(() => setFastingNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [activeFasting]);
 
   const catalogueResults = useMemo(
     () => product && product.barcode === searchQuery ? [product] : searchFoodCatalogue(searchQuery, customFoods),
@@ -157,6 +149,11 @@ export const KittyBitesView: React.FC = () => {
   const waterMl = dailyHydration(plannerState.waterLogs?.[selectedDate] ?? []);
 
   const summary = useMemo(() => summarizeDailyNutrition(dateLogs), [dateLogs]);
+  const periodDates = useMemo(() => getLastNDates(7, selectedDate), [selectedDate]);
+  const periodSummary = useMemo(
+    () => summarizeNutritionPeriod(foodLogs, periodDates),
+    [foodLogs, periodDates],
+  );
   const [portion, setPortion] = useState('1');
   const validPortion = Number(portion) >= 0.01 && Number(portion) <= 100;
 
@@ -231,11 +228,6 @@ export const KittyBitesView: React.FC = () => {
     try { rec.start(); } catch { rec.onerror(); }
   };
 
-  const elapsedMs = activeFasting ? getFastingElapsedMs(activeFasting, fastingNow) : 0;
-  const elapsedHours = Math.floor(elapsedMs / 3600000);
-  const elapsedMins = Math.floor((elapsedMs % 3600000) / 60000);
-  const elapsedSecs = Math.floor((elapsedMs % 60000) / 1000);
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -243,7 +235,7 @@ export const KittyBitesView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E1B24]">
-              Kitty Bites • Nutrition &amp; Wellness
+              Nourishment • Food &amp; Wellness
             </p>
             <h1 className="mt-1 font-serif text-2xl font-semibold text-[#2C181A]">
               Nourish Your Day
@@ -253,9 +245,10 @@ export const KittyBitesView: React.FC = () => {
             {(
               [
                 { id: 'diary', label: 'Food Diary', icon: Utensils },
-                { id: 'kitty', label: 'Kitty AI', icon: Bot },
+                { id: 'kitty', label: 'Nourishment AI Coach', icon: Bot },
                 { id: 'kitchen', label: 'Kitchen & Grocery', icon: ChefHat },
                 { id: 'fasting', label: 'Fasting', icon: Clock },
+                { id: 'progress', label: 'Progress', icon: Calendar },
               ] as const
             ).map(({ id, label, icon: Icon }) => (
               <button
@@ -439,13 +432,13 @@ export const KittyBitesView: React.FC = () => {
         </div>
       )}
 
-      {/* Tab: Kitty AI */}
+      {/* Tab: Nourishment AI Coach */}
       {tab === 'kitty' && (
         <div className="rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-6">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-[#9E1B24]" />
             <h2 className="font-serif text-lg font-semibold text-[#2C181A]">
-              Kitty AI Nutrition Assistant
+              Nourishment AI Coach
             </h2>
           </div>
           <p className="mt-1 text-sm text-[#6E5658]">
@@ -586,65 +579,88 @@ export const KittyBitesView: React.FC = () => {
         </div>
       )}
 
-      {/* Tab: Fasting */}
-      {tab === 'fasting' && (
-        <div className="rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-6">
-          <h2 className="font-serif text-lg font-semibold text-[#2C181A]">Intermittent Fasting</h2>
-          <p className="mt-1 text-sm text-[#6E5658]">
-            Persisted timestamp-based timer — stays accurate across tab closes, reloads, and offline periods.
-          </p>
-          {activeFasting ? (
-            <div className="mt-5 rounded-2xl bg-[#F8F2EE] p-6 text-center">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1B24]">
-                {activeFasting.protocol} • Target {activeFasting.targetHours}h
-              </p>
-              <p className="mt-2 font-mono text-4xl font-semibold text-[#2C181A]">
-                {String(elapsedHours).padStart(2, '0')}:{String(elapsedMins).padStart(2, '0')}:
-                {String(elapsedSecs).padStart(2, '0')}
-              </p>
-              <div className="mt-4 flex justify-center gap-3">
-                {activeFasting.status === 'active' ? (
-                  <button
-                    onClick={pauseFasting}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#EFE6E7] px-4 py-2 text-sm font-medium text-[#2C181A]"
-                  >
-                    <Pause className="h-4 w-4" /> Pause
-                  </button>
-                ) : (
-                  <button
-                    onClick={resumeFasting}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#9E1B24] px-4 py-2 text-sm font-medium text-[#FDFBF9]"
-                  >
-                    <Play className="h-4 w-4" /> Resume
-                  </button>
-                )}
-                <button
-                  onClick={() => endFasting(true)}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#4A7C59] px-4 py-2 text-sm font-medium text-[#FDFBF9]"
-                >
-                  <Square className="h-4 w-4" /> Complete Fast
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-5 flex flex-wrap gap-3">
+      {/* Tab: Progress */}
+      {tab === 'progress' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className="rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-5">
+            <h2 className="font-serif text-lg font-semibold text-[#493951]">7-day Nourishment review</h2>
+            <p className="mt-1 text-sm text-[#806F91]">
+              {periodSummary.datesWithLogs} of 7 dates have logged food.
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3">
               {[
-                { protocol: '14:10', hours: 14 },
-                { protocol: '16:8', hours: 16 },
-                { protocol: '18:6', hours: 18 },
-              ].map((p) => (
-                <button
-                  key={p.protocol}
-                  onClick={() => startFasting(p.protocol, p.hours)}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#9E1B24] px-5 py-2.5 text-sm font-medium text-[#FDFBF9] hover:bg-[#7A1219]"
-                >
-                  <Play className="h-4 w-4" /> Start {p.protocol} Fast
-                </button>
+                ['Calories', periodSummary.averageCalories, 'kcal/day'],
+                ['Protein', periodSummary.averageProteinG, 'g/day'],
+                ['Carbs', periodSummary.averageCarbsG, 'g/day'],
+                ['Fat', periodSummary.averageFatG, 'g/day'],
+              ].map(([label, value, unit]) => (
+                <div key={String(label)} className="rounded-2xl bg-[#F7F1FF] p-4">
+                  <p className="text-xs text-[#806F91]">{label}</p>
+                  <p className="mt-1 text-xl font-semibold text-[#493951]">{value} <span className="text-xs font-normal">{unit}</span></p>
+                </div>
               ))}
             </div>
-          )}
+            {periodSummary.hasAiEstimates && (
+              <p className="mt-3 rounded-xl bg-[#FFF8EF] p-3 text-xs text-[#806F91]">
+                This period includes AI-estimated meals. Confirm portions and treat estimates as guidance, not exact measurements.
+              </p>
+            )}
+          </section>
+
+          <section className="space-y-5 rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-5">
+            <div>
+              <h2 className="font-serif text-lg font-semibold text-[#493951]">Nutrition targets</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <label className="text-xs font-semibold text-[#806F91]">
+                  Calories/day
+                  <input type="number" min="1" max="10000" value={goalCalories} onChange={(event) => setGoalCalories(event.target.value)} className="mt-1 w-full rounded-xl border border-[#D8CBEA] px-3 py-2 text-sm" />
+                </label>
+                <label className="text-xs font-semibold text-[#806F91]">
+                  Protein grams/day
+                  <input type="number" min="1" max="1000" value={goalProtein} onChange={(event) => setGoalProtein(event.target.value)} className="mt-1 w-full rounded-xl border border-[#D8CBEA] px-3 py-2 text-sm" />
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const calories = Number(goalCalories);
+                  const protein = Number(goalProtein);
+                  if (!Number.isFinite(calories) || calories <= 0 || !Number.isFinite(protein) || protein <= 0) return;
+                  updateGoals({ calorieGoal: Math.round(calories), proteinGoalG: Math.round(protein) });
+                }}
+                className="mt-3 inline-flex min-h-[40px] items-center rounded-xl bg-[#493951] px-4 text-sm font-bold text-white"
+              >
+                Save targets
+              </button>
+            </div>
+
+            <div className="border-t border-[#E8DFF1] pt-4">
+              <h3 className="font-serif text-base font-semibold text-[#493951]">Body measurement</h3>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const weight = Number(measurementWeight);
+                  if (!Number.isFinite(weight) || weight <= 0) return;
+                  addBodyMeasurement({ measuredDate: selectedDate, weightKg: weight, notes: '' });
+                  setMeasurementWeight('');
+                }}
+                className="mt-3 flex gap-2"
+              >
+                <input type="number" min="1" max="1000" step="0.1" value={measurementWeight} onChange={(event) => setMeasurementWeight(event.target.value)} placeholder="Weight kg" className="min-w-0 flex-1 rounded-xl border border-[#D8CBEA] px-3 py-2 text-sm" />
+                <button type="submit" className="rounded-xl bg-[#493951] px-4 text-sm font-bold text-white">Save</button>
+              </form>
+              {bodyMeasurements.length > 0 && (
+                <p className="mt-3 text-xs text-[#806F91]">
+                  Latest: {bodyMeasurements[0].measuredDate} · {bodyMeasurements[0].weightKg ?? '—'} kg
+                </p>
+              )}
+            </div>
+          </section>
         </div>
       )}
+
+      {/* Tab: Fasting */}
+      {tab === 'fasting' && <FastingTracker />}
     </div>
   );
 };

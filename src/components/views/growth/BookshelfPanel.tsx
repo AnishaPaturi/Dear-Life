@@ -235,7 +235,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-semibold text-[#2B1B1E]">Library</h2>
+          <h2 className="font-display text-2xl font-semibold text-[#2B1B1E]">My bookshelf</h2>
           <p className="text-xs text-[#6C565A] tabular-nums">
             {completedBooks.length} finished of {state.settings.readingGoalBooks} goal · {totalPagesRead.toLocaleString()} pages on these shelves
           </p>

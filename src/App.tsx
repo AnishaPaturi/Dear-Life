@@ -10,17 +10,19 @@ import {
   CalendarDays,
   Cloud,
   CloudOff,
-  Compass,
+  Library as LibraryIcon,
   Droplets,
   Dumbbell,
   Flower2,
   Home,
+  Heart,
   Link2,
   Loader2,
   LogOut,
   Menu,
   Moon,
   Plus,
+  Sparkles,
   Settings,
   Sun,
   Timer,
@@ -44,6 +46,9 @@ import type { SettingsTab } from './components/views/SettingsView';
 
 const TodayDashboard = lazy(() =>
   import('./components/views/TodayDashboard').then((m) => ({ default: m.TodayDashboard })),
+);
+const WorldHome = lazy(() =>
+  import('./components/world/WorldHome').then((m) => ({ default: m.WorldHome })),
 );
 const HabitsView = lazy(() =>
   import('./components/views/HabitsView').then((m) => ({ default: m.HabitsView })),
@@ -78,19 +83,28 @@ const OriginalChaptersView = lazy(() =>
 const SettingsView = lazy(() =>
   import('./components/views/SettingsView').then((m) => ({ default: m.SettingsView })),
 );
+const SanctuaryView = lazy(() =>
+  import('./components/views/SanctuaryView').then((m) => ({ default: m.SanctuaryView })),
+);
+const PersonalLifeView = lazy(() =>
+  import('./components/views/PersonalLifeView').then((m) => ({ default: m.PersonalLifeView })),
+);
 
 const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'today', label: 'Today', icon: Home },
+  { id: 'today', label: 'My Little World', icon: Sparkles },
+  { id: 'dashboard', label: 'Dashboard', icon: Home },
   { id: 'habits', label: 'Habits', icon: Flower2 },
-  { id: 'nutrition', label: 'Kitty Bites', icon: Utensils },
+  { id: 'nutrition', label: 'Nourishment', icon: Utensils },
   { id: 'wellness', label: 'Wellness', icon: Droplets },
   { id: 'fitness', label: 'Fitness', icon: Dumbbell },
   { id: 'focus', label: 'Focus', icon: Timer },
   { id: 'journal', label: 'Journal', icon: BookHeart },
   { id: 'planner', label: 'Planner', icon: CalendarDays },
-  { id: 'growth', label: 'Growth', icon: Compass },
+  { id: 'growth', label: 'Library', icon: LibraryIcon },
   { id: 'finance', label: 'Finance', icon: Wallet },
   { id: 'chapters', label: 'Chapters', icon: BookOpen },
+  { id: 'sanctuary', label: 'Sanctuary', icon: Sparkles },
+  { id: 'personal', label: 'Personal Life', icon: Heart },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -105,7 +119,11 @@ const ViewSkeleton: React.FC = () => (
   </div>
 );
 
-const BrandMark: React.FC = () => (<img src="/logo.png" className="h-8 w-8 shrink-0 object-contain" alt="" aria-hidden="true" />);
+const BrandMark: React.FC = () => (
+  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#493951] text-[#FFF8EF] shadow-sm" aria-hidden="true">
+    <span className="font-display text-base font-semibold leading-none">D</span>
+  </span>
+);
 
 const AppShell: React.FC = () => {
   const { user, configured, signOut } = useAuth();
@@ -232,10 +250,10 @@ const AppShell: React.FC = () => {
             : 'Synced';
 
   return (
-    <div className="dl-shell flex min-h-[100dvh] bg-[#FDFBF9] text-[#3A1518]">
+    <div className="dl-shell flex min-h-[100dvh] bg-[#FFF8EF] text-[#493951]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#EED8D9] lg:bg-white">
-        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-[#F3E4E5]">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[240px] lg:flex-col lg:border-r lg:border-[#E8DFF1] lg:bg-[#FFFCF8]/95">
+        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-[#E8DFF1]">
           <BrandMark />
           <span className="font-display text-xl font-semibold tracking-tight whitespace-nowrap">
             Dear, Life
@@ -253,11 +271,11 @@ const AppShell: React.FC = () => {
                 className={`flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap ${
                   active
                     ? isNight
-                      ? 'bg-[#48212A] text-[#E6C47F]'
-                      : 'bg-[#F9ECEB] text-[#9E1B24]'
+                      ? 'bg-[#30263F] text-[#D8C8EF]'
+                      : 'bg-[#E7DCF6] text-[#493951]'
                     : isNight
-                      ? 'text-[#CDB59A] hover:bg-[#3A191D] hover:text-[#F6E9D8]'
-                      : 'text-[#6C4B4F] hover:bg-[#FDF4F5] hover:text-[#3A1518]'
+                      ? 'text-[#D8C8EF] hover:bg-[#30263F] hover:text-[#F5EEF9]'
+                      : 'text-[#806F91] hover:bg-[#F7F1FF] hover:text-[#493951]'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
@@ -326,7 +344,7 @@ const AppShell: React.FC = () => {
         </header>
 
         {/* Desktop Subtle Top Bar */}
-        <header className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#EED8D9] lg:bg-[#FDFBF9]/92 lg:px-8 lg:backdrop-blur-md">
+        <header className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-16 lg:items-center lg:justify-between lg:border-b lg:border-[#E8DFF1] lg:bg-[#FFF8EF]/92 lg:px-8 lg:backdrop-blur-md">
           <h2 className="font-display text-lg font-semibold whitespace-nowrap">
             {currentNav.label}
           </h2>
@@ -389,7 +407,8 @@ const AppShell: React.FC = () => {
           ) : (
             <Suspense fallback={<ViewSkeleton />}>
               <div key={view} className="anim-fade-up">
-                {view === 'today' && <TodayDashboard onNavigate={navigate} />}
+                {view === 'today' && <WorldHome onNavigate={navigate} />}
+                {view === 'dashboard' && <TodayDashboard onNavigate={navigate} />}
                 {view === 'habits' && <HabitsView />}
                 {view === 'nutrition' && <KittyBitesView />}
                 {view === 'wellness' && <WellnessView />}
@@ -405,6 +424,8 @@ const AppShell: React.FC = () => {
                 )}
                 {view === 'finance' && <FinanceView />}
                 {view === 'chapters' && <OriginalChaptersView />}
+                {view === 'sanctuary' && <SanctuaryView />}
+                {view === 'personal' && <PersonalLifeView />}
                 {view === 'settings' && (
                   <SettingsView
                     initialTab={settingsTab}
@@ -418,7 +439,7 @@ const AppShell: React.FC = () => {
       </div>
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden" aria-label="Mobile navigation">
-        {([{ id: 'today', label: 'Home', icon: Home }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
+        {([{ id: 'today', label: 'Home', icon: Sparkles }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
           <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === id ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
         ))}
         <button type="button" onClick={() => setProfileOpen(true)} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
@@ -435,7 +456,7 @@ const AppShell: React.FC = () => {
         <div className="max-h-[60dvh] space-y-1 overflow-y-auto">
           <button type="button" onClick={() => {setMoreOpen(false); setProfileOpen(true);}} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><UserRound className="h-5 w-5"/><span>Profile</span></button>
           {NAV_ITEMS.map(({id,label,icon: Icon}) => (
-            <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${view === id ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]' : 'border-[#EED8D9]'}`}><Icon className="h-5 w-5"/><span>{id === 'today' ? 'Home' : label}</span></button>
+            <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${view === id ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]' : 'border-[#EED8D9]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
           ))}
           <button type="button" onClick={() => navigate('settings','connected_apps')} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Link2 className="h-5 w-5"/>Connected Apps</button>
           <button type="button" onClick={() => configured ? void syncNow() : navigate('settings')} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Cloud className="h-5 w-5"/>{syncLabel}</button>

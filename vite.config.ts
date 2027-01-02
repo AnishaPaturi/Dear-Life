@@ -28,8 +28,8 @@ export default defineConfig(() => {
           short_name: 'Dear, Life',
           description:
             'Your warm, interactive digital life planner and personal journal with a living landscape, habit garden, wellness trackers, bookshelf, focus tree, and cloud sync.',
-          theme_color: '#9E1B24',
-          background_color: '#FDFBF9',
+          theme_color: '#B9A3E3',
+          background_color: '#FFF8EF',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -133,8 +133,8 @@ export default defineConfig(() => {
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) return;
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -148,7 +148,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

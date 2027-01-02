@@ -8,6 +8,7 @@ import type {
 
 export type NavView =
   | 'today'
+  | 'dashboard'
   | 'habits'
   | 'nutrition'
   | 'wellness'
@@ -18,9 +19,41 @@ export type NavView =
   | 'growth'
   | 'finance'
   | 'chapters'
+  | 'sanctuary'
+  | 'personal'
   | 'settings';
 
 export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
+
+export type WorldRoomId = 'bedroom' | 'kitchen' | 'library' | 'fitness' | 'study' | 'garden' | 'sanctuary';
+export type WorldFurnitureKind = 'bed' | 'plant' | 'desk' | 'bookshelf' | 'altar' | 'treadmill' | 'island' | 'sofa' | 'lamp' | 'easel';
+export type WorldCharacterStyle = {
+  hair: string;
+  skin: string;
+  outfit: string;
+  accessory: string;
+  eyes: string;
+  shoes: string;
+};
+
+export interface WorldCustomizationState {
+  schemaVersion: 1;
+  legacyMigrated: boolean;
+  selectedRoom: WorldRoomId;
+  characterStyle: WorldCharacterStyle;
+  companionVisible: boolean;
+  lampOn: boolean;
+  furnitureByRoom: Partial<Record<WorldRoomId, Array<{
+    id: string;
+    kind: WorldFurnitureKind;
+    x: number;
+    y: number;
+    rotation: number;
+  }>>>;
+  characterPositions: Partial<Record<WorldRoomId, { x: number; y: number }>>;
+  roomFinishes: Partial<Record<WorldRoomId, 'lavender' | 'rose' | 'sage' | 'twilight'>>;
+  roomDecor: Partial<Record<WorldRoomId, string>>;
+}
 
 export type HabitFrequency = 'daily' | 'weekdays' | 'weekends' | 'custom';
 
@@ -429,6 +462,40 @@ export interface FinanceSettings {
   notes?: string;
 }
 
+export interface MedicationRecord {
+  id: string;
+  name: string;
+  dose: string;
+  time: string;
+  active: boolean;
+  takenDates: string[];
+}
+
+export interface SanctuaryState {
+  devotionalDates: string[];
+  medication: MedicationRecord[];
+}
+
+export interface PersonalLifeItem {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+
+export interface MemoryItem {
+  id: string;
+  title: string;
+  note: string;
+  date: string;
+}
+
+export interface PersonalLifeState {
+  amDates: string[];
+  pmDates: string[];
+  bucket: PersonalLifeItem[];
+  memories: MemoryItem[];
+}
+
 export interface PlannerState {
   version: number;
   habits: Habit[];
@@ -460,6 +527,9 @@ export interface PlannerState {
   financeSettings?: FinanceSettings;
   habitCompletionSources?: Record<string, Record<string, HabitCompletionSourceMeta>>;
   integrationState?: IntegrationStateSnapshot;
+  sanctuaryState?: SanctuaryState;
+  personalLifeState?: PersonalLifeState;
+  worldState?: WorldCustomizationState;
   pendingSync: PendingMutation[];
   lastSyncedAt: string | null;
 }

@@ -5,6 +5,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Download,
   NotebookPen,
   Pencil,
   PiggyBank,
@@ -25,6 +26,7 @@ import { toLocalDateKey } from '../../utils/dates';
 import { FinanceWallet } from '../illustrations/FinanceWallet';
 import { SavingsJar } from '../illustrations/SavingsJar';
 import { Modal } from '../shared/Modal';
+import { financeTransactionsToCsv } from '../../lib/financeExport';
 
 const CATEGORIES: FinanceCategory[] = [
   'Bills',
@@ -138,7 +140,7 @@ export const FinanceView: React.FC = () => {
   const transactions = state.financeTransactions ?? [];
   const budgets = state.financeBudgets ?? [];
   const savingsGoals = state.financeSavingsGoals ?? [];
-  const settings = state.financeSettings ?? { currency: 'INR', monthlyBudget: 35000, notes: '' };
+  const settings = state.financeSettings ?? { currency: 'INR', monthlyBudget: 0, notes: '' };
   const currency = settings.currency || 'INR';
   const symbol = getCurrencySymbol(currency);
   const monthlyBudget = Math.max(0, settings.monthlyBudget || 0);
@@ -428,6 +430,19 @@ export const FinanceView: React.FC = () => {
     setSettingsOpen(false);
   };
 
+  const exportTransactions = () => {
+    const monthTransactions = transactions.filter((transaction) => transaction.date.startsWith(monthKey));
+    const csv = financeTransactionsToCsv(monthTransactions);
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `dear-life-finance-${monthKey}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
   return (
     <div className="space-y-5 anim-fade-up">
       {/* Page Header & Month Switcher */}
@@ -460,6 +475,14 @@ export const FinanceView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={exportTransactions}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--border-ruled)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-muted)] hover:border-[#493951]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export
+          </button>
           <button
             type="button"
             onClick={openSettings}
@@ -1455,7 +1478,7 @@ export const FinanceView: React.FC = () => {
               min="0"
               value={draftMonthlyBudget}
               onChange={(e) => setDraftMonthlyBudget(e.target.value)}
-              placeholder="35000"
+              placeholder="Set a monthly budget"
               className="w-full rounded-xl border border-[#DFB8BA] px-3 py-2 text-sm text-[#3A1518] tabular-nums"
             />
           </div>

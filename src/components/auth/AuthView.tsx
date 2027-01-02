@@ -70,14 +70,14 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMode = 'signin' }) =>
           : 'Your little world awaits.';
 
   return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-[#FDFBF9] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[#DFB8BA] bg-white p-7 sm:p-9 shadow-[0_4px_0_#F4E2E3]">
+    <main className="auth-sanctuary flex min-h-[100dvh] items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-3xl border border-[#D8CBEA] bg-white/95 p-7 sm:p-9 shadow-[0_20px_60px_rgba(73,57,81,0.12)]">
         {/* Original Dear, Life diary mark */}
         <div className="flex flex-col items-center text-center">
           <svg viewBox="0 0 48 48" className="h-12 w-12" aria-hidden="true">
-            <rect width="48" height="48" rx="12" fill="#9E1B24" />
-            <path d="M12.5 16c0-1.8 1.5-3.2 3.3-3.2h6c1.2 0 2 .8 2 1.8v19.2c-1.6-1.2-3.7-1.7-6-1.7h-2c-1.8 0-3.3-1.5-3.3-3.3V16z" fill="#FDFBF9" />
-            <path d="M35.5 16c0-1.8-1.5-3.2-3.3-3.2h-6c-1.2 0-2 .8-2 1.8v19.2c1.6-1.2 3.7-1.7 6-1.7h2c1.8 0 3.3-1.5 3.3-3.3V16z" fill="#F3D8D6" />
+            <rect width="48" height="48" rx="12" fill="#493951" />
+            <path d="M12.5 16c0-1.8 1.5-3.2 3.3-3.2h6c1.2 0 2 .8 2 1.8v19.2c-1.6-1.2-3.7-1.7-6-1.7h-2c-1.8 0-3.3-1.5-3.3-3.3V16z" fill="#FFF8EF" />
+            <path d="M35.5 16c0-1.8-1.5-3.2-3.3-3.2h-6c-1.2 0-2 .8-2 1.8v19.2c1.6-1.2 3.7-1.7 6-1.7h2c1.8 0 3.3-1.5 3.3-3.3V16z" fill="#E7DCF6" />
             <path d="M24 14.8c0-2.6 2.2-4.8 4.8-4.8-.2 2.8-2.2 5-4.8 4.8z" fill="#FDFBF9" />
             <path d="M24 14.8c0-2.6-2.2-4.8-4.8-4.8.2 2.8 2.2 5 4.8 4.8z" fill="#E8B3BB" />
             <path d="M24 14.6v19.4" stroke="#9E1B24" strokeWidth="1.6" strokeLinecap="round" />
