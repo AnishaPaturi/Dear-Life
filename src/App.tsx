@@ -49,9 +49,6 @@ import type { SettingsTab } from './components/views/SettingsView';
 const TodayDashboard = lazy(() =>
   import('./components/views/TodayDashboard').then((m) => ({ default: m.TodayDashboard })),
 );
-const WorldHome = lazy(() =>
-  import('./components/world/WorldHome').then((m) => ({ default: m.WorldHome })),
-);
 const HabitsView = lazy(() =>
   import('./components/views/HabitsView').then((m) => ({ default: m.HabitsView })),
 );
@@ -95,7 +92,6 @@ const PersonalLifeView = lazy(() =>
 const growthPages = {library:'bookshelf',goals:'goals',vision:'vision',balance:'balance',badges:'badges'} as const;
 const chapterPages = {period:'period',skincare:'skincare',body:'body',brain:'brain',bucket:'bucket',homeRoutine:'home'} as const;
 const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'today', label: 'My Little World', icon: Sparkles },
   { id: 'dashboard', label: 'Dashboard', icon: Home },
   { id: 'habits', label: 'Habits', icon: Flower2 },
   { id: 'nutrition', label: 'Nourishment', icon: Utensils },
@@ -156,7 +152,7 @@ const AppShell: React.FC = () => {
     addWater,
     saveHabit,
   } = usePlanner();
-  const [view, setView] = useState<NavView>('today');
+  const [view, setView] = useState<NavView>('dashboard');
   const [growthTab, setGrowthTab] = useState<GrowthTab>('bookshelf');
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
   const [moreOpen, setMoreOpen] = useState(false);
@@ -220,13 +216,15 @@ const AppShell: React.FC = () => {
   // Handle PWA launcher shortcut URLs (/?view=journal, etc.)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const v = params.get('view') as NavView | null;
+    const requested = params.get('view');
+    const v = (requested === 'today' ? 'dashboard' : requested) as NavView | null;
     if (v && NAV_ITEMS.some((item) => item.id === v)) {
       setView(v);
     }
   }, []);
 
   const navigate = (next: NavView, subTab?: string) => {
+    if (next === 'today') next = 'dashboard';
     if (next === 'growth' && subTab) {
       setGrowthTab(subTab as GrowthTab);
     }
@@ -352,7 +350,7 @@ const AppShell: React.FC = () => {
           <button type="button" onClick={() => setMoreOpen(true)} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center"><Menu className="h-5 w-5" /></button>
           <button
             type="button"
-            onClick={() => navigate('today')}
+            onClick={() => navigate('dashboard')}
             className="flex items-center gap-2 whitespace-nowrap"
           >
             <BrandMark />
@@ -442,7 +440,6 @@ const AppShell: React.FC = () => {
           ) : (
             <Suspense fallback={<ViewSkeleton />}>
               <div key={view} className="anim-fade-up">
-                {view === 'today' && <WorldHome onNavigate={navigate} />}
                 {view === 'dashboard' && <TodayDashboard onNavigate={navigate} />}
                 {view === 'habits' && <HabitsView />}
                 {view === 'nutrition' && <KittyBitesView />}
@@ -507,7 +504,7 @@ const AppShell: React.FC = () => {
       </div>
 
       <nav className="dl-bottom-nav fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden" aria-label="Mobile navigation">
-        {([{ id: 'today', label: 'Home', icon: Sparkles }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
+        {([{ id: 'dashboard', label: 'Home', icon: Home }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
           <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === id ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
         ))}
         <button type="button" onClick={() => navigate('profile')} aria-current={view === 'profile' ? 'page' : undefined} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
