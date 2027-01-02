@@ -9,8 +9,9 @@ interface BookCoverArtProps {
 }
 
 export const BookCoverArt: React.FC<BookCoverArtProps> = ({ book, index, size = 'lg' }) => {
-  if (book.coverUrl && isSafeImageUrl(book.coverUrl)) {
-    return <img src={book.coverUrl} alt={book.title} className="h-full w-full object-cover" />;
+  const [failedUrl, setFailedUrl] = React.useState<string | undefined>();
+  if (book.coverUrl && failedUrl !== book.coverUrl && isSafeImageUrl(book.coverUrl)) {
+    return <img src={book.coverUrl} alt={book.title} onError={() => setFailedUrl(book.coverUrl)} className="h-full w-full object-contain" />;
   }
 
   const pattern = index % 4;
