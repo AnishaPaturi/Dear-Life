@@ -26,6 +26,7 @@ import {
   Task,
   VisionItem,
   WorkoutSession,
+  WorldCustomizationState,
 } from '../types/planner';
 import {
   createInitialConnection,
@@ -43,6 +44,7 @@ import { computeSleepDurationMinutes, toLocalDateKey, uid } from '../utils/dates
 import { sendLocalNotification } from '../utils/notifications';
 import { createEmptyState } from './defaults';
 import { approveWeeklyPlan, normalizePlanDay, upsertPlanDay } from '../lib/fitnessPlan';
+import { normalizeWorldCustomization } from '../lib/world';
 import { useAuth } from './AuthContext';
 import {
   clearAccountLocalData,
@@ -168,6 +170,9 @@ interface PlannerContextValue {
   updateSettings: (partial: Partial<PlannerSettings>) => void;
   updateSanctuaryState: (partial: Partial<SanctuaryState>) => void;
   updatePersonalLifeState: (partial: Partial<PersonalLifeState>) => void;
+  updateWorldState: (
+    next: WorldCustomizationState | ((current: WorldCustomizationState) => WorldCustomizationState),
+  ) => void;
   flushPendingSync: () => void;
   syncNow: () => Promise<boolean>;
   exportData: () => string;
@@ -257,6 +262,7 @@ export function mergeWithDefaults(loaded: Partial<PlannerState>): PlannerState {
       bucket: loaded.personalLifeState?.bucket ?? [],
       memories: loaded.personalLifeState?.memories ?? [],
     },
+    worldState: normalizeWorldCustomization(loaded.worldState),
     pendingSync: loaded.pendingSync ?? [],
   };
 }
@@ -1806,6 +1812,17 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [mutate],
   );
 
+  const updateWorldState = useCallback(
+    (next: WorldCustomizationState | ((current: WorldCustomizationState) => WorldCustomizationState)) => {
+      mutate((prev) => {
+        const current = normalizeWorldCustomization(prev.worldState);
+        const updated = typeof next === 'function' ? next(current) : next;
+        return { ...prev, worldState: normalizeWorldCustomization(updated) };
+      });
+    },
+    [mutate],
+  );
+
   const syncNow = useCallback(async (): Promise<boolean> => {
     if (!configured || !user) {
       pushToast({ message: 'Cloud sync activates when Supabase environment variables are configured.' });
@@ -1948,6 +1965,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       updateSettings,
       updateSanctuaryState,
       updatePersonalLifeState,
+      updateWorldState,
       flushPendingSync,
       syncNow,
       exportData,
@@ -2030,6 +2048,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
       updateSettings,
       updateSanctuaryState,
       updatePersonalLifeState,
+      updateWorldState,
       flushPendingSync,
       syncNow,
       exportData,

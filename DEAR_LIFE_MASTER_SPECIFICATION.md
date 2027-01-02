@@ -60,9 +60,9 @@ this concise index records implementation state and does not reduce its scope.
 | Booklynn | Authoritative library metadata, reading activity, sync, statistics | Existing integration scaffolding; live cross-app sync blocked |
 | Finance | Transactions, accounts, budgets, savings, reports | Existing but incomplete |
 | Personal life | Habits, growth, wellness, mindfulness, sleep, skincare, journal, memories | Existing but incomplete |
-| Devotional Sanctuary | Verified Hanuman Chalisa, audio, logs, routines, collection, reminders | Missing; content rights/source verification also required |
-| Mythology Library | Verified daily assignment, stories, collections, encyclopedia, progress, audio | Missing; source/rights registry required |
-| Medication Tracker | User-entered medications, schedules, confirmed doses, reminders, refill, private reports | Missing; native scheduling and backend support also required |
+| Devotional Sanctuary | Verified Hanuman Chalisa, audio, logs, routines, collection, reminders | An explicit-completion UI and original reflection exist; verified scripture/audio catalog, rights, routines and durable sync remain incomplete |
+| Mythology Library | Verified daily assignment, stories, collections, encyclopedia, progress, audio | An original reflection UI exists; sourced story catalog, assignment, collections, audio and rights remain incomplete |
+| Medication Tracker | User-entered medications, schedules, confirmed doses, reminders, refill, private reports | Account-snapshot records, explicit dose confirmation and foreground reminders exist; durable native scheduling, backend/RLS and refill/report workflows remain incomplete |
 | Profile and settings | Profile, themes, notifications, privacy, accessibility, data controls | Existing but incomplete |
 | AI | Fitness/nutrition assistance with validation, privacy, fallback, cancellation | Existing nutrition endpoint/client; incomplete and externally dependent |
 | Offline and sync | Local persistence, outbox, retries, conflicts, cross-device updates | Existing but incomplete; end-to-end guarantees unverified |
@@ -74,20 +74,20 @@ this concise index records implementation state and does not reduce its scope.
 |---|---|---|
 | 0 — Audit | Existing and verified (repository/source and local web baseline) | Audit and parity artifacts record scope; live Supabase, deployed services, and external reference-app checks remain unverified. |
 | 1 — Foundation | Implemented but incomplete | React/Vite shell and lavender palette are in place; My Little World is primary Home and the Today Dashboard is separate. App-wide visual parity and synchronization guarantees remain. |
-| 2 — 2.5D world | Implemented but incomplete | Seven distinct SVG room scenes, hit-tested furniture destinations, character movement, layers, texture, lighting and responsive layout exist. Production engine choice, measured performance, pathfinding, collision and full viewport/device tests remain. |
-| 3 — Customization | Implemented but incomplete | Layered customizable character, animated pet, per-room furniture instances, move/rotate/store/add, palette and decor controls persist locally. Complete wardrobe/assets, wall/floor editor, cloud sync and device verification remain. |
+| 2 — 2.5D world | Implemented but incomplete | Seven distinct SVG room scenes, hit-tested furniture destinations, A* routing, rotated character/furniture footprints, blocked-goal handling and responsive screenshot coverage exist. Renderer selection, sprite-bound tuning, measured performance, native WebView and accessibility checks remain. |
+| 3 — Customization | Implemented but incomplete | Layered customizable character, animated pet, per-room furniture instances and editing controls are stored in the account-scoped Planner snapshot/outbox; local-preview reload and legacy account-boundary migration are tested. Authenticated cross-device convergence, complete wardrobe/assets, wall/floor editor and device verification remain. |
 | 4 — Productivity | Existing but incomplete | Planner, tasks, habits, focus, and routines exist in part; acceptance coverage remains incomplete. |
 | 5 — Fitness | Existing but incomplete | Workout recording, plan logic, guided strength-session logic, and unit tests exist; reference parity and device/cloud checks remain. |
 | 6 — Nourishment | Existing but incomplete | Food diary, catalogue, barcode lookup, AI-assisted estimates, kitchen, fasting, and hydration-related integrations exist; parity is not complete. |
 | 7 — Booklynn | Existing but incomplete / externally blocked | Dear, Life integration infrastructure exists; Booklynn Railway/Flutter deployment and authenticated live round trip are pending. |
 | 8 — Finance | Existing but incomplete | Transactions, budgets, savings, and reports are present; accounts and broader requirements remain. |
 | 9 — Personal life | Existing but incomplete | Several trackers exist; skincare, sleep, routine, journal, and memory acceptance needs verification. |
-| 10 — Devotional Sanctuary | Missing / externally blocked | No module or verified text/audio registry found. |
-| 11 — Mythology Library | Missing / externally blocked | No curated story assignment/content engine found. |
-| 12 — Medication Tracker | Missing / externally blocked | No medication domain or durable native reminder scheduler found. |
+| 10 — Devotional Sanctuary | Implemented but incomplete / externally blocked | Explicit completion and an original reflection UI exist; verified scripture/audio sources, content rights, richer routines, durable sync and reminders remain. |
+| 11 — Mythology Library | Implemented but incomplete / externally blocked | An original reflection UI exists; a cited story catalog, daily assignment, collection/progress model, rights and audio remain. |
+| 12 — Medication Tracker | Implemented but incomplete / externally blocked | Explicit medication/dose records and foreground reminders exist in account snapshot state; native closed-app scheduling, deployed RLS, timezone and device validation remain. |
 | 13 — Profile and world polish | Existing but incomplete | Settings and visual components exist; required profile, themes, accessibility, and world polish are not complete. |
 | 14 — Integration | Existing but incomplete | Account-scoped outbox and conflict handling exist; complete offline, cross-device, and notification behavior is not verified. |
-| 15 — Final verification | Existing but incomplete | Local typecheck, 93 unit tests, 21 integration tests and PWA build pass; one 749 × 668 browser visual/interaction pass was performed. Live integrations, CI, iOS, complete mobile/desktop screenshots and physical-device checks remain. |
+| 15 — Final verification | Existing but incomplete | Local typecheck, 107 unit tests, 21 integration tests, PWA build and 84 Chrome screenshots pass; rooms cover eight widths and major pages cover phone/desktop. Live integrations, authenticated multi-device convergence, CI, iOS and physical-device checks remain. |
 
 ## Completed implementation increments
 
@@ -104,7 +104,9 @@ this concise index records implementation state and does not reduce its scope.
   separately reachable from navigation. Seven original SVG room compositions
   have room-specific wall/floor treatments and furniture, with a layered,
   customizable avatar and animated illustrated cat. Furniture instances have
-  per-room IDs and local move/rotate/store/add/finish/decor state. A narrow
-  browser-canvas pass confirmed the seven room views, furniture placement and
-  a furniture-to-Wellness route; this does not establish full renderer,
-  collision, device, cross-device, or screenshot-matrix completion.
+  per-room IDs and account-snapshot move/rotate/store/add/finish/decor state.
+  Automated   browser evidence now covers room/page screenshots, local reload interactions
+  and migration boundaries; conservative rotation-aware overlap guards cover
+  furniture placement, movement and rotation. This does not establish
+  production renderer performance, exact sprite collision fit, authenticated
+  cross-device sync, or device acceptance.

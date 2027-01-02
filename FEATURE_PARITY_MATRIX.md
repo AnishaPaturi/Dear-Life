@@ -16,7 +16,7 @@ logic, not every UI, device, service, or third-party reference-app feature.
 | Booklynn | Integration functions, local processor/UI, contracts | Existing but incomplete / externally blocked | Companion backend/app deployment and authenticated cross-app sync |
 | PWA | Vite PWA manifest/service worker and update prompt | Existing but incomplete | Installed browser matrix, lifecycle, cache/offline verification |
 | iPhone application | Capacitor source/project and manual unsigned IPA workflow | Existing but incomplete / externally blocked | macOS build, signing where needed, physical iPhone test |
-| 2.5D rooms/character/pet | `WorldArtwork.tsx` provides seven distinct textured SVG rooms, detailed furniture sprites, layered avatar variants, animated cat companion; `MyLittleWorld.tsx` adds room hitboxes/navigation, movement, per-room furniture instances/rotation/storage, wall/floor finish and decor controls | Implemented but incomplete | Browser screenshots at 749 × 668; no full viewport matrix, saved screenshot artifacts, pathfinding/collision system, app-wide art pass, or renderer/device performance selection |
+| 2.5D rooms/character/pet | Seven distinct SVG rooms, layered avatar/cat, interactive furniture, deterministic grid A* movement, rotation-aware character/furniture footprints and depth keys; account-scoped Planner persistence | Implemented but incomplete | 84 Chrome screenshots saved under `artifacts/visual-qa`; all rooms checked at 320–1920 CSS px, modules at 390/1440, and local reload/migration persistence verified. Authenticated cross-device sync, exact sprite-bound tuning, renderer/device performance, and native WebView acceptance remain pending |
 | Devotional Sanctuary | Added reflection tracking and a sanctuary UI | Implemented but incomplete / externally blocked | Verified Hanuman Chalisa registry, rights, audio and durable sync |
 | Mythology Library | Added an original one-story reflection UI | Implemented but incomplete / externally blocked | Curated reliable catalog, daily assignment, rights and audio |
 | Medication tracker | Added explicit medication entries, dose times, confirmed dates, account snapshot sync and foreground reminders | Implemented but incomplete / externally blocked | Native closed-app scheduler, RLS, time zones and device validation |
@@ -36,7 +36,7 @@ reference-app inventory was collected during this repository-first audit.
 | AI-generated plans/adaptive coach | Gated Gemini Fitness function and validation utilities are documented in the historical fitness audit | Existing but incomplete; live authenticated calls not verified |
 | Fitness calendar, cycle integration, private progress photos, device health data | No complete implementation verified in this audit | Missing or blocked by authorized native integrations |
 | Native reminders and closed-app recovery | Foreground web reminder logic exists; no verified native scheduler | Existing but incomplete |
-| Workout-related unit tests | Plan, timer, guidance, and helper suites | Existing and verified: included in 84 passing local tests |
+| Workout-related unit tests | Plan, timer, guidance, and helper suites | Existing and verified: included in the passing local unit suite |
 
 **Reference audit status:** Awaiting a current authoritative feature inventory.
 No premium feature is represented as equivalent solely from its name.

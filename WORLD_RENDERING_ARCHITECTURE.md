@@ -4,14 +4,14 @@
 
 The application uses React views and inline SVG artwork. The dependency
 manifest contains no PixiJS, sprite-atlas pipeline, or third-party scene
-renderer. A first interactive DOM/SVG room prototype now exists, but no
-world-rendering benchmark or device frame-rate/memory measurement exists.
+renderer. The current implementation is still a DOM/SVG scene, not a selected
+production game renderer; no frame-rate or memory benchmark has been run.
 
 ## Candidate evaluation status
 
 | Candidate | Potential fit | Trade-off | Repository evidence |
 |---|---|---|---|
-| Layered DOM/CSS and SVG | Accessible controls, responsive composition, easy React integration, low setup cost | Complex occlusion, many independently moving sprites, and dense animation can increase layout/paint work | Implemented as the first prototype in `WorldArtwork.tsx` and `MyLittleWorld.tsx`; only one narrow browser viewport has been visually inspected |
+| Layered DOM/CSS and SVG | Accessible controls, responsive composition, easy React integration, low setup cost | Complex occlusion, many independently moving sprites, and dense animation can increase layout/paint work | Implemented as the current prototype in `WorldArtwork.tsx` and `MyLittleWorld.tsx`; automated screenshots cover all rooms and major pages across responsive widths |
 | Canvas 2D with scene graph | Direct drawing, custom depth ordering/hit tests, broad web support | Must add accessible semantic overlays, handle scaling/input/resource cleanup, and build most scene infrastructure | No current engine/prototype or benchmark |
 | PixiJS/WebGL | Scene graph, sprite batching, texture handling and GPU rendering for richer scenes | New dependency, texture/memory lifecycle and native WebView variation; accessibility remains overlay-driven | Not in dependencies; no app-specific device measurements |
 | Custom WebGL | Full control over rendering pipeline | Highest implementation, shader, accessibility and maintenance cost | No graphics implementation or benchmark |
@@ -19,10 +19,9 @@ world-rendering benchmark or device frame-rate/memory measurement exists.
 ## Decision
 
 **The current prototype uses layered React/DOM and SVG; this is not yet a
-production-engine decision.** It is the lowest-friction approach for an
-accessible initial implementation and does not add a renderer dependency. The
-specification still requires measured performance before adopting it as the
-production renderer or replacing it with Canvas/PixiJS.
+production-engine decision.** It remains the accessible fallback until a
+measured Canvas/PixiJS comparison can be made on supported browsers and an iOS
+WebView. No renderer dependency or paid service was added.
 
 ## Current prototype
 
@@ -31,17 +30,29 @@ production renderer or replacing it with Canvas/PixiJS.
 - Room illustrations and furniture/avatar/pet art are original inline SVG
   paths; DOM controls provide keyboard semantics, touch hit areas, room
   navigation, wardrobe settings and furniture editing.
-- Furniture instances have per-room IDs, normalized positions, rotation, local
-  storage, and explicit add/store/arrange controls. Avatar/companion positions
-  use bounded helpers; room movement does not yet have obstacle collision.
-- Browser-canvas screenshots were inspected at 749 × 668 CSS pixels. This is
-  not a substitute for the required desktop/mobile width matrix, native WebView,
-  screen-reader tests or frame-rate/memory profiling.
+- Furniture instances have stable per-room IDs, normalized positions, rotation,
+  explicit add/store/arrange controls, and account-scoped Planner snapshot
+  persistence. The one-time legacy localStorage import is assigned to the first
+  account scope that claims it; old keys are retained as a recovery copy.
+- Character movement uses a deterministic 2-unit A* grid, per-kind
+  rotated furniture footprints, diagonal corner-cut prevention, and a
+  stable depth key. Movement animates locally along waypoints and commits only
+  its final position to Planner state, avoiding an account write for each
+  animation frame. Adding, moving or rotating furniture cannot cover the
+  character's current position. Conservative rotation-aware furniture bounds
+  also prevent overlapping placement, dragging, floor placement and rotation;
+  a blocked or disconnected destination is rejected.
+- Automated Chrome evidence is saved in `artifacts/visual-qa/`: each room at
+  320, 375, 390, 430, 768, 1024, 1440, and 1920 CSS px, and each major page at
+  390 and 1440 CSS px. Horizontal overflow is checked at every captured view.
+  Local reload and account-boundary migration are browser-tested. Authenticated
+  cloud sync, exact sprite-to-bound collision fit, native WebView, screen-reader
+  behavior, and frame-rate/memory profiling remain unverified.
 
 ## Required prototype and gates
 
-1. Build the same representative room scene with independently placed furniture,
-   character movement, pointer/touch hitboxes, depth sorting, and reduced motion.
+1. Validate collision bounds against rendered sprite silhouettes; implement and
+   test interruptible activity-priority animations and reduced-motion behavior.
 2. Measure cold/warm load, frame rate under animation, memory/resource cleanup,
    hit-test response, and resize/orientation behavior at the required widths:
    320, 375, 390, 430, 768, 1024, 1440, and 1920 CSS pixels.

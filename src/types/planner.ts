@@ -25,6 +25,36 @@ export type NavView =
 
 export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
 
+export type WorldRoomId = 'bedroom' | 'kitchen' | 'library' | 'fitness' | 'study' | 'garden' | 'sanctuary';
+export type WorldFurnitureKind = 'bed' | 'plant' | 'desk' | 'bookshelf' | 'altar' | 'treadmill' | 'island' | 'sofa' | 'lamp' | 'easel';
+export type WorldCharacterStyle = {
+  hair: string;
+  skin: string;
+  outfit: string;
+  accessory: string;
+  eyes: string;
+  shoes: string;
+};
+
+export interface WorldCustomizationState {
+  schemaVersion: 1;
+  legacyMigrated: boolean;
+  selectedRoom: WorldRoomId;
+  characterStyle: WorldCharacterStyle;
+  companionVisible: boolean;
+  lampOn: boolean;
+  furnitureByRoom: Partial<Record<WorldRoomId, Array<{
+    id: string;
+    kind: WorldFurnitureKind;
+    x: number;
+    y: number;
+    rotation: number;
+  }>>>;
+  characterPositions: Partial<Record<WorldRoomId, { x: number; y: number }>>;
+  roomFinishes: Partial<Record<WorldRoomId, 'lavender' | 'rose' | 'sage' | 'twilight'>>;
+  roomDecor: Partial<Record<WorldRoomId, string>>;
+}
+
 export type HabitFrequency = 'daily' | 'weekdays' | 'weekends' | 'custom';
 
 export interface Habit {
@@ -499,6 +529,7 @@ export interface PlannerState {
   integrationState?: IntegrationStateSnapshot;
   sanctuaryState?: SanctuaryState;
   personalLifeState?: PersonalLifeState;
+  worldState?: WorldCustomizationState;
   pendingSync: PendingMutation[];
   lastSyncedAt: string | null;
 }

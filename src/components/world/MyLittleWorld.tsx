@@ -1,13 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, ChevronLeft, ChevronRight, Move, Plus, RotateCw, Sparkles, Trash2 } from 'lucide-react';
-import type { NavView } from '../../types/planner';
-import { clampFurniturePosition, clampWorldCharacterPosition, getPetPosition, moveWorldCharacter } from '../../lib/world';
+import type { NavView, WorldCustomizationState, WorldRoomId } from '../../types/planner';
+import { useAuth } from '../../store/AuthContext';
+import { usePlanner } from '../../store/PlannerContext';
+import {
+  clampFurniturePosition,
+  clampWorldCharacterPosition,
+  createDefaultWorldCustomization,
+  findWorldPath,
+  getPetPosition,
+  getWorldDepthKey,
+  isWorldFurniturePositionClear,
+  isWorldPositionWalkable,
+  moveWorldCharacter,
+  normalizeWorldCustomization,
+} from '../../lib/world';
 import { FurnitureSprite, ILLUSTRATED_ROOMS, RoomIllustration, WorldCharacter, WorldPet, type FurnitureKind, type IllustratedRoom } from './WorldArtwork';
 
 type Point = { x: number; y: number };
 type FurnitureItem = Point & { id: string; kind: FurnitureKind; rotation: number };
 type OutfitState = { hair: string; skin: string; outfit: string; accessory: string; eyes: string; shoes: string };
-type RoomState = Record<string, FurnitureItem[]>;
+type RoomState = Partial<Record<WorldRoomId, FurnitureItem[]>>;
 
 const STORAGE = {
   room: 'dear-life-world-room',
@@ -18,7 +31,10 @@ const STORAGE = {
   characterPosition: 'dear-life-world-position',
   customization: 'dear-life-world-avatar-v2',
   legacyPosition: 'dear-life-world-furniture-positions',
+  migrationOwner: 'dear-life-world-legacy-migrated-owner',
 };
+const LEGACY_DECOR_STORAGE = 'dear-life-world-decor-v1';
+const LEGACY_FINISH_STORAGE = 'dear-life-world-finish-v1';
 
 const DEFAULT_OUTFIT: OutfitState = { hair: 'waves', skin: 'honey', outfit: 'lavender', accessory: 'flower', eyes: 'brown', shoes: 'plum' };
 const INVENTORY: Array<{ kind: FurnitureKind; label: string }> = [
@@ -36,42 +52,63 @@ function readStorage<T>(key: string, fallback: T): T {
   }
 }
 
-function writeStorage<T>(key: string, value: T): void {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* local storage can be unavailable */ }
-}
+function readLegacyWorldCustomization(world: WorldCustomizationState, accountScope: string): WorldCustomizationState {
+  let migrationOwner: string | null = null;
+  try { migrationOwner = localStorage.getItem(STORAGE.migrationOwner); } catch { /* browser storage may be unavailable */ }
+  const canImport = !migrationOwner || migrationOwner === accountScope;
+  if (!canImport) return normalizeWorldCustomization({ ...world, legacyMigrated: true });
 
-function defaultsForRoom(room: IllustratedRoom, legacy: Record<string, Point> = {}): FurnitureItem[] {
-  return room.furniture.map((item, index) => {
-    const old = legacy[item.kind] ?? legacy[index === 0 ? 'chair' : index === 1 ? 'desk' : 'music'];
-    return {
-      id: `${room.id}-${item.kind}-${index + 1}`,
-      kind: item.kind,
-      x: old?.x ?? item.x,
-      y: old?.y ?? item.y,
-      rotation: 0,
-    };
+  const legacyExists = Object.values(STORAGE)
+    .filter((key) => key !== STORAGE.migrationOwner)
+    .concat([LEGACY_DECOR_STORAGE, LEGACY_FINISH_STORAGE])
+    .some((key) => {
+      try { return localStorage.getItem(key) !== null; } catch { return false; }
+    });
+  if (!legacyExists) return normalizeWorldCustomization({ ...world, legacyMigrated: true });
+
+  const roomValue = (() => { try { return localStorage.getItem(STORAGE.room); } catch { return null; } })();
+  const selectedRoom = ILLUSTRATED_ROOMS.some((room) => room.id === roomValue) ? roomValue as WorldRoomId : world.selectedRoom;
+  const savedStyle = readStorage<Partial<typeof DEFAULT_OUTFIT>>(STORAGE.customization, {});
+  const legacyOutfit = (() => { try { return localStorage.getItem(STORAGE.character); } catch { return null; } })();
+  const characterStyle = {
+    ...world.characterStyle,
+    ...savedStyle,
+    ...(legacyOutfit && !savedStyle.outfit ? { outfit: legacyOutfit } : {}),
+  };
+  const legacyFurniturePositions = readStorage<Record<string, Point>>(STORAGE.legacyPosition, {});
+  const savedFurniture = readStorage<RoomState | null>(STORAGE.furniture, null);
+  const furnitureByRoom = { ...world.furnitureByRoom };
+  for (const room of ILLUSTRATED_ROOMS) {
+    if (Array.isArray(savedFurniture?.[room.id])) {
+      furnitureByRoom[room.id] = savedFurniture[room.id];
+    } else if (room.id === selectedRoom && Object.keys(legacyFurniturePositions).length > 0) {
+      furnitureByRoom[room.id] = room.furniture.map((fixture, index) => {
+        const old = legacyFurniturePositions[fixture.kind] ??
+          legacyFurniturePositions[index === 0 ? 'chair' : index === 1 ? 'desk' : 'music'];
+        const existing = (furnitureByRoom[room.id] ?? []).find((item) => item.kind === fixture.kind);
+        return { ...(existing ?? { id: `${room.id}-${fixture.kind}-${index + 1}`, kind: fixture.kind, rotation: 0 }), ...old };
+      });
+    }
+  }
+  const oldPosition = readStorage<Point>(STORAGE.characterPosition, { x: 51, y: 22 });
+  const companionStored = (() => { try { return localStorage.getItem(STORAGE.companion); } catch { return null; } })();
+  const lampStored = (() => { try { return localStorage.getItem(STORAGE.lamp); } catch { return null; } })();
+  const decor = readStorage<Record<string, string>>(LEGACY_DECOR_STORAGE, {});
+  const finishes = readStorage<Record<string, string>>(LEGACY_FINISH_STORAGE, {});
+  const migrated = normalizeWorldCustomization({
+    ...world,
+    legacyMigrated: true,
+    selectedRoom,
+    characterStyle,
+    companionVisible: companionStored !== 'hidden',
+    lampOn: lampStored !== 'off',
+    furnitureByRoom,
+    characterPositions: { ...world.characterPositions, [selectedRoom]: oldPosition },
+    roomDecor: { ...world.roomDecor, ...decor },
+    roomFinishes: { ...world.roomFinishes, ...finishes },
   });
-}
-
-function createDefaultRoomState(): RoomState {
-  const legacy = readStorage<Record<string, Point>>(STORAGE.legacyPosition, {});
-  return Object.fromEntries(ILLUSTRATED_ROOMS.map((room) => [room.id, defaultsForRoom(room, legacy)]));
-}
-
-function readInitialRoomState(): RoomState {
-  const saved = readStorage<RoomState | null>(STORAGE.furniture, null);
-  if (!saved || typeof saved !== 'object') return createDefaultRoomState();
-  return Object.fromEntries(ILLUSTRATED_ROOMS.map((room) => {
-    const entries = saved[room.id];
-    if (!Array.isArray(entries)) return [room.id, defaultsForRoom(room)];
-    const valid = entries.filter((entry): entry is FurnitureItem =>
-      !!entry && typeof entry.id === 'string' &&
-      INVENTORY.some(({ kind }) => kind === entry.kind) &&
-      typeof entry.x === 'number' && typeof entry.y === 'number' &&
-      typeof entry.rotation === 'number',
-    );
-    return [room.id, valid];
-  }));
+  try { localStorage.setItem(STORAGE.migrationOwner, accountScope); } catch { /* migration is also persisted to the account snapshot */ }
+  return migrated;
 }
 
 interface MyLittleWorldProps {
@@ -83,41 +120,37 @@ interface MyLittleWorldProps {
 }
 
 export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabel, onNavigate, todayProgress, todayGoal }) => {
-  const [roomId, setRoomId] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE.room);
-      return ILLUSTRATED_ROOMS.some((room) => room.id === saved) ? saved! : 'bedroom';
-    } catch { return 'bedroom'; }
-  });
+  const { accountScope } = useAuth();
+  const { state, ready, updateWorldState } = usePlanner();
+  const worldState = state.worldState ?? createDefaultWorldCustomization();
+  const roomId = worldState.selectedRoom;
   const room = ILLUSTRATED_ROOMS.find((item) => item.id === roomId) ?? ILLUSTRATED_ROOMS[0];
-  const [outfit, setOutfit] = useState<OutfitState>(() => {
-    const saved = readStorage<Partial<OutfitState>>(STORAGE.customization, {});
-    const legacy = (() => { try { return localStorage.getItem(STORAGE.character); } catch { return null; } })();
-    return { ...DEFAULT_OUTFIT, ...saved, ...(legacy && !saved.outfit ? { outfit: legacy } : {}) };
-  });
-  const [companionVisible, setCompanionVisible] = useState(() => {
-    try { return localStorage.getItem(STORAGE.companion) !== 'hidden'; } catch { return true; }
-  });
-  const [lampOn, setLampOn] = useState(() => {
-    try { return localStorage.getItem(STORAGE.lamp) !== 'off'; } catch { return true; }
-  });
+  const outfit = worldState.characterStyle;
+  const companionVisible = worldState.companionVisible;
+  const lampOn = worldState.lampOn;
   const [editMode, setEditMode] = useState(false);
-  const [itemsByRoom, setItemsByRoom] = useState<RoomState>(readInitialRoomState);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inventoryKind, setInventoryKind] = useState<FurnitureKind>('plant');
   const [message, setMessage] = useState('');
-  const [characterPosition, setCharacterPosition] = useState<Point>(() => {
-    const saved = readStorage<Point>(STORAGE.characterPosition, { x: 51, y: 22 });
-    return clampWorldCharacterPosition(saved);
-  });
+  const [walkingPosition, setWalkingPosition] = useState<Point | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [decor, setDecor] = useState<Record<string, string>>(() => readStorage<Record<string, string>>('dear-life-world-decor-v1', {}));
-  const [finish, setFinish] = useState<Record<string, string>>(() => readStorage<Record<string, string>>('dear-life-world-finish-v1', {}));
-  const items = itemsByRoom[room.id] ?? [];
+  const [dragPosition, setDragPosition] = useState<(Point & { id: string }) | null>(null);
+  const dragPositionRef = useRef<(Point & { id: string }) | null>(null);
+  const movementTimer = useRef<number | null>(null);
+  const items = worldState.furnitureByRoom[room.id] ?? [];
+  const renderedItems = items.map((item) =>
+    dragPosition?.id === item.id ? { ...item, ...dragPosition } : item,
+  );
+  const savedCharacterPosition = worldState.characterPositions[room.id] ?? { x: 51, y: 22 };
+  const characterPosition = walkingPosition ?? savedCharacterPosition;
+  const decor = worldState.roomDecor;
+  const finish = worldState.roomFinishes;
   const petPosition = getPetPosition(characterPosition);
   const selected = items.find((item) => item.id === selectedId);
   const progress = todayGoal > 0 ? Math.min(100, Math.round((todayProgress / todayGoal) * 100)) : null;
   const roomIndex = ILLUSTRATED_ROOMS.findIndex((item) => item.id === room.id);
+  const patchWorld = (partial: Partial<WorldCustomizationState>) =>
+    updateWorldState((current) => ({ ...current, ...partial }));
   const palette = useMemo(() => ({
     lavender: { wall: '#e8dff2', floor: '#c9afaa', accent: '#a8809c' },
     rose: { wall: '#f0dce2', floor: '#cbaaa7', accent: '#a56f85' },
@@ -128,26 +161,58 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
   const activeRoom: IllustratedRoom = { ...room, wall: colorSet.wall, floor: colorSet.floor, accent: colorSet.accent };
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE.furniture, JSON.stringify(itemsByRoom)); } catch { /* local storage can be unavailable */ }
-  }, [itemsByRoom]);
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE.customization, JSON.stringify(outfit)); } catch { /* local storage can be unavailable */ }
-  }, [outfit]);
+    if (!ready || worldState.legacyMigrated) return;
+    updateWorldState(readLegacyWorldCustomization(worldState, accountScope));
+  }, [ready, worldState, accountScope, updateWorldState]);
 
-  const updateItems = (next: FurnitureItem[]) => setItemsByRoom((all) => ({ ...all, [room.id]: next }));
+  useEffect(() => () => {
+    if (movementTimer.current !== null) window.clearTimeout(movementTimer.current);
+  }, []);
+
+  const updateItems = (next: FurnitureItem[]) =>
+    patchWorld({ furnitureByRoom: { ...worldState.furnitureByRoom, [room.id]: next } });
   const selectRoom = (index: number) => {
     const next = ILLUSTRATED_ROOMS[(index + ILLUSTRATED_ROOMS.length) % ILLUSTRATED_ROOMS.length];
-    setRoomId(next.id);
+    if (movementTimer.current !== null) window.clearTimeout(movementTimer.current);
+    movementTimer.current = null;
+    setWalkingPosition(null);
+    patchWorld({ selectedRoom: next.id });
     setSelectedId(null);
     setMessage('');
-    try { localStorage.setItem(STORAGE.room, next.id); } catch { /* local storage can be unavailable */ }
+  };
+  const walkTo = (goal: Point) => {
+    if (movementTimer.current !== null) window.clearTimeout(movementTimer.current);
+    movementTimer.current = null;
+    const path = findWorldPath(savedCharacterPosition, goal, items);
+    if (!path) {
+      setWalkingPosition(null);
+      setMessage('That spot is blocked by furniture. Choose a nearby place to walk.');
+      return;
+    }
+    if (path.length < 2) {
+      setWalkingPosition(null);
+      return;
+    }
+    let step = 0;
+    setWalkingPosition(path[step]);
+    const advance = () => {
+      step += 1;
+      if (step >= path.length) {
+        setWalkingPosition(null);
+        updateWorldState((current) => ({
+          ...current,
+          characterPositions: { ...current.characterPositions, [room.id]: path[path.length - 1] },
+        }));
+        movementTimer.current = null;
+        return;
+      }
+      setWalkingPosition(path[step]);
+      movementTimer.current = window.setTimeout(advance, 95);
+    };
+    movementTimer.current = window.setTimeout(advance, 95);
   };
   const moveCharacter = (dx: number, dy: number) => {
-    setCharacterPosition((current) => {
-      const next = moveWorldCharacter(current, dx, dy);
-      try { localStorage.setItem(STORAGE.characterPosition, JSON.stringify(next)); } catch { /* local storage can be unavailable */ }
-      return next;
-    });
+    walkTo(moveWorldCharacter(savedCharacterPosition, dx, dy));
   };
   const pointFromEvent = (event: React.PointerEvent<HTMLElement>): Point => {
     const rect = event.currentTarget.closest('.world-stage')?.getBoundingClientRect();
@@ -155,11 +220,25 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
     return clampFurniturePosition({ x: ((event.clientX - rect.left) / rect.width) * 100, y: ((event.clientY - rect.top) / rect.height) * 100 });
   };
   const addFurniture = () => {
+    const position = [{ x: 50, y: 69 }, { x: 25, y: 69 }, { x: 75, y: 69 }, { x: 50, y: 58 }, { x: 50, y: 78 }]
+      .find((candidate) => {
+        const placed = {
+          id: 'placement-check',
+          kind: inventoryKind,
+          ...candidate,
+          rotation: 0,
+        };
+        return isWorldPositionWalkable(characterPosition, [...items, placed]) &&
+          isWorldFurniturePositionClear(placed, items);
+      });
+    if (!position) {
+      setMessage('There is no clear spot for that piece right now. Move to a quieter corner first.');
+      return;
+    }
     const created: FurnitureItem = {
       id: `${room.id}-${inventoryKind}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`}`,
       kind: inventoryKind,
-      x: 50,
-      y: 69,
+      ...position,
       rotation: 0,
     };
     updateItems([...items, created]);
@@ -168,7 +247,18 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
   };
   const rotateFurniture = () => {
     if (!selected) return;
-    updateItems(items.map((item) => item.id === selected.id ? { ...item, rotation: (item.rotation + 15) % 360 } : item));
+    const next = items.map((item) => item.id === selected.id ? { ...item, rotation: (item.rotation + 15) % 360 } : item);
+    const rotated = next.find((item) => item.id === selected.id);
+    const others = next.filter((item) => item.id !== selected.id);
+    if (!isWorldPositionWalkable(characterPosition, next)) {
+      setMessage('Leave a little walking space around your character.');
+      return;
+    }
+    if (rotated && !isWorldFurniturePositionClear(rotated, others)) {
+      setMessage('Leave a little room between furniture pieces.');
+      return;
+    }
+    updateItems(next);
   };
   const removeFurniture = () => {
     if (!selected) return;
@@ -177,40 +267,65 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
     setMessage('Furniture returned to your inventory.');
   };
   const setCompanion = () => {
-    setCompanionVisible((visible) => {
-      const next = !visible;
-      try { localStorage.setItem(STORAGE.companion, next ? 'visible' : 'hidden'); } catch { /* local storage can be unavailable */ }
-      return next;
-    });
+    patchWorld({ companionVisible: !companionVisible });
   };
   const setLight = () => {
-    setLampOn((value) => {
-      const next = !value;
-      try { localStorage.setItem(STORAGE.lamp, next ? 'on' : 'off'); } catch { /* local storage can be unavailable */ }
-      return next;
-    });
+    patchWorld({ lampOn: !lampOn });
+  };
+  const updateOutfit = (part: keyof typeof outfit, value: string) => {
+    patchWorld({ characterStyle: { ...outfit, [part]: value } });
   };
   const onStagePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest('button, .world-hotspot')) return;
     const rect = event.currentTarget.getBoundingClientRect();
+    if (editMode) {
+      if (selected) {
+        const position = pointFromEvent(event);
+        const moved = { ...selected, ...position };
+        const others = items.filter((item) => item.id !== selected.id);
+        if (!isWorldFurniturePositionClear(moved, others) ||
+          !isWorldPositionWalkable(characterPosition, [...others, moved])) {
+          setMessage('Leave a little room around nearby furniture and your character.');
+          return;
+        }
+        updateItems([...others, moved]);
+      } else setMessage('Choose a furniture piece or add one from the inventory.');
+      return;
+    }
     const next = clampWorldCharacterPosition({
       x: ((event.clientX - rect.left) / rect.width) * 100,
       y: 100 - ((event.clientY - rect.top) / rect.height) * 100,
     });
-    if (editMode) {
-      if (selected) updateItems(items.map((item) => item.id === selected.id ? { ...item, ...next } : item));
-      else setMessage('Choose a furniture piece or add one from the inventory.');
-      return;
-    }
-    setCharacterPosition(next);
-    try { localStorage.setItem(STORAGE.characterPosition, JSON.stringify(next)); } catch { /* local storage can be unavailable */ }
+    walkTo(next);
     setMessage('A little walk to a quiet spot.');
   };
   const onFurniturePointerMove = (event: React.PointerEvent<HTMLButtonElement>, id: string) => {
     if (draggingId !== id || !editMode) return;
     event.preventDefault();
     const point = pointFromEvent(event);
-    updateItems(items.map((item) => item.id === id ? { ...item, ...point } : item));
+    const current = items.find((item) => item.id === id);
+    if (!current) return;
+    const moved = { ...current, ...point };
+    const others = items.filter((item) => item.id !== id);
+    if (!isWorldPositionWalkable(characterPosition, [...others, moved]) ||
+      !isWorldFurniturePositionClear(moved, others)) {
+      setMessage('Leave a little room around nearby furniture and your character.');
+      return;
+    }
+    const draft = { id, ...point };
+    dragPositionRef.current = draft;
+    setDragPosition(draft);
+  };
+  const commitFurnitureDrag = (id: string) => {
+    const draft = dragPositionRef.current;
+    if (draft?.id === id) updateItems(items.map((item) => item.id === id ? { ...item, ...draft } : item));
+    dragPositionRef.current = null;
+    setDragPosition(null);
+  };
+  const cancelFurnitureDrag = () => {
+    dragPositionRef.current = null;
+    setDragPosition(null);
+    setDraggingId(null);
   };
 
   useEffect(() => {
@@ -227,7 +342,7 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [moveCharacter]);
 
   return (
     <section className="world-experience" aria-label="My Little World">
@@ -255,24 +370,26 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
           } as React.CSSProperties}
           onPointerDown={onStagePointerDown}
           onPointerUp={() => setDraggingId(null)}
-          onPointerCancel={() => setDraggingId(null)}
+          onPointerCancel={cancelFurnitureDrag}
         >
           <RoomIllustration room={activeRoom} />
           <div className="world-room-light" aria-hidden="true" />
           <div className="world-vignette" aria-hidden="true" />
-          {items.map((item) => {
+          {renderedItems.map((item) => {
             const roomFurniture = room.furniture.find((fixture) => fixture.kind === item.kind);
             return (
               <button
                 key={item.id}
                 type="button"
                 className={`world-hotspot ${selectedId === item.id ? 'is-selected' : ''} ${draggingId === item.id ? 'is-dragging' : ''}`}
-                style={{ left: `${item.x}%`, top: `${item.y}%`, zIndex: 5 + Math.round(item.y), transform: `translate(-50%, -68%) rotate(${item.rotation}deg)` }}
+                style={{ left: `${item.x}%`, top: `${item.y}%`, zIndex: getWorldDepthKey(item.y, item.id), transform: `translate(-50%, -68%) rotate(${item.rotation}deg)` }}
                 aria-label={`${roomFurniture?.label ?? item.kind}${editMode ? ', movable furniture' : ', open activity'}`}
                 onPointerDown={(event) => {
                   event.stopPropagation();
                   setSelectedId(item.id);
                   if (editMode) {
+                    dragPositionRef.current = null;
+                    setDragPosition(null);
                     setDraggingId(item.id);
                     event.currentTarget.setPointerCapture(event.pointerId);
                   }
@@ -280,6 +397,7 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
                 onPointerMove={(event) => onFurniturePointerMove(event, item.id)}
                 onPointerUp={(event) => {
                   if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                  commitFurnitureDrag(item.id);
                   setDraggingId(null);
                 }}
                 onClick={(event) => {
@@ -297,13 +415,13 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
           })}
           <div
             className="world-character"
-            style={{ left: `${characterPosition.x}%`, top: `${100 - characterPosition.y}%`, zIndex: 5 + Math.round(100 - characterPosition.y) }}
+            style={{ left: `${characterPosition.x}%`, top: `${100 - characterPosition.y}%`, zIndex: getWorldDepthKey(100 - characterPosition.y, 'character') }}
             aria-label="Your character"
           >
             <WorldCharacter {...outfit} />
           </div>
           {companionVisible && (
-            <button type="button" className="world-pet" style={{ left: `${petPosition.x}%`, top: `${100 - petPosition.y}%`, zIndex: 5 + Math.round(100 - petPosition.y) }} onPointerDown={(event) => event.stopPropagation()} onClick={() => setMessage('Your little companion is happy to see you.')}>
+            <button type="button" className="world-pet" style={{ left: `${petPosition.x}%`, top: `${100 - petPosition.y}%`, zIndex: getWorldDepthKey(100 - petPosition.y, 'companion') }} onPointerDown={(event) => event.stopPropagation()} onClick={() => setMessage('Your little companion is happy to see you.')}>
               <WorldPet />
             </button>
           )}
@@ -351,10 +469,15 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
                 <p className="world-editor-label">Wall, floor & light</p>
                 <div className="world-swatches" role="group" aria-label="Room color palette">
                   {Object.entries(palette).map(([name, colors]) => (
-                    <button key={name} type="button" onClick={() => { const next = { ...finish, [room.id]: name }; setFinish(next); writeStorage('dear-life-world-finish-v1', next); }} aria-label={`${name} room finish`} aria-pressed={finish[room.id] === name} style={{ background: `linear-gradient(145deg, ${colors.wall} 50%, ${colors.floor} 50%)` }} />
+                    <button key={name} type="button" onClick={() => patchWorld({ roomFinishes: { ...finish, [room.id]: name as keyof typeof palette } })} aria-label={`${name} room finish`} aria-pressed={finish[room.id] === name} style={{ background: `linear-gradient(145deg, ${colors.wall} 50%, ${colors.floor} 50%)` }} />
                   ))}
                 </div>
-                <button type="button" className="world-secondary-action" onClick={() => { const next = { ...decor, [room.id]: decor[room.id] ? '' : room.accent }; setDecor(next); writeStorage('dear-life-world-decor-v1', next); }}>
+                <button type="button" className="world-secondary-action" onClick={() => {
+                  const next = { ...decor };
+                  if (next[room.id]) delete next[room.id];
+                  else next[room.id] = room.accent;
+                  patchWorld({ roomDecor: next });
+                }}>
                   <Sparkles size={15} />{decor[room.id] ? 'Remove wall twinkle' : 'Add wall twinkle'}
                 </button>
               </div>
@@ -365,27 +488,27 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
                 <summary><span className="world-character-swatch" aria-hidden="true" />Character &amp; outfit</summary>
                 <div className="world-editor-section">
                   <label className="world-select-label" htmlFor="world-hair">Hair</label>
-                  <select id="world-hair" value={outfit.hair} onChange={(event) => setOutfit({ ...outfit, hair: event.target.value })}>
+                  <select id="world-hair" value={outfit.hair} onChange={(event) => updateOutfit('hair', event.target.value)}>
                     <option value="waves">Soft waves</option><option value="bun">High bun</option><option value="curls">Curly</option><option value="straight">Straight</option>
                   </select>
                   <label className="world-select-label" htmlFor="world-skin">Skin tone</label>
-                  <select id="world-skin" value={outfit.skin} onChange={(event) => setOutfit({ ...outfit, skin: event.target.value })}>
+                  <select id="world-skin" value={outfit.skin} onChange={(event) => updateOutfit('skin', event.target.value)}>
                     <option value="peach">Peach</option><option value="honey">Honey</option><option value="warm">Warm brown</option><option value="deep">Deep brown</option>
                   </select>
                   <label className="world-select-label" htmlFor="world-eyes">Eyes</label>
-                  <select id="world-eyes" value={outfit.eyes} onChange={(event) => setOutfit({ ...outfit, eyes: event.target.value })}>
+                  <select id="world-eyes" value={outfit.eyes} onChange={(event) => updateOutfit('eyes', event.target.value)}>
                     <option value="brown">Brown</option><option value="hazel">Hazel</option><option value="green">Green</option><option value="blue">Blue</option>
                   </select>
                   <label className="world-select-label" htmlFor="world-outfit">Outfit</label>
-                  <select id="world-outfit" value={outfit.outfit} onChange={(event) => setOutfit({ ...outfit, outfit: event.target.value })}>
+                  <select id="world-outfit" value={outfit.outfit} onChange={(event) => updateOutfit('outfit', event.target.value)}>
                     <option value="lavender">Lavender dress</option><option value="rose">Rose dress</option><option value="sage">Sage kurta</option><option value="saffron">Saffron festive wear</option>
                   </select>
                   <label className="world-select-label" htmlFor="world-shoes">Shoes</label>
-                  <select id="world-shoes" value={outfit.shoes} onChange={(event) => setOutfit({ ...outfit, shoes: event.target.value })}>
+                  <select id="world-shoes" value={outfit.shoes} onChange={(event) => updateOutfit('shoes', event.target.value)}>
                     <option value="plum">Plum flats</option><option value="rose">Rose sandals</option><option value="sandal">Sandalwood juttis</option><option value="cream">Cream sneakers</option>
                   </select>
                   <label className="world-select-label" htmlFor="world-accessory">Accessory</label>
-                  <select id="world-accessory" value={outfit.accessory} onChange={(event) => setOutfit({ ...outfit, accessory: event.target.value })}>
+                  <select id="world-accessory" value={outfit.accessory} onChange={(event) => updateOutfit('accessory', event.target.value)}>
                     <option value="flower">Hair flowers</option><option value="scarf">Soft dupatta</option><option value="glasses">Round glasses</option><option value="none">No accessory</option>
                   </select>
                 </div>
@@ -398,9 +521,9 @@ export const MyLittleWorld: React.FC<MyLittleWorldProps> = ({ userName, dateLabe
           )}
 
           <div className="world-movement-pad" role="group" aria-label="Walk around the room">
-            <button type="button" onClick={() => moveCharacter(0, -3)} aria-label="Walk up"><ArrowUp /></button>
+            <button type="button" onClick={() => moveCharacter(0, 3)} aria-label="Walk up"><ArrowUp /></button>
             <button type="button" onClick={() => moveCharacter(-4, 0)} aria-label="Walk left"><ArrowLeft /></button>
-            <button type="button" onClick={() => moveCharacter(0, 3)} aria-label="Walk down"><ArrowDown /></button>
+            <button type="button" onClick={() => moveCharacter(0, -3)} aria-label="Walk down"><ArrowDown /></button>
             <button type="button" onClick={() => moveCharacter(4, 0)} aria-label="Walk right"><ArrowRight /></button>
           </div>
         </aside>

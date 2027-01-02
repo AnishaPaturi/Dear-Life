@@ -9,7 +9,9 @@
   store. Planner snapshots and nutrition state use stable record keys.
 - The Planner stores account-scoped IndexedDB state, a local record cache, a
   deduplicated mutation outbox, and recovery copies. A localStorage fallback is
-  also present.
+  also present. The new world customization slice (room, avatar, companion,
+  light, room finishes/decor, per-room furniture instances and character
+  positions) is part of this Planner snapshot and its existing sync outbox.
 - Nutrition state uses an account-derived localStorage key and queues a cloud
   snapshot for authenticated synchronization.
 - The sync client has retries/backoff, conditional compare-write calls, merge
@@ -18,7 +20,9 @@
 - Existing relational tables cover profile, push subscription, media, Booklynn
   integration, food/custom-food logs, meal plans, recipes, pantry/groceries,
   hydration, sleep, fasting, and body measurements.
-- No room/world, devotional, mythology, or medication schema was found.
+- No normalized room/world relational schema was found; customization currently
+  uses the account-owned Planner JSON snapshot. Devotional, mythology and
+  medication relational schemas also remain absent.
 
 ## Safety constraints for future migrations
 
@@ -31,7 +35,24 @@ put service-role credentials in browser bundles. Sensitive medical and
 devotional data must have explicit privacy/export controls and must not be sent
 to unrelated AI or integrations.
 
-## Proposed synchronization shape (not implemented)
+## World customization synchronization (implemented in source; remote verification pending)
+
+- `PlannerState.worldState` is initialized from empty defaults and normalized
+  on snapshot load. Updates go through the existing account-scoped Planner
+  mutation path, so local persistence and the existing queued cloud snapshot
+  include the same world data.
+- The legacy unscoped room/avatar/furniture localStorage keys are imported once
+  per browser. A local migration-owner marker prevents a later account on that
+  browser from inheriting another account's appearance data. The old keys are
+  intentionally retained; remote accounts without a world slice receive safe
+  defaults.
+- Local Chrome reload persistence is browser-tested. Live Supabase account
+  sync, two-device convergence, offline conflict handling for world edits, and
+  deployed RLS behavior were not exercised. This account-snapshot boundary is
+  not a substitute for a normalized world schema if future product invariants
+  require server-side queries or per-object conflict resolution.
+
+## Proposed synchronization improvements (not implemented)
 
 Keep stable client-generated IDs and a version/revision per record. Write local
 state and its durable mutation together in one local transaction, then perform

@@ -1,4 +1,5 @@
 import { createInitialIntegrationState } from '../lib/integrations/registry';
+import { createDefaultWorldCustomization } from '../lib/world';
 import type { PlannerState } from '../types/planner';
 
 export const DAILY_PROMPTS = [
@@ -94,6 +95,7 @@ export function createEmptyState(): PlannerState {
     integrationState: createInitialIntegrationState(),
     sanctuaryState: { devotionalDates: [], medication: [] },
     personalLifeState: { amDates: [], pmDates: [], bucket: [], memories: [] },
+    worldState: createDefaultWorldCustomization(),
     pendingSync: [],
     lastSyncedAt: null,
   };

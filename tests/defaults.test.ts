@@ -64,6 +64,8 @@ describe('planner defaults', () => {
     assert.equal(state.financeSettings?.monthlyBudget, 0);
     assert.deepEqual(state.sanctuaryState, { devotionalDates: [], medication: [] });
     assert.deepEqual(state.personalLifeState, { amDates: [], pmDates: [], bucket: [], memories: [] });
+    assert.equal(state.worldState?.selectedRoom, 'bedroom');
+    assert.equal(state.worldState?.legacyMigrated, false);
   });
 
   it('uses empty records for missing snapshot fields without replacing saved records', () => {
@@ -109,5 +111,21 @@ describe('planner defaults', () => {
     assert.deepEqual(mergedSavedRecords.financeBudgets, financeBudgets);
     assert.deepEqual(mergedSavedRecords.financeSavingsGoals, financeSavingsGoals);
     assert.equal(mergedSavedRecords.financeSettings?.monthlyBudget, 2100);
+  });
+
+  it('preserves and normalizes world customization in planner snapshots', () => {
+    const saved = createEmptyState();
+    const worldState = {
+      ...saved.worldState!,
+      selectedRoom: 'garden' as const,
+      lampOn: false,
+      characterPositions: { ...saved.worldState!.characterPositions, garden: { x: 41, y: 29 } },
+    };
+    const merged = mergeWithDefaults({ ...saved, worldState });
+
+    assert.equal(merged.worldState?.selectedRoom, 'garden');
+    assert.equal(merged.worldState?.lampOn, false);
+    assert.deepEqual(merged.worldState?.characterPositions.garden, { x: 41, y: 29 });
+    assert.equal(merged.worldState?.furnitureByRoom.bedroom?.length, 3);
   });
 });

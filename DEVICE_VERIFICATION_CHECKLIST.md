@@ -1,8 +1,8 @@
 # Device Verification Checklist
 
-**Status:** A local browser visual/interaction pass was performed at a 749 × 668
-CSS-pixel viewport. No physical iPhone, Android device, or installed
-production-like PWA was tested.
+**Status:** Automated local Chrome screenshots cover all seven rooms at eight
+responsive widths and major pages at phone and desktop sizes. No physical
+iPhone, Android device, or installed production-like PWA was tested.
 
 | Platform/check | Status | Evidence / notes |
 |---|---|---|
@@ -15,30 +15,23 @@ production-like PWA was tested.
 | iPhone audio interruptions, memory, battery, thermal behavior | Pending | No device measurements available |
 | Android browser/native capability behavior | Pending | No Android native build/device verification |
 | iOS Safari and installed PWA | Pending | Install/update/cache/notification behavior not tested |
-| Desktop browsers, keyboard, mouse, screen reader | Pending | No accessibility/browser matrix run |
-| Responsive scene dimensions and room interactions | Partially verified | Browser preview at 749 × 668; all seven rooms captured and inspected, plus furniture placement/rotation and a room-to-module route. Full mobile/desktop width matrix and persisted reload remain pending. |
-| Medication notifications and privacy | Blocked | Medication module and durable scheduler do not yet exist |
-| Devotional audio/text and mythology offline content | Blocked | Modules/content rights registry do not yet exist |
+| Desktop Chrome visual pages | Passed for captured viewports | All major pages captured at 1440 × 960 CSS px; keyboard and screen-reader accessibility remain pending |
+| Responsive scene dimensions and room interactions | Passed for captured local-browser scope | All seven rooms captured at 320, 375, 390, 430, 768, 1024, 1440 and 1920 CSS px; horizontal overflow assertions passed. Local reload also retained avatar, movement and furniture edits. Authenticated sync and native WebView remain unverified. |
+| Medication notifications and privacy | Partially implemented; device verification blocked | Medication records and foreground reminders exist; durable native scheduler/device permissions remain unverified |
+| Devotional audio/text and mythology offline content | Blocked/incomplete | Local reflection modules exist; licensed complete content/audio catalogs and offline rights remain unresolved |
 
 ## Local visual evidence
 
-| View | Capture viewport | Status | Notes |
+| View | Capture viewport | Status | Evidence |
 |---|---:|---|---|
-| Bedroom | 749 × 668 CSS px | Captured and inspected | Browser-canvas screenshot of the illustrated room stage |
-| Kitchen | 749 × 668 CSS px | Captured and inspected | Browser-canvas screenshot of the illustrated room stage |
-| Library | 749 × 668 CSS px | Captured and inspected | Browser-canvas screenshot of the illustrated room stage |
-| Fitness Studio | 749 × 668 CSS px | Captured and inspected | Browser-canvas screenshot of the illustrated room stage |
-| Study | 749 × 668 CSS px | Captured and inspected | Browser-canvas screenshot of the illustrated room stage |
-| Garden | 749 × 668 CSS px | Captured and inspected | Browser-canvas screenshot of the illustrated room stage |
-| Spiritual Sanctuary | 749 × 668 CSS px | Captured and inspected | Browser-canvas screenshot of the illustrated room stage |
-| Dashboard | 749 × 668 CSS px | Captured and inspected | Separate route; no longer embedded below the room |
-| All other modules at mobile and desktop widths | — | Pending | No complete page/viewport screenshot matrix is claimed |
-| Desktop world and module screenshots | — | Pending | No desktop-sized browser viewport was available during this pass |
+| Seven individual rooms | 320, 375, 390, 430, 768, 1024, 1440, 1920 CSS px | Captured and inspected | 56 PNG files under `artifacts\visual-qa\`; contact sheets included |
+| Dashboard and 13 other major pages | 390 × 844 and 1440 × 960 CSS px | Captured and inspected | 28 PNG files under `artifacts\visual-qa\`; phone/desktop contact sheets included |
+| Automated generation/reload checks | Chrome, local-preview account | Passed | `tests\capture-visual-matrix.mjs`; horizontal overflow checks, movement/customization concurrency, furniture editing/reload, and legacy migration/account-boundary isolation |
 
-Browser-canvas screenshots were visually inspected during this session; no
-image files were written to the repository. Capture and archive image evidence
-for every major page and required viewport before treating visual verification
-as complete.
+These are local Chrome results, not native or authenticated multi-device
+verification. Re-run the script after a production build; its optional
+`playwright-core` setup is documented in the script header. Contact sheets and
+all screenshot PNGs are saved under `artifacts\visual-qa\`.
 
 Record device model, OS/browser version, build revision, steps, result, and
 reproducible evidence when each check is actually performed. Do not mark a

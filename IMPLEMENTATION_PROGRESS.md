@@ -3,7 +3,7 @@
 **Last updated:** 2027-01-02
 **Current branch:** `anishapaturi-dear-life-implementation`  
 **Baseline revision:** `a14ec0d` (fetched `origin/main` matched at audit time)
-**Latest implementation revision:** `735625f2ea1c5803543e029cf1bb2d927c4c7d5e`
+**Last recorded commit before this handoff:** `6daa93e4265c980030f55401ce3e1a083fdabfd9`
 
 ## Phase 0 — Audit
 
@@ -199,9 +199,11 @@ cross-device sync remain pending.**
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and
-`FEATURE_PARITY_MATRIX.md` for current capability-by-capability gaps. The illustrated world now exists as an initial local React/SVG implementation;
-it is not a production game engine and still lacks the required viewport/device
-matrix, benchmark, collision/pathfinding and complete visual acceptance.
+`FEATURE_PARITY_MATRIX.md` for current capability-by-capability gaps. The
+illustrated world remains a React/SVG implementation rather than a selected
+production game engine. A deterministic scene-navigation slice and saved
+responsive screenshot matrix now exist; native WebView, overlap prevention,
+performance measurement and live account sync remain unverified.
 Devotional/mythology catalogs and complete medication scheduling remain
 incomplete. Production integration, native delivery, PWA lifecycle,
 reference-app parity, and physical-device verification remain open.
@@ -232,9 +234,63 @@ pass passed. Full visual matrix remains pending.**
 - Validation: 93 unit tests, 21 integration tests, typecheck and production
   PWA build passed; the build continues to warn about a >500 kB chunk.
 
+## Fourteenth increment — Scene navigation, account persistence and visual matrix
+
+**Status: implemented locally; browser validation passed. Authenticated cloud
+convergence and native-device gates remain pending.**
+
+- Moved the seven room specifications into a renderer-independent data module.
+  Added normalized account snapshot data for room selection, avatar, companion,
+  lighting, furniture instances/positions, per-room character positions,
+  finishes and decor. Existing Planner mutation/outbox/snapshot persistence is
+  reused; older unscoped visual settings are imported once without deleting
+  their recovery keys or automatically crossing a recorded account boundary.
+- Added deterministic A* route planning on a 2-unit room grid, furniture
+  footprints, diagonal corner-cut prevention, blocked/disconnected destination
+  handling and stable depth keys. Character waypoints animate locally; only the
+  endpoint is committed to synced state.
+- Added focused tests for rotated collision footprints, blocked/unreachable paths,
+  position/data normalization and Planner snapshot preservation. Added a
+  Chrome screenshot script and 84 saved screenshots in `artifacts/visual-qa/`:
+  seven rooms at 320, 375, 390, 430, 768, 1024, 1440 and 1920 CSS px, plus all
+  major pages at 390 and 1440. Every captured view passed horizontal overflow
+  assertions and was visually inspected via room/page contact sheets.
+- Automated local-preview reload verification confirms outfit, movement,
+  furniture addition and rotation persist. This does not verify authenticated
+  multi-device sync, live Supabase/RLS, reduced motion, overlap prevention,
+  native WebView or performance. Separate browser contexts also verify legacy
+  preference import, refusal to cross a recorded account boundary, decor-only
+  migration, and that the on-screen up control moves the character upward.
+- Validation at this increment: 106 unit tests, 21 integration contract tests,
+  typecheck, production PWA build, and the 84-image Chrome matrix passed in an
+  isolated copy with locked dependencies. The >500 kB main-chunk warning
+  remains. The original workspace dependency cleanup remains blocked by the
+  running Vite process; see `END_TO_END_TEST_REPORT.md`.
+
 ## Editable Nourishment fasting tracker
 
 - Replaced fixed-start buttons with an editable duration and local start date/time form, keeping existing presets without automatically starting or choosing a schedule. Custom target durations do not exceed the former longest preset.
 - Running/paused sessions can be edited by ID; the timer shows elapsed time, the remaining scheduled time and the planned end. Paused time accounting and prior records are retained. Ending a session is always available; the target never automatically creates a completion.
 - Historical sessions can be corrected or deleted with explicit confirmation. Notes are optional; latest stored target can be reused. All changes use the existing account-scoped Nourishment snapshot/local-storage/outbox flow, so no new migration is needed.
 - Eight focused scheduling tests passed under Node 24 with Asia/Kolkata and America/New_York time zones (isolated source execution). Full TypeScript/build checks are pending PR CI. Authenticated cross-device sync, browser/iPhone visual checks and closed-app notification delivery are not verified. Recurring schedule/reminder functionality was not added by this increment.
+
+## Fifteenth increment — Scene placement safety and state concurrency
+
+**Status: implemented; local unit, browser, and build verification passed in a
+clean copy using locked dependencies.**
+
+- Added conservative rotation-aware furniture overlap checks for inventory
+  placement, floor placement, dragging and rotation, alongside the existing
+  character walk-space guard.
+- Corrected the directional pad's up/down mapping for the world's
+  bottom-relative character coordinates.
+- World-state updates now accept a functional updater, so a delayed movement
+  completion updates the character position without replacing a newer outfit
+  or other world customization.
+- Extended the browser regression matrix to check upward movement, a
+  customization made during movement, account-boundary migration, and
+  decor-only legacy migration.
+- Validation: 107 unit tests, 21 integration contract tests, typecheck,
+  production PWA build and the 84-image responsive Chrome matrix passed.
+  Authenticated cloud convergence and physical/native-device gates remain
+  unverified; the main JavaScript chunk still exceeds Vite's 500 kB warning.
