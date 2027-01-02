@@ -151,6 +151,17 @@ cross-device sync remain pending.**
   exact nutrition measurement.
 - Validation: 88 unit tests, typecheck and production PWA build pass.
 
+## Ninth increment — Medication reminders
+
+**Status: implemented locally; native closed-app scheduling remains pending.**
+
+- Added explicit notification-permission controls to the medication area.
+- Added scheduled foreground reminder checks for active, untaken medications.
+- Added per-account/per-date/per-medication reservation keys so a reminder is
+  not repeated after a confirmed notification attempt.
+- Confirmed dose state remains independent from notification delivery.
+- Validation: 90 unit tests, typecheck and production PWA build pass.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and

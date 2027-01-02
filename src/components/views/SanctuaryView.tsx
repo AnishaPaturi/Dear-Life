@@ -1,14 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Bell, Check, Pill, Plus, Sparkles, Sun, Trash2 } from 'lucide-react';
 import { toLocalDateKey } from '../../utils/dates';
 import { usePlanner } from '../../store/PlannerContext';
+import { useAuth } from '../../store/AuthContext';
+import { medicationDueAt, medicationReminderKey } from '../../lib/medicationReminders';
+import { getNotificationPermission, requestNotificationPermission, sendConfirmedLocalNotification } from '../../utils/notifications';
 
 export const SanctuaryView: React.FC = () => {
   const { state, updateSanctuaryState } = usePlanner();
+  const { user } = useAuth();
   const [tab, setTab] = useState<'devotional' | 'mythology' | 'medication'>('devotional');
   const [name, setName] = useState('');
   const [dose, setDose] = useState('');
   const [time, setTime] = useState('08:00');
+  const [notificationPermission, setNotificationPermission] = useState(getNotificationPermission());
   const today = toLocalDateKey();
   const sanctuary = state.sanctuaryState ?? { devotionalDates: [], medication: [] };
   const medications = sanctuary.medication;
@@ -60,6 +65,37 @@ export const SanctuaryView: React.FC = () => {
     () => medications.filter((medication) => medication.active && !medication.takenDates.includes(today)).length,
     [medications, today],
   );
+
+  useEffect(() => {
+    if (notificationPermission !== 'granted') return;
+    let active = true;
+    const check = async () => {
+      if (!active) return;
+      const now = new Date();
+      for (const medication of medications) {
+        if (!medicationDueAt(medication, now, today)) continue;
+        const key = medicationReminderKey(user?.id ?? 'local-preview', medication.id, today);
+        try {
+          if (localStorage.getItem(key)) continue;
+          localStorage.setItem(key, 'reserved');
+          const sent = await sendConfirmedLocalNotification(
+            'Medication reminder',
+            `${medication.name}${medication.dose ? ` · ${medication.dose}` : ''} is due.`,
+            `medication-reminder-${medication.id}-${today}`,
+          );
+          if (!sent && localStorage.getItem(key) === 'reserved') localStorage.removeItem(key);
+        } catch {
+          // Storage unavailable; do not repeat a delivered notification locally.
+        }
+      }
+    };
+    void check();
+    const id = window.setInterval(() => void check(), 60000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [medications, notificationPermission, today, user?.id]);
 
   return (
     <div className="space-y-6 anim-fade-up">
@@ -144,6 +180,15 @@ export const SanctuaryView: React.FC = () => {
         <div className="grid gap-5 lg:grid-cols-[.75fr_1.25fr]">
           <section className="sheet-card p-5">
             <h2 className="font-display text-lg font-semibold text-[#493951]">Add medication</h2>
+            {notificationPermission !== 'granted' && (
+              <button
+                type="button"
+                onClick={async () => setNotificationPermission(await requestNotificationPermission())}
+                className="mt-3 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#D8CBEA] text-xs font-bold text-[#493951]"
+              >
+                <Bell className="h-4 w-4" /> Enable in-app reminders
+              </button>
+            )}
             <form onSubmit={addMedication} className="mt-4 space-y-3">
               <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Medication name" className="w-full rounded-xl border border-[#D8CBEA] px-3 py-2.5 text-sm" required />
               <input value={dose} onChange={(event) => setDose(event.target.value)} placeholder="Dose, if needed" className="w-full rounded-xl border border-[#D8CBEA] px-3 py-2.5 text-sm" />
