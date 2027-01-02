@@ -1,6 +1,6 @@
 # Implementation Progress
 
-**Last updated:** 2027-01-01  
+**Last updated:** 2027-01-02
 **Current branch:** `anishapaturi-dear-life-implementation`  
 **Baseline revision:** `a14ec0d` (fetched `origin/main` matched at audit time)
 **Latest implementation revision:** `4ce5e986f6e5fc6ed8229fba1807d72b0dff5b59`
@@ -199,11 +199,35 @@ cross-device sync remain pending.**
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and
-`FEATURE_PARITY_MATRIX.md` for current capability-by-capability gaps. The
-interactive world, devotional content, mythology content, and medication
-tracker are not implemented. Production integration, native delivery, PWA
-lifecycle, reference-app parity, performance selection, and physical-device
-verification remain open.
+`FEATURE_PARITY_MATRIX.md` for current capability-by-capability gaps. The illustrated world now exists as an initial local React/SVG implementation;
+it is not a production game engine and still lacks the required viewport/device
+matrix, benchmark, collision/pathfinding and complete visual acceptance.
+Devotional/mythology catalogs and complete medication scheduling remain
+incomplete. Production integration, native delivery, PWA lifecycle,
+reference-app parity, and physical-device verification remain open.
 
 No production mutation, new paid service, sensitive permission request, or
 deployment was performed.
+
+## Thirteenth increment — Illustrated world and separate dashboard
+
+**Status: implemented; local tests/build and a narrow browser visual/interaction
+pass passed. Full visual matrix remains pending.**
+
+- Replaced the prior flat room widget with seven original room-specific SVG
+  scenes (Bedroom, Kitchen, Library, Fitness Studio, Study, Garden and Spiritual
+  Sanctuary), using textured wall/floor planes, room-specific rugs/details,
+  furniture sprites, warm lighting, and depth ordering.
+- The avatar now has layered hair, face, skin, eyes, clothing silhouettes,
+  shoes and accessories; the illustrated cat has idle and tail animation.
+- My Little World is the default Home and the Today Dashboard is a separate
+  navigation destination.
+- Room hitboxes route to their real modules. Users can move the character,
+  add/remove/rotate/reposition room furniture, and choose persisted room
+  finishes/decor; instances use unique per-room IDs.
+- Visual/interaction pass: browser canvas at 749 × 668 CSS pixels reviewed all
+  seven room stages and the separate dashboard. Added a furniture instance,
+  verified unique ID/state and rotation persistence, and followed a bedroom
+  hitbox to Wellness. No desktop-width or physical-device checks were made.
+- Validation: 92 unit tests, 21 integration tests, typecheck and production
+  PWA build passed; the build continues to warn about a >500 kB chunk.

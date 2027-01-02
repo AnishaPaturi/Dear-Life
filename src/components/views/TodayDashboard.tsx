@@ -29,7 +29,6 @@ import {
   Wallet,
   Wind,
 } from 'lucide-react';
-import { useAuth } from '../../store/AuthContext';
 import { usePlanner } from '../../store/PlannerContext';
 import { NavView, WidgetId } from '../../types/planner';
 import {
@@ -45,7 +44,6 @@ import {
   toLocalDateKey,
 } from '../../utils/dates';
 import { FocusTree } from '../illustrations/FocusTree';
-import { MyLittleWorld } from '../world/MyLittleWorld';
 import { MovementRing } from '../illustrations/MovementRing';
 import { SleepDial } from '../illustrations/SleepDial';
 import { WaterGlass } from '../illustrations/WaterGlass';
@@ -102,7 +100,6 @@ function pastelBgFor(hex: string): string {
 }
 
 export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) => {
-  const { user } = useAuth();
   const {
     state,
     toggleHabit,
@@ -116,21 +113,6 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
     updateLifeCategory,
     getTimerElapsedMs,
   } = usePlanner();
-
-  const resolvedUserName = useMemo(() => {
-    const custom = state.settings.displayName?.trim();
-    if (custom) return custom;
-    const meta = user?.user_metadata as Record<string, unknown> | undefined;
-    const metaName = [meta?.name, meta?.full_name, meta?.display_name].find(
-      (v): v is string => typeof v === 'string' && v.trim().length > 0,
-    );
-    if (metaName) return metaName.trim().split(/\s+/)[0];
-    if (user?.email) {
-      const local = user.email.split('@')[0]?.split(/[._+-]/)[0] || '';
-      if (local) return local.charAt(0).toUpperCase() + local.slice(1);
-    }
-    return '';
-  }, [state.settings.displayName, user]);
 
   const [now, setNow] = useState(new Date());
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -285,14 +267,6 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({ onNavigate }) =>
 
   return (
     <div className="space-y-5 anim-fade-up">
-      <MyLittleWorld
-        userName={resolvedUserName}
-        dateLabel={formatReadableDate(today)}
-        onNavigate={onNavigate}
-        todayProgress={habitsDone + (waterPct >= 100 ? 1 : 0)}
-        todayGoal={Math.max(1, dueHabits.length + 1)}
-      />
-
       {/* Row 1: Habits (5-col pastel bento grid) + Drink water + Sleep circular dial (Frames 00:04–00:05) */}
       <div className="grid gap-4 lg:grid-cols-12 anim-card-rise anim-stagger-1">
         {(isVisible('habits') || isVisible('garden')) && (

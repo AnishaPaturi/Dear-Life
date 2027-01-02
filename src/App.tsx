@@ -47,6 +47,9 @@ import type { SettingsTab } from './components/views/SettingsView';
 const TodayDashboard = lazy(() =>
   import('./components/views/TodayDashboard').then((m) => ({ default: m.TodayDashboard })),
 );
+const WorldHome = lazy(() =>
+  import('./components/world/WorldHome').then((m) => ({ default: m.WorldHome })),
+);
 const HabitsView = lazy(() =>
   import('./components/views/HabitsView').then((m) => ({ default: m.HabitsView })),
 );
@@ -88,7 +91,8 @@ const PersonalLifeView = lazy(() =>
 );
 
 const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'today', label: 'Today', icon: Home },
+  { id: 'today', label: 'My Little World', icon: Sparkles },
+  { id: 'dashboard', label: 'Dashboard', icon: Home },
   { id: 'habits', label: 'Habits', icon: Flower2 },
   { id: 'nutrition', label: 'Nourishment', icon: Utensils },
   { id: 'wellness', label: 'Wellness', icon: Droplets },
@@ -403,7 +407,8 @@ const AppShell: React.FC = () => {
           ) : (
             <Suspense fallback={<ViewSkeleton />}>
               <div key={view} className="anim-fade-up">
-                {view === 'today' && <TodayDashboard onNavigate={navigate} />}
+                {view === 'today' && <WorldHome onNavigate={navigate} />}
+                {view === 'dashboard' && <TodayDashboard onNavigate={navigate} />}
                 {view === 'habits' && <HabitsView />}
                 {view === 'nutrition' && <KittyBitesView />}
                 {view === 'wellness' && <WellnessView />}
@@ -434,7 +439,7 @@ const AppShell: React.FC = () => {
       </div>
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 border-t border-[#EED8D9] bg-white/95 pb-safe backdrop-blur-md lg:hidden" aria-label="Mobile navigation">
-        {([{ id: 'today', label: 'Home', icon: Home }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
+        {([{ id: 'today', label: 'Home', icon: Sparkles }, { id: 'fitness', label: 'Fitness', icon: Dumbbell }, { id: 'finance', label: 'Finance', icon: Wallet }, { id: 'nutrition', label: 'Food', icon: Utensils }] as const).map(({id,label,icon: Icon}) => (
           <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${view === id ? 'text-[#9E1B24] bg-[#F9ECEB]' : 'text-[#8C6A6D]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
         ))}
         <button type="button" onClick={() => setProfileOpen(true)} className="flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><UserRound className="h-5 w-5" /><span>Profile</span></button>
@@ -451,7 +456,7 @@ const AppShell: React.FC = () => {
         <div className="max-h-[60dvh] space-y-1 overflow-y-auto">
           <button type="button" onClick={() => {setMoreOpen(false); setProfileOpen(true);}} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><UserRound className="h-5 w-5"/><span>Profile</span></button>
           {NAV_ITEMS.map(({id,label,icon: Icon}) => (
-            <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${view === id ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]' : 'border-[#EED8D9]'}`}><Icon className="h-5 w-5"/><span>{id === 'today' ? 'Home' : label}</span></button>
+            <button key={id} type="button" onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${view === id ? 'border-[#DFB8BA] bg-[#F9ECEB] text-[#9E1B24]' : 'border-[#EED8D9]'}`}><Icon className="h-5 w-5"/><span>{label}</span></button>
           ))}
           <button type="button" onClick={() => navigate('settings','connected_apps')} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Link2 className="h-5 w-5"/>Connected Apps</button>
           <button type="button" onClick={() => configured ? void syncNow() : navigate('settings')} className="flex w-full items-center gap-3 rounded-xl border p-3 text-left"><Cloud className="h-5 w-5"/>{syncLabel}</button>

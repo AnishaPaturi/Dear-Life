@@ -8,6 +8,7 @@ import type {
 
 export type NavView =
   | 'today'
+  | 'dashboard'
   | 'habits'
   | 'nutrition'
   | 'wellness'
