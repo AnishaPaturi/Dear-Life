@@ -15,6 +15,7 @@ iPhone, Android device, or installed production-like PWA was tested.
 | iPhone audio interruptions, memory, battery, thermal behavior | Pending | No device measurements available |
 | Android browser/native capability behavior | Pending | No Android native build/device verification |
 | iOS Safari and installed PWA | Pending | Install/update/cache/notification behavior not tested |
+| Built PWA app-shell offline reload | Passed in local Chrome preview | Service worker controlled the page, the preview was taken offline, and the cached world shell loaded after reload; installed lifecycle and offline writes remain unverified |
 | Desktop Chrome visual pages | Passed for captured viewports | All major pages captured at 1440 × 960 CSS px; keyboard and screen-reader accessibility remain pending |
 | Responsive scene dimensions and room interactions | Passed for captured local-browser scope | All seven rooms captured at 320, 375, 390, 430, 768, 1024, 1440 and 1920 CSS px; horizontal overflow assertions passed. Local reload also retained avatar, movement and furniture edits. Authenticated sync and native WebView remain unverified. |
 | Medication notifications and privacy | Partially implemented; device verification blocked | Medication records and foreground reminders exist; durable native scheduler/device permissions remain unverified |
@@ -26,7 +27,7 @@ iPhone, Android device, or installed production-like PWA was tested.
 |---|---:|---|---|
 | Seven individual rooms | 320, 375, 390, 430, 768, 1024, 1440, 1920 CSS px | Captured and inspected | 56 PNG files under `artifacts\visual-qa\`; contact sheets included |
 | Dashboard and 13 other major pages | 390 × 844 and 1440 × 960 CSS px | Captured and inspected | 28 PNG files under `artifacts\visual-qa\`; phone/desktop contact sheets included |
-| Automated generation/reload checks | Chrome, local-preview account | Passed | `tests\capture-visual-matrix.mjs`; horizontal overflow checks, movement/customization concurrency, furniture editing/reload, and legacy migration/account-boundary isolation |
+| Automated generation/reload checks | Chrome, local-preview account | Passed | `tests\capture-visual-matrix.mjs`; horizontal overflow, movement/customization concurrency, furniture editing/reload, legacy migration isolation, manifest palette, and cached offline shell reload |
 
 These are local Chrome results, not native or authenticated multi-device
 verification. Re-run the script after a production build; its optional

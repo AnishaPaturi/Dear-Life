@@ -187,6 +187,31 @@ try {
   assert.equal(await decorOnlyPage.evaluate(() => localStorage.getItem('dear-life-world-legacy-migrated-owner')), 'local-preview');
   await decorOnlyPage.close();
 
+  const offlinePage = await browser.newPage({ viewport: viewports[1] });
+  offlinePage.setDefaultTimeout(10000);
+  await offlinePage.route('**/*', (route) =>
+    new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
+  );
+  await offlinePage.goto(origin);
+  await offlinePage.getByRole('region', { name: 'My Little World' }).waitFor();
+  await offlinePage.evaluate(() => navigator.serviceWorker.ready);
+  await offlinePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  const manifest = await offlinePage.evaluate(async () => {
+    const manifestUrl = document.querySelector('link[rel="manifest"]')?.getAttribute('href');
+    if (!manifestUrl) throw new Error('Built PWA manifest link is missing');
+    const response = await fetch(manifestUrl);
+    if (!response.ok) throw new Error(`PWA manifest request failed: ${response.status}`);
+    return response.json();
+  });
+  assert.equal(manifest.theme_color, '#B9A3E3');
+  assert.equal(manifest.background_color, '#FFF8EF');
+  await offlinePage.context().setOffline(true);
+  await offlinePage.reload();
+  await offlinePage.getByRole('region', { name: 'My Little World' }).waitFor();
+  assert.ok(await offlinePage.evaluate(() => Boolean(navigator.serviceWorker.controller)));
+  await offlinePage.context().setOffline(false);
+  await offlinePage.close();
+
   console.log(`Captured ${viewports.length * (rooms.length + pages.length) + additionalSceneWidths.length * rooms.length} screenshots in ${outputDirectory}`);
 } finally {
   await browser?.close();

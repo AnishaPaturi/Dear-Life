@@ -294,3 +294,18 @@ clean copy using locked dependencies.**
   production PWA build and the 84-image responsive Chrome matrix passed.
   Authenticated cloud convergence and physical/native-device gates remain
   unverified; the main JavaScript chunk still exceeds Vite's 500 kB warning.
+
+## Sixteenth increment — Offline app shell and PWA identity
+
+**Status: implemented and locally verified; installed-PWA and offline-write
+acceptance remain open.**
+
+- Aligned the web-app manifest and install/update surfaces with the Lavender
+  Sanctuary colors.
+- Extended the Chrome browser matrix to verify built manifest colors, wait for
+  service-worker control, disable the browser context's network, reload, and
+  confirm the cached My Little World shell still renders.
+- Validation: 107 unit tests, 21 integration contract tests, typecheck, PWA
+  build and the 84-image matrix including offline app-shell reload all passed
+  in an isolated copy using locked dependencies. Installed lifecycle, offline
+  writes, physical-device verification and authenticated sync remain pending.

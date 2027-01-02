@@ -28,8 +28,8 @@ export default defineConfig(() => {
           short_name: 'Dear, Life',
           description:
             'Your warm, interactive digital life planner and personal journal with a living landscape, habit garden, wellness trackers, bookshelf, focus tree, and cloud sync.',
-          theme_color: '#9E1B24',
-          background_color: '#FDFBF9',
+          theme_color: '#B9A3E3',
+          background_color: '#FFF8EF',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',

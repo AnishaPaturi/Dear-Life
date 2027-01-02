@@ -87,7 +87,7 @@ this concise index records implementation state and does not reduce its scope.
 | 12 — Medication Tracker | Implemented but incomplete / externally blocked | Explicit medication/dose records and foreground reminders exist in account snapshot state; native closed-app scheduling, deployed RLS, timezone and device validation remain. |
 | 13 — Profile and world polish | Existing but incomplete | Settings and visual components exist; required profile, themes, accessibility, and world polish are not complete. |
 | 14 — Integration | Existing but incomplete | Account-scoped outbox and conflict handling exist; complete offline, cross-device, and notification behavior is not verified. |
-| 15 — Final verification | Existing but incomplete | Local typecheck, 107 unit tests, 21 integration tests, PWA build and 84 Chrome screenshots pass; rooms cover eight widths and major pages cover phone/desktop. Live integrations, authenticated multi-device convergence, CI, iOS and physical-device checks remain. |
+| 15 — Final verification | Existing but incomplete | Local typecheck, 107 unit tests, 21 integration tests, PWA build/offline-shell reload and 84 Chrome screenshots pass; rooms cover eight widths and major pages cover phone/desktop. Live integrations, authenticated multi-device convergence, CI, iOS and physical-device checks remain. |
 
 ## Completed implementation increments
 
