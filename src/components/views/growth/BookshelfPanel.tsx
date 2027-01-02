@@ -133,9 +133,18 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
       }
     };
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 30000);
-    window.addEventListener('online', refresh);
-    return () => { cancelled = true; window.clearInterval(timer); window.removeEventListener('online', refresh); };
+    const refreshVisible = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    const timer = window.setInterval(refreshVisible, 30000);
+    window.addEventListener('online', refreshVisible);
+    document.addEventListener('visibilitychange', refreshVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('online', refreshVisible);
+      document.removeEventListener('visibilitychange', refreshVisible);
+    };
   }, [accountKey]);
 
   const imported = new Map<string, Book>();
