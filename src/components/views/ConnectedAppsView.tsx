@@ -269,6 +269,7 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({ onOpenLibr
           ? { removeImportedData: false, removePrivateJournalOnly: true }
           : { removeImportedData: false };
 
+    window.dispatchEvent(new Event('dearlife:library-invalidated'));
     disconnectIntegration('booklynn', options);
     if (canTryRemote && booklynnConn.status === 'connected') {
       const res = await disconnectRemoteProvider('booklynn', options);
