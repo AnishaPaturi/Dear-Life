@@ -381,12 +381,12 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
         </div>
         {shelves.map((row, rowIndex) => (
           <section key={rowIndex} aria-label={'Bookshelf ' + (rowIndex + 1)}
-            className="dl-library-shelf min-w-0 overflow-hidden rounded-[20px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
+            className="dl-library-shelf min-w-0 overflow-hidden rounded-[20px] border border-[#754650] bg-gradient-to-b from-[#925F6B] via-[#754650] to-[#51313D] text-[#F9EFEA] shadow-md">
             <div className="px-3 pt-3 sm:px-6 sm:pt-4">
               <div ref={rowIndex === 0 ? shelfContentRef : undefined}
                 className="flex min-w-0 min-h-[196px] items-end sm:min-h-[208px]"
                 style={{ gap: SHELF_BOOK_GAP }}>
-                {row.length === 0 && <p className="pb-8 text-sm text-[#CDB29A]">{books.length ? 'No books in this category.' : loadingCatalogue ? 'Loading your books…' : syncError ? 'Booklynn is unavailable. Your existing books are safe.' : 'Add or sync books to fill your shelves.'}</p>}
+                {row.length === 0 && <p className="pb-8 text-sm text-[#F1DCE1]">{books.length ? 'No books in this category.' : loadingCatalogue ? 'Loading your books…' : syncError ? 'Booklynn is unavailable. Your existing books are safe.' : 'Add or sync books to fill your shelves.'}</p>}
                 {row.map((book) => {
                   const spine = isSpine(book);
                   return (
@@ -406,8 +406,8 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
                 })}
               </div>
             </div>
-            <div className="h-4 w-full border-t-2 border-[#8B5E42] bg-gradient-to-b from-[#6B422B] to-[#4A2B1B]" />
-            <div className="h-2 w-full bg-[#1C0E08]" />
+            <div className="h-4 w-full border-t-2 border-[#D5A4AD] bg-gradient-to-b from-[#A76F7D] to-[#784653]" />
+            <div className="h-2 w-full bg-[#422632]" />
           </section>
         ))}
       </div>
