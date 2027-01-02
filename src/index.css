@@ -1697,3 +1697,32 @@ input[type="range"].dl-slider::-moz-range-thumb {
 @media (prefers-reduced-motion: no-preference) {
   .dl-sidebar nav button,.dl-more-menu button,.dl-bottom-nav button { transition: background-color .18s ease, color .18s ease; }
 }
+
+
+/* Library controls retain readable contrast in Rosewood night mode. */
+:root[data-theme="night"] .dl-village-library button.bg-white {
+  background: #432b3a;
+  color: #fff1f7;
+  border-color: #9b7087;
+}
+:root[data-theme="night"] .dl-village-library button.bg-white:hover {
+  background: #57354a;
+}
+:root[data-theme="night"] .dl-village-library .dl-library-tabs button[aria-pressed="true"] {
+  background: #57354a;
+  color: #fff1f7;
+}
+:root[data-theme="night"] .dl-village-library [class~="bg-[#F2E9EA]"] {
+  background: #69465a;
+}
+:root[data-theme="night"] .dl-village-library :is(input,textarea)::placeholder {
+  color: #dfbccc;
+  opacity: 1;
+}
+.dl-village-library :is(button,a,input,textarea,select):focus-visible {
+  outline: 2px solid #a62435;
+  outline-offset: 2px;
+}
+:root[data-theme="night"] .dl-village-library :is(button,a,input,textarea,select):focus-visible {
+  outline-color: #f0b7d0;
+}
