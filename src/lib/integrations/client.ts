@@ -208,9 +208,13 @@ export async function fetchAllBooklynnRecords(): Promise<EdgeCallResult<Booklynn
   if (!first.ok || !first.data) return first;
   const records = [...first.data.records];
   let page = first.data.records;
+  const seenCursors = new Set<string>();
   while (page.length === 200) {
     if (records.length >= 20000) return { ok: false, message: 'Reading history exceeds the current display limit.' };
     const { account, kind, rid } = page[page.length - 1];
+    const cursorKey = JSON.stringify([account, kind, rid]);
+    if (seenCursors.has(cursorKey)) return { ok: false, message: 'Booklynn pagination did not advance. Please retry.' };
+    seenCursors.add(cursorKey);
     const next = await fetchBooklynnSnapshot({ account, kind, rid });
     if (!next.ok || !next.data) return next;
     if (next.data.link?.id !== first.data.link?.id) return { ok: false, message: 'Connection changed during refresh.' };
