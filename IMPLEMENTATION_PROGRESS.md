@@ -162,6 +162,17 @@ cross-device sync remain pending.**
 - Confirmed dose state remains independent from notification delivery.
 - Validation: 90 unit tests, typecheck and production PWA build pass.
 
+## Tenth increment — Finance export
+
+**Status: implemented; local verification passed.**
+
+- Added a real CSV export for the selected month's stored finance
+  transactions.
+- CSV output safely escapes titles and notes and includes type, category,
+  amount, date and recurrence fields.
+- Export contains no fabricated transactions or unrelated months.
+- Validation: 92 unit tests, typecheck and production PWA build pass.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and

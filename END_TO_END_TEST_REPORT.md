@@ -9,7 +9,7 @@
 |---|---|---|
 | Dependency install | Passed | `npm ci`, Node v24.13.1 / npm 11.8.0; 576 packages installed |
 | TypeScript | Passed | `npm run typecheck` / `tsc --noEmit` |
-| Unit tests | Passed | `npm test`; 90 tests passed, 0 failed, including world movement, Nourishment period and medication reminder tests |
+| Unit tests | Passed | `npm test`; 92 tests passed, 0 failed, including world movement, Nourishment period, medication reminder and finance export tests |
 | Integration contract/unit suite | Passed | `npx tsx --test src/lib/integrations/__tests__/integrations.test.ts`; 21 tests passed, including Nourishment ID compatibility and explicit fixture data |
 | Latest visual/world/personal-life revision | Passed | Typecheck and 87-unit-test/production PWA build passed after the world movement, Personal Sanctuary and account snapshot slices |
 | Production web/PWA build | Passed with warnings | `npm run build`; Vite 8.4.5 built 2,004 modules and generated service worker/precache, including the My Little World room stage |
