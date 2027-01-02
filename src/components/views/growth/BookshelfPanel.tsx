@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, ExternalLink, Link2, Loader2, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { fetchAllBooklynnRecords, type BooklynnSnapshot } from '../../../lib/integrations/client';
 import { BookSearchResult, searchOpenLibraryBooks } from '../../../lib/books/searchBooks';
@@ -11,6 +11,7 @@ import { compressImageFile } from '../../../utils/image';
 import { Modal } from '../../shared/Modal';
 
 import { BookCoverArt } from '../../shared/BookCoverArt';
+import { packShelfRows, shelfBookWidth, SHELF_BOOK_GAP } from '../../../lib/books/shelfLayout';
 
 const SPINE_COLORS = ['#A62435', '#4E7A61', '#8B5A3C', '#3F4B7A', '#C27B48', '#6E5A7E', '#4A89AA', '#721825'];
 
@@ -174,6 +175,27 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
   };
   const totalPagesRead = books.reduce((s, b) => s + b.pagesRead, 0);
   const filtered = filter === 'all' ? books : books.filter((b) => b.status === filter);
+  const shelfContentRef = useRef<HTMLDivElement>(null);
+  const [shelfWidth, setShelfWidth] = useState(272);
+  useEffect(() => {
+    const content = shelfContentRef.current;
+    if (!content) return;
+    const measure = () => {
+      if (content.clientWidth > 0) setShelfWidth(content.clientWidth);
+    };
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(content);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  const packedShelves = packShelfRows(filtered, shelfWidth, isSpine);
+  const shelves = packedShelves.length > 0 ? packedShelves : [[]];
+  const bookIndices = new Map(books.map((book, index) => [book.id, index]));
+
 
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -235,7 +257,7 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
     <div className="dl-village-library space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-semibold text-[#2B1B1E]">My bookshelf</h2>
+          <h2 className="font-display text-2xl font-semibold text-[#2B1B1E]">My bookshelves</h2>
           <p className="text-xs text-[#6C565A] tabular-nums">
             {completedBooks.length} finished of {state.settings.readingGoalBooks} goal · {totalPagesRead.toLocaleString()} pages on these shelves
           </p>
@@ -282,35 +304,6 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
 
       {syncError && <p role="alert" className="text-xs text-[#A62435]">{syncError}</p>}
       {snapshot?.link && <p className="text-xs">Booklynn connected · {remoteBooks.length} synced books · {Math.round(remoteBooks.reduce((n, b) => n + b.minutesRead, 0))} min read · {Math.round(remoteBooks.reduce((n, b) => n + (b.audioDurationMinutes ?? 0), 0))} min listened</p>}
-      {/* Hybrid shelf: every book can independently face forward or show its spine. */}
-      <div className="dl-library-shelf overflow-hidden rounded-[24px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
-        <div className="px-4 pt-5 sm:px-6">
-          <p className="mb-3 text-xs text-[#DFC7B2]">My bookshelf · Tap a book to switch cover or spine</p>
-          <div className="flex min-h-[208px] items-end gap-2 overflow-x-auto">
-            {books.length === 0 && <p className="pb-8 text-sm text-[#CDB29A]">Add or sync books to fill your shelf.</p>}
-            {books.map((book, idx) => {
-              const spine = isSpine(book);
-              return (
-                <button key={book.id} type="button" onClick={() => toggleDisplay(book)}
-                  aria-label={book.title + (spine ? ': show cover' : ': show spine')}
-                  aria-pressed={spine}
-                  title={book.title + ' by ' + book.author}
-                  className="relative flex h-48 shrink-0 flex-col items-center justify-between overflow-hidden rounded-t-[5px] border border-white/15 text-white shadow-md transition-[width] duration-300 motion-reduce:transition-none sm:h-52"
-                  style={{ width: spine ? 40 : 132, backgroundColor: book.spineColor }}>
-                  {spine ? <>
-                    <span className="mt-3 h-1 w-6 rounded-full bg-[#FCE09B]/60" />
-                    <span className="max-h-[150px] overflow-hidden text-center text-[11px] font-medium" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{book.title}</span>
-                    <span className="mb-3 h-1 w-6 rounded-full bg-[#FCE09B]/60" />
-                  </> : <BookCoverArt book={book} index={idx} size="lg" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div className="h-4 w-full border-t-2 border-[#8B5E42] bg-gradient-to-b from-[#6B422B] to-[#4A2B1B]" />
-        <div className="h-3 w-full bg-[#1C0E08]" />
-      </div>
-
       {/* Filter tabs */}
       <div className="dl-library-tabs flex flex-wrap gap-1 rounded-lg bg-[#F3EAEB] p-1 w-fit">
         {([
@@ -323,12 +316,52 @@ export const BookshelfPanel: React.FC<BookshelfPanelProps> = ({ onOpenConnectedA
             key={key}
             type="button"
             onClick={() => setFilter(key)}
+            aria-pressed={filter === key}
             className={`rounded-md px-3 py-1.5 text-xs font-medium ${
               filter === key ? 'bg-white text-[#2B1B1E] shadow-xs' : 'text-[#6C565A]'
             }`}
           >
             {label}
           </button>
+        ))}
+      </div>
+
+      {/* Every responsive shelf has its own wooden ledge. */}
+      <div className="min-w-0 space-y-3">
+        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-[#6C565A]">
+          <p>{filtered.length} {filtered.length === 1 ? 'book' : 'books'} · {shelves.length} {shelves.length === 1 ? 'shelf' : 'shelves'}</p>
+          <p>Tap any book to switch cover or spine</p>
+        </div>
+        {shelves.map((row, rowIndex) => (
+          <section key={rowIndex} aria-label={'Bookshelf ' + (rowIndex + 1)}
+            className="dl-library-shelf min-w-0 overflow-hidden rounded-[20px] border border-[#3E2417] bg-gradient-to-b from-[#4F301F] via-[#3B2216] to-[#27150E] text-[#F9EFEA] shadow-md">
+            <div className="px-4 pt-4 sm:px-6">
+              <div ref={rowIndex === 0 ? shelfContentRef : undefined}
+                className="flex min-w-0 min-h-[196px] items-end sm:min-h-[208px]"
+                style={{ gap: SHELF_BOOK_GAP }}>
+                {row.length === 0 && <p className="pb-8 text-sm text-[#CDB29A]">{books.length ? 'No books in this category.' : 'Add or sync books to fill your shelves.'}</p>}
+                {row.map((book) => {
+                  const spine = isSpine(book);
+                  return (
+                    <button key={book.id} type="button" onClick={() => toggleDisplay(book)}
+                      aria-label={book.title + (spine ? ': show cover' : ': show spine')}
+                      aria-pressed={spine}
+                      title={book.title + ' by ' + book.author}
+                      className="relative flex h-48 shrink-0 flex-col items-center justify-between overflow-hidden rounded-t-[5px] border border-white/15 text-white shadow-md motion-reduce:transition-none sm:h-52"
+                      style={{ width: shelfBookWidth(spine, shelfWidth), backgroundColor: book.spineColor }}>
+                      {spine ? <>
+                        <span className="mt-3 h-1 w-6 rounded-full bg-[#FCE09B]/60" />
+                        <span className="max-h-[150px] overflow-hidden text-center text-[11px] font-medium" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{book.title}</span>
+                        <span className="mb-3 h-1 w-6 rounded-full bg-[#FCE09B]/60" />
+                      </> : <BookCoverArt book={book} index={bookIndices.get(book.id) ?? 0} size="lg" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="h-4 w-full border-t-2 border-[#8B5E42] bg-gradient-to-b from-[#6B422B] to-[#4A2B1B]" />
+            <div className="h-2 w-full bg-[#1C0E08]" />
+          </section>
         ))}
       </div>
 
