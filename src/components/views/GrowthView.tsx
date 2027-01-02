@@ -22,8 +22,8 @@ export const GrowthView: React.FC<GrowthViewProps> = ({
     <div className="space-y-6 anim-fade-up">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">Growth &amp; Reflections</h1>
-          <p className="mt-0.5 text-sm text-[#6C565A]">Your bookshelf, intentions, life balance, and quiet milestones.</p>
+          <h1 className="font-display text-2xl font-semibold text-[#2B1B1E]">Library</h1>
+          <p className="mt-0.5 text-sm text-[#6C565A]">Your books, reading journey, and personal reflections.</p>
         </div>
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#F3EAEB] p-1">
           {([
