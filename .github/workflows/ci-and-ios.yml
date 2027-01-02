@@ -136,6 +136,11 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build
 
+      - name: Verify embedded WidgetKit extension
+        run: |
+          test -d build/ios/Build/Products/Release-iphoneos/App.app/PlugIns/DearLifeWidgets.appex
+          /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' build/ios/Build/Products/Release-iphoneos/App.app/PlugIns/DearLifeWidgets.appex/Info.plist | grep -Fx com.apple.widgetkit-extension
+
       - name: Generate IPA
         run: |
           mkdir -p build/ipa/Payload
