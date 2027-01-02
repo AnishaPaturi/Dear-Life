@@ -52,6 +52,7 @@ compatibility identifiers; the product-facing label is **Nourishment**.
 |---|---|---|
 | Food diary, meal slots, custom foods and catalogue | `KittyBitesView.tsx`, `foodCatalogue.ts`, `NutritionContext.tsx` | Existing but incomplete |
 | Nutrition math and missing-micronutrient handling | `nutritionEngine.ts`, its unit tests | Existing and verified for covered calculations |
+| 7-day period review, targets and body measurements | `summarizeNutritionPeriod`, Nourishment Progress tab, persisted nutrition state | Implemented; live cross-device verification remains |
 | Barcode validation, Open Food Facts lookup, manual fallback | `products.ts`, `scan.ts`, UI and barcode test scripts | Existing but incomplete; live network test not run |
 | Photograph-based AI estimate with user review | Nutrition assistant and Gemini Nutrition function | Existing but incomplete; estimate is not exact, live AI not tested |
 | Voice entry | Browser speech-recognition path with capability fallback | Existing but platform-dependent and incomplete |

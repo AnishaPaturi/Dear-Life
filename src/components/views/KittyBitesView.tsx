@@ -25,15 +25,15 @@ import { usePlanner } from '../../store/PlannerContext';
 import { useNutrition } from '../../modules/nutrition/NutritionContext';
 import { searchFoodCatalogue } from '../../modules/nutrition/foodCatalogue';
 import { portionEstimate, askKittyAssistant, type KittyAssistantResponse } from '../../modules/nutrition/kittyAssistant';
-import { summarizeDailyNutrition, getFastingElapsedMs } from '../../modules/nutrition/nutritionEngine';
+import { summarizeDailyNutrition, summarizeNutritionPeriod, getFastingElapsedMs } from '../../modules/nutrition/nutritionEngine';
 import { getPlatformCapabilities } from '../../platform/capabilities';
 import { compressImageFile } from '../../utils/image';
 import { Kitchen } from './Kitchen';
 import { CustomFoods } from './CustomFoods';
 import type { MealSlot } from '../../types/nutrition';
-import { toLocalDateKey } from '../../utils/dates';
+import { getLastNDates, toLocalDateKey } from '../../utils/dates';
 
-type KittyTab = 'diary' | 'kitty' | 'kitchen' | 'fasting';
+type KittyTab = 'diary' | 'kitty' | 'kitchen' | 'fasting' | 'progress';
 
 const MEAL_SLOTS: { id: MealSlot; label: string }[] = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -49,6 +49,9 @@ export const KittyBitesView: React.FC = () => {
     removeItem,
     groceryItems,
     goals,
+    bodyMeasurements,
+    updateGoals,
+    addBodyMeasurement,
 
     activeFasting,
     logFoodFromItem,
@@ -66,6 +69,9 @@ export const KittyBitesView: React.FC = () => {
   const [tab, setTab] = useState<KittyTab>('diary');
   const [selectedDate, setSelectedDate] = useState(toLocalDateKey(new Date()));
   const [selectedSlot, setSelectedSlot] = useState<MealSlot>('breakfast');
+  const [goalCalories, setGoalCalories] = useState(String(goals.calorieGoal));
+  const [goalProtein, setGoalProtein] = useState(String(goals.proteinGoalG));
+  const [measurementWeight, setMeasurementWeight] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiResponse, setAiResponse] = useState<KittyAssistantResponse | null>(null);
@@ -157,6 +163,11 @@ export const KittyBitesView: React.FC = () => {
   const waterMl = dailyHydration(plannerState.waterLogs?.[selectedDate] ?? []);
 
   const summary = useMemo(() => summarizeDailyNutrition(dateLogs), [dateLogs]);
+  const periodDates = useMemo(() => getLastNDates(7, selectedDate), [selectedDate]);
+  const periodSummary = useMemo(
+    () => summarizeNutritionPeriod(foodLogs, periodDates),
+    [foodLogs, periodDates],
+  );
   const [portion, setPortion] = useState('1');
   const validPortion = Number(portion) >= 0.01 && Number(portion) <= 100;
 
@@ -256,6 +267,7 @@ export const KittyBitesView: React.FC = () => {
                 { id: 'kitty', label: 'Nourishment AI Coach', icon: Bot },
                 { id: 'kitchen', label: 'Kitchen & Grocery', icon: ChefHat },
                 { id: 'fasting', label: 'Fasting', icon: Clock },
+                { id: 'progress', label: 'Progress', icon: Calendar },
               ] as const
             ).map(({ id, label, icon: Icon }) => (
               <button
@@ -583,6 +595,86 @@ export const KittyBitesView: React.FC = () => {
           </div>
 
           <Kitchen date={selectedDate} />
+        </div>
+      )}
+
+      {/* Tab: Progress */}
+      {tab === 'progress' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className="rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-5">
+            <h2 className="font-serif text-lg font-semibold text-[#493951]">7-day Nourishment review</h2>
+            <p className="mt-1 text-sm text-[#806F91]">
+              {periodSummary.datesWithLogs} of 7 dates have logged food.
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {[
+                ['Calories', periodSummary.averageCalories, 'kcal/day'],
+                ['Protein', periodSummary.averageProteinG, 'g/day'],
+                ['Carbs', periodSummary.averageCarbsG, 'g/day'],
+                ['Fat', periodSummary.averageFatG, 'g/day'],
+              ].map(([label, value, unit]) => (
+                <div key={String(label)} className="rounded-2xl bg-[#F7F1FF] p-4">
+                  <p className="text-xs text-[#806F91]">{label}</p>
+                  <p className="mt-1 text-xl font-semibold text-[#493951]">{value} <span className="text-xs font-normal">{unit}</span></p>
+                </div>
+              ))}
+            </div>
+            {periodSummary.hasAiEstimates && (
+              <p className="mt-3 rounded-xl bg-[#FFF8EF] p-3 text-xs text-[#806F91]">
+                This period includes AI-estimated meals. Confirm portions and treat estimates as guidance, not exact measurements.
+              </p>
+            )}
+          </section>
+
+          <section className="space-y-5 rounded-3xl border border-[#E6D6D7] bg-[#FDFBF9] p-5">
+            <div>
+              <h2 className="font-serif text-lg font-semibold text-[#493951]">Nutrition targets</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <label className="text-xs font-semibold text-[#806F91]">
+                  Calories/day
+                  <input type="number" min="1" max="10000" value={goalCalories} onChange={(event) => setGoalCalories(event.target.value)} className="mt-1 w-full rounded-xl border border-[#D8CBEA] px-3 py-2 text-sm" />
+                </label>
+                <label className="text-xs font-semibold text-[#806F91]">
+                  Protein grams/day
+                  <input type="number" min="1" max="1000" value={goalProtein} onChange={(event) => setGoalProtein(event.target.value)} className="mt-1 w-full rounded-xl border border-[#D8CBEA] px-3 py-2 text-sm" />
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const calories = Number(goalCalories);
+                  const protein = Number(goalProtein);
+                  if (!Number.isFinite(calories) || calories <= 0 || !Number.isFinite(protein) || protein <= 0) return;
+                  updateGoals({ calorieGoal: Math.round(calories), proteinGoalG: Math.round(protein) });
+                }}
+                className="mt-3 inline-flex min-h-[40px] items-center rounded-xl bg-[#493951] px-4 text-sm font-bold text-white"
+              >
+                Save targets
+              </button>
+            </div>
+
+            <div className="border-t border-[#E8DFF1] pt-4">
+              <h3 className="font-serif text-base font-semibold text-[#493951]">Body measurement</h3>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const weight = Number(measurementWeight);
+                  if (!Number.isFinite(weight) || weight <= 0) return;
+                  addBodyMeasurement({ measuredDate: selectedDate, weightKg: weight, notes: '' });
+                  setMeasurementWeight('');
+                }}
+                className="mt-3 flex gap-2"
+              >
+                <input type="number" min="1" max="1000" step="0.1" value={measurementWeight} onChange={(event) => setMeasurementWeight(event.target.value)} placeholder="Weight kg" className="min-w-0 flex-1 rounded-xl border border-[#D8CBEA] px-3 py-2 text-sm" />
+                <button type="submit" className="rounded-xl bg-[#493951] px-4 text-sm font-bold text-white">Save</button>
+              </form>
+              {bodyMeasurements.length > 0 && (
+                <p className="mt-3 text-xs text-[#806F91]">
+                  Latest: {bodyMeasurements[0].measuredDate} · {bodyMeasurements[0].weightKg ?? '—'} kg
+                </p>
+              )}
+            </div>
+          </section>
         </div>
       )}
 

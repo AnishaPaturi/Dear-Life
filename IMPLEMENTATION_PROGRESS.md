@@ -138,6 +138,19 @@ cross-device sync remain pending.**
   `import.meta.dirname` for asset copying and the `@` alias.
 - The next PWA build passed without the Vite native-config-loader warning.
 
+## Eighth increment — Nourishment progress and targets
+
+**Status: implemented; local verification passed.**
+
+- Added a Nourishment 7-day review based only on actual logged-food dates,
+  with separate calories, protein, carbs and fat averages.
+- Added editable calorie and protein targets backed by the existing persisted
+  nutrition state and account sync path.
+- Added explicit body-weight measurement entry and latest-measurement display.
+- AI-estimated food remains visibly distinguished and is not represented as an
+  exact nutrition measurement.
+- Validation: 88 unit tests, typecheck and production PWA build pass.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and

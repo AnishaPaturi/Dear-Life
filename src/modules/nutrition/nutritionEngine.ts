@@ -78,6 +78,42 @@ export function summarizeDailyNutrition(logs: FoodLog[]): DailyNutritionSummary 
   );
 }
 
+export interface NutritionPeriodSummary {
+  datesWithLogs: number;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  averageCalories: number;
+  averageProteinG: number;
+  averageCarbsG: number;
+  averageFatG: number;
+  hasAiEstimates: boolean;
+}
+
+export function summarizeNutritionPeriod(
+  logs: FoodLog[],
+  dateKeys: string[],
+): NutritionPeriodSummary {
+  const allowed = new Set(dateKeys.filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)));
+  const periodLogs = logs.filter((log) => allowed.has(log.loggedDate));
+  const byDate = new Set(periodLogs.map((log) => log.loggedDate));
+  const summary = summarizeDailyNutrition(periodLogs);
+  const divisor = Math.max(1, byDate.size);
+  return {
+    datesWithLogs: byDate.size,
+    calories: summary.calories,
+    proteinG: summary.proteinG,
+    carbsG: summary.carbsG,
+    fatG: summary.fatG,
+    averageCalories: Math.round(summary.calories / divisor),
+    averageProteinG: Math.round((summary.proteinG / divisor) * 10) / 10,
+    averageCarbsG: Math.round((summary.carbsG / divisor) * 10) / 10,
+    averageFatG: Math.round((summary.fatG / divisor) * 10) / 10,
+    hasAiEstimates: summary.hasAiEstimates,
+  };
+}
+
 /**
  * Computes elapsed fasting milliseconds from persisted timestamps.
  * Survives tab closes, device restarts, and offline periods.
