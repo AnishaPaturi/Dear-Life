@@ -165,6 +165,7 @@ describe('Dear, Life — Connected Apps & Booklynn Integration Suite', () => {
     const nourishment = INTEGRATION_PROVIDERS.find((provider) => provider.id === 'kitty_bites');
     assert.ok(nourishment);
     assert.equal(nourishment.name, 'Nourishment');
+    assert.equal(nourishment.availability, 'active');
   });
 
   // 2. Expired code & invalid HMAC signature

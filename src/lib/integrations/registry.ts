@@ -147,11 +147,11 @@ export const INTEGRATION_PROVIDERS: IntegrationProviderDef[] = [
   {
     id: 'kitty_bites',
     name: 'Nourishment',
-    tagline: 'Mindful nourishment (coming soon)',
+    tagline: 'Your nourishment, meals and rituals',
     description:
-      'Future companion integration for gentle meal logs, hydration rituals, and mindful nourishment check-ins.',
+      'First-party nourishment tracking for food logs, hydration, fasting, recipes, groceries and mindful meal check-ins.',
     category: 'nutrition',
-    availability: 'planned',
+    availability: 'active',
     schemaVersion: '1.0',
     accentColor: '#D96B43',
     pastelBg: '#FCEBE3',

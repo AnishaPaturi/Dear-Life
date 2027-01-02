@@ -185,6 +185,17 @@ cross-device sync remain pending.**
   physical iPhone, closed-app medication scheduling and full externally
   licensed devotional/mythology catalogs remain infrastructure/content gates.
 
+## Twelfth increment — Nourishment provider correction
+
+**Status: implemented; local contract verification passed.**
+
+- Removed the false “coming soon/planned” registration for the already
+  implemented Nourishment module.
+- Preserved the legacy `kitty_bites` provider ID and added an additive Supabase
+  migration updating existing registry rows to the Nourishment name and active
+  availability.
+- Validation: 92 unit tests, 21 integration tests, typecheck and PWA build pass.
+
 ## Larger phases
 
 See `DEAR_LIFE_MASTER_SPECIFICATION.md` for phase classification and

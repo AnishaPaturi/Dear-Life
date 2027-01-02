@@ -61,7 +61,7 @@ compatibility identifiers; the product-facing label is **Nourishment**.
 | AI meal suggestions, dietitian service, adaptive premium coaching | A server-side nutrition AI proxy exists; human service not present | Existing but incomplete; external AI cost/access and expert service are not equivalent |
 | Native barcode/camera, health-device data, closed-app reminders | Capability detection exists; end-to-end native integration not verified | Existing but incomplete / external hardware-dependent |
 | Open, verified food database coverage | Local catalogue plus Open Food Facts integration | Existing but incomplete; coverage, freshness, and accuracy are not certified |
-| Renamed navigation, module title, assistant, errors, provider label | User-facing strings updated in this increment | Implemented; UI smoke check still pending |
+| Renamed navigation, module title, assistant, errors, provider label | User-facing strings and provider registry updated; legacy internal ID retained | Implemented; UI smoke and deployed migration checks pending |
 
 **Reference audit status:** Awaiting a current authoritative HealthifyMe free and
 premium feature inventory. No unauthorized database/API access or subscription
